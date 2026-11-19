@@ -375,3 +375,5 @@ This project uses **Vite+**, a unified toolchain wrapping Vite, Vitest, Oxlint, 
 - `vp test` runs the built-in test command; `vp run test` runs the `test` script from package.json
 - Use `vp check` for validation loops (combines fmt + lint + typecheck)
 - Prefer `vp check resources/assets` to scope checks to frontend code
+
+Fork-specific rules (Jam, Audio Features, upstream isolation) live in @fork/AGENTS.md
