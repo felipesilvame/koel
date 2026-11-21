@@ -87,6 +87,14 @@ describe('broadcastSubscriber', () => {
     expect(instance.options.authEndpoint).toBe(`${window.KOEL.base_url}api/broadcasting/auth`)
   })
 
+  it('authorizes channels at the endpoint it is given', async () => {
+    window.KOEL.pusher = { app_key: 'the-key', app_cluster: 'eu' }
+
+    const instance = await broadcastSubscriber.newEchoInstance('https://koel.test/api/jam/broadcasting/auth')
+
+    expect(instance.options.authEndpoint).toBe('https://koel.test/api/jam/broadcasting/auth')
+  })
+
   it('connects to a self-hosted Reverb server', async () => {
     window.KOEL.reverb = { app_key: 'reverb-key', host: 'ws.example.com', port: 8080, tls: false }
 

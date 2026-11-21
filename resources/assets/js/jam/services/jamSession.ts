@@ -1,7 +1,8 @@
 import { shuffle } from 'lodash-es'
 import { http, isHttpError } from '@/services/http'
-import { playbackManager } from '@/services/playbackManager'
+import { playback, playbackManager } from '@/services/playbackManager'
 import { playbackService as localPlayer } from '@/services/QueuePlaybackService'
+import { RadioPlaybackService } from '@/services/RadioPlaybackService'
 import { commonStore } from '@/stores/commonStore'
 import { queueStore } from '@/stores/queueStore'
 import { userStore } from '@/stores/userStore'
@@ -16,14 +17,17 @@ import { jamClock } from '@/jam/services/jamClock'
 import { jamNotifier } from '@/jam/services/jamNotifier'
 import type { JamPlaybackCommands } from '@/jam/services/jamPlayback'
 import { jamPlayer } from '@/jam/services/jamPlayer'
+import { anonymousGuestStore } from '@/jam/stores/anonymousGuestStore'
 import { jamStore } from '@/jam/stores/jamStore'
-import type { JamPlaybackCommand, JamSession, JamSessionSettings, JamSyncPayload } from '@/jam/types'
+import type { JamParticipant, JamPlaybackCommand, JamSession, JamSessionSettings, JamSyncPayload } from '@/jam/types'
 
 /** How often to catch up over HTTP, in case a broadcast was missed or no realtime connection is configured. */
 const POLL_INTERVAL_WITHOUT_REALTIME_MS = 5_000
 const POLL_INTERVAL_WITH_REALTIME_MS = 30_000
 
 const LISTENING_ALONE_MESSAGE = 'You are listening on your own. Use the Jam button in the player to sync again.'
+const LISTENING_ALONE_AS_ANONYMOUS_GUEST_MESSAGE =
+  'You are listening on your own. Press play to sync with the Jam again.'
 
 let pollTimer: number | undefined
 let pendingQueue: Playable['id'][] | null = null
@@ -78,12 +82,16 @@ const resyncWhenTabIsBack = () => document.visibilityState === 'visible' && resy
 
 /**
  * Closing or reloading the page leaves the Jam. A host leaving without handing over ends it for everyone:
- * the server takes care of that.
+ * the server takes care of that. An anonymous guest stops existing once they leave, so the page comes back
+ * to the join form rather than to a guest the server no longer knows.
  */
 const leaveWithThePage = () => {
-  if (jamStore.active) {
-    jamApi.leaveOnPageClose(sessionId()).catch(logger.warn)
+  if (!jamStore.active) {
+    return
   }
+
+  jamApi.leaveOnPageClose(sessionId()).catch(logger.warn)
+  jamStore.isAnonymousGuest && anonymousGuestStore.signOut()
 }
 
 /** Closing the page ends the Jam for everyone when the host does it, so the browser asks first. */
@@ -158,8 +166,10 @@ const listenAlone = () => {
 
   jamStore.state.detached = true
   jamPlayer.release()
-  jamNotifier.notify(LISTENING_ALONE_MESSAGE)
+  jamNotifier.notify(jamStore.isAnonymousGuest ? LISTENING_ALONE_AS_ANONYMOUS_GUEST_MESSAGE : LISTENING_ALONE_MESSAGE)
 }
+
+const isListeningToRadio = () => playbackManager.currentService instanceof RadioPlaybackService
 
 /**
  * Whoever controls the Jam acts on it. A guest who doesn't can still pause or skip for themselves: the action
@@ -208,6 +218,11 @@ const restorePersonalQueue = async () => {
 }
 
 const isStillParticipant = (session: JamSession) => session.participants.some(({ id }) => id === userStore.current.id)
+
+const removeFromJam = (participant: JamParticipant) =>
+  participant.role === 'anonymous-guest'
+    ? jamApi.removeAnonymousGuest(sessionId(), participant.id)
+    : jamApi.removeParticipant(sessionId(), participant.id)
 
 const channelHandlers: JamChannelHandlers = {
   onPlayback: state => jamPlayer.applyPlayback(state),
@@ -338,6 +353,31 @@ export const jamPlaybackCommands: JamPlaybackCommands = {
     ),
 }
 
+const doNothing = () => {}
+
+const pauseOnTheirOwn = async (pauseLocally: () => Promise<void>) => {
+  listenAlone()
+  await pauseLocally()
+}
+
+/**
+ * Anonymous guests only listen live. Pausing or stopping makes them listen on their own, playing brings them
+ * back in step with the Jam, and the other commands do nothing.
+ */
+export const anonymousGuestPlaybackCommands: JamPlaybackCommands = {
+  play: doNothing,
+  queueAndPlay: doNothing,
+  pause: () => pauseOnTheirOwn(() => localPlayer.pause()),
+  resume: () => jamSession.listenLive(),
+  stop: () => pauseOnTheirOwn(() => localPlayer.stop()),
+  playNext: doNothing,
+  playPrev: doNothing,
+  seekTo: doNothing,
+  fastSeek: doNothing,
+  forward: doNothing,
+  rewind: doNothing,
+}
+
 export const jamSession = {
   async start(settings: JamSessionSettings = {}) {
     await enter(await jamApi.create(settings), { seedFromLocalQueue: true })
@@ -377,18 +417,52 @@ export const jamSession = {
     await resync()
   },
 
+  /**
+   * Stop following the Jam on this device, as when a guest tunes in to a radio station.
+   */
+  listenAlone() {
+    listenAlone()
+  },
+
+  /**
+   * What an anonymous guest's play button does: turn the radio off if it's on and catch up with the Jam,
+   * or start playing if the browser held playback back until a click.
+   */
+  async listenLive() {
+    if (isListeningToRadio()) {
+      await playback('radio').stop()
+      playbackManager.useQueuePlayback()
+    }
+
+    if (jamStore.state.detached) {
+      await this.goLive()
+      return
+    }
+
+    if (jamStore.state.needsUserGesture) {
+      await jamPlayer.resumeAfterUserGesture()
+    }
+  },
+
   async updateSettings(settings: JamSessionSettings) {
     jamStore.state.session = await jamApi.update(sessionId(), settings)
   },
 
-  async removeParticipant(participantId: User['id']) {
-    await jamApi.removeParticipant(sessionId(), participantId)
+  async removeParticipant(participant: JamParticipant) {
+    await removeFromJam(participant)
 
     const session = jamStore.state.session!
-    session.participants = session.participants.filter(({ id }) => id !== participantId)
+    session.participants = session.participants.filter(({ id }) => id !== participant.id)
   },
 
+  /**
+   * Anonymous guests only listen, so the end of a song is left to the signed-in participants to report.
+   */
   reportEnded(playable: Playable) {
+    if (jamStore.isAnonymousGuest) {
+      return
+    }
+
     jamApi
       .control(sessionId(), { action: 'ended', song_id: playable.id })
       .then(state => jamPlayer.applyPlayback(state))
@@ -399,7 +473,7 @@ export const jamSession = {
    * A detached guest's queue is their own until they sync again, so its changes stay on this device.
    */
   pushQueue(playables: Playable[]) {
-    if (!jamStore.active || jamStore.state.detached || jamPlayer.applyingRemoteChange) {
+    if (!jamStore.active || jamStore.isAnonymousGuest || jamStore.state.detached || jamPlayer.applyingRemoteChange) {
       return
     }
 
@@ -408,12 +482,17 @@ export const jamSession = {
   },
 
   /**
+   * An anonymous guest has no queue of their own to come back to, and no identity left once out of the Jam,
+   * so they are signed out instead.
+   *
    * @param restoreQueue Whether to bring back the personal queue; not when switching Jams or logging out
    */
   async exit({ restoreQueue = true } = {}) {
     if (!jamStore.active) {
       return
     }
+
+    const isAnonymousGuest = jamStore.isAnonymousGuest
 
     window.clearTimeout(pollTimer)
     unwatchPageLifecycle()
@@ -422,6 +501,12 @@ export const jamSession = {
 
     jamStore.reset()
     pendingQueue = null
+
+    if (isAnonymousGuest) {
+      queueStore.clearSilently()
+      anonymousGuestStore.signOut()
+      return
+    }
 
     restoreQueue && (await restorePersonalQueue())
   },

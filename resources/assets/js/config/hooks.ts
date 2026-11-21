@@ -26,6 +26,9 @@ export const Filter = {
   QUEUE_PERSISTENCE_ENABLED: 'queue-persistence-enabled',
   CROSSFADE_DURATION: 'crossfade-duration',
   TRACK_END_INTERCEPTED: 'track-end-intercepted',
+  APP_LAYOUT: 'app-layout',
+  API_ENDPOINT: 'api-endpoint',
+  PREFERENCE_UPDATE_INTERCEPTED: 'preference-update-intercepted',
 } as const
 
 export type ActionName = (typeof Action)[keyof typeof Action]

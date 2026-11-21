@@ -10,7 +10,10 @@ type Broadcaster = 'reverb' | 'pusher' | 'null' // narrow down the supported bro
 export const broadcastSubscriber = {
   echo: null as Echo<Broadcaster> | null,
 
-  async newEchoInstance(): Promise<Echo<Broadcaster>> {
+  /**
+   * @param authEndpoint Where private and presence channels are authorized
+   */
+  async newEchoInstance(authEndpoint = `${window.KOEL.base_url}api/broadcasting/auth`): Promise<Echo<Broadcaster>> {
     const { pusher, reverb } = window.KOEL
     const { app_key: key, app_cluster: cluster } = pusher
 
@@ -30,7 +33,7 @@ export const broadcastSubscriber = {
         key: reverb.app_key,
         broadcaster: 'reverb',
         ...makeReverbConnectionOptions(reverb),
-        authEndpoint: `${window.KOEL.base_url}api/broadcasting/auth`,
+        authEndpoint,
         bearerToken: authService.getApiToken(),
       })
     }
@@ -40,7 +43,7 @@ export const broadcastSubscriber = {
       cluster,
       broadcaster: 'pusher',
       forceTLS: true,
-      authEndpoint: `${window.KOEL.base_url}api/broadcasting/auth`,
+      authEndpoint,
       bearerToken: authService.getApiToken(),
     })
   },

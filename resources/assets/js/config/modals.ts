@@ -18,6 +18,7 @@ export interface Modals {
   EDIT_USER_FORM: { user: User }
   EQUALIZER: never
   INVITE_USER_FORM: never
+  JAM_INVITE_QR: { code: string }
   KEYBOARD_SHORTCUTS: never
   KOEL_PLUS: never
   MANAGE_MILKDROP_PRESETS: never

@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
+import { Filter } from '@/config/hooks'
+import { addFilter, removeFilter } from '@/hooks'
 import { http } from '@/services/http'
 import { defaultPreferences, preferenceStore } from '@/stores/preferenceStore'
 
@@ -17,6 +19,20 @@ describe('preferenceStore', () => {
 
     preferenceStore.volume = 6
     await vi.waitFor(() => expect(mock).toHaveBeenCalledWith('me/preferences', { key: 'volume', value: 6 }))
+  })
+
+  it('leaves saving to a filter that intercepts the update', () => {
+    const mock = h.mock(http, 'patch')
+    const handle = addFilter<boolean>(Filter.PREFERENCE_UPDATE_INTERCEPTED, () => true)
+
+    try {
+      preferenceStore.set('volume', 3)
+    } finally {
+      removeFilter(handle)
+    }
+
+    expect(preferenceStore.volume).toBe(3)
+    expect(mock).not.toHaveBeenCalled()
   })
 
   it('does not trigger a request if the value is the same', () => {

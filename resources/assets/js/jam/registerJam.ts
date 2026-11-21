@@ -3,14 +3,22 @@ import type { Route } from '@/router'
 import type { BasePlaybackService } from '@/services/BasePlaybackService'
 import { Action, Filter } from '@/config/hooks'
 import { addAction, addFilter, addToHookSlot } from '@/hooks'
+import { preferenceStore } from '@/stores/preferenceStore'
 import { defineAsyncComponent } from '@/utils/helpers'
+import { anonymousGuestSession } from '@/jam/services/anonymousGuestSession'
 import { jamPlayback, useJamPlaybackCommands } from '@/jam/services/jamPlayback'
-import { jamPlaybackCommands, jamSession } from '@/jam/services/jamSession'
+import { anonymousGuestPlaybackCommands, jamPlaybackCommands, jamSession } from '@/jam/services/jamSession'
+import { anonymousGuestStore } from '@/jam/stores/anonymousGuestStore'
 import { jamStore } from '@/jam/stores/jamStore'
+import { resolveAnonymousGuestLayout } from '@/jam/utils/anonymousGuestLayout'
 import { JAM_CODE_PATTERN } from '@/jam/utils/inviteLink'
+import { scopeEndpointToJam } from '@/jam/utils/jamScopedEndpoint'
 
 import type { SideSheetExtraTab } from '@/components/layout/main-wrapper/side-sheet/SideSheet.vue'
+import type { PreferenceRow } from '@/components/profile-preferences/PreferencesForm.vue'
 
+import AnonymousGuestJoinLink from '@/jam/components/anonymous-guest/AnonymousGuestJoinLink.vue'
+import AnonymousGuestLayout from '@/jam/components/anonymous-guest/AnonymousGuestLayout.vue'
 import JamBootstrap from '@/jam/components/JamBootstrap.vue'
 import JamSidebarLink from '@/jam/components/JamSidebarLink.vue'
 import JamSyncIndicator from '@/jam/components/JamSyncIndicator.vue'
@@ -18,6 +26,14 @@ import JamTabIcon from '@/jam/components/JamTabIcon.vue'
 
 const JamScreen = defineAsyncComponent(() => import('@/jam/components/JamScreen.vue'))
 const JamSidePanel = defineAsyncComponent(() => import('@/jam/components/JamSidePanel.vue'))
+
+/** The preferences that mean something to someone who only listens. */
+const ANONYMOUS_GUEST_PREFERENCES = [
+  'show_now_playing_notification',
+  'transcoding',
+  'stream_lossless_when_supported',
+  'normalize_volume',
+]
 
 const jamTab: SideSheetExtraTab = {
   name: 'Jam',
@@ -35,7 +51,7 @@ const jamRoutes: Route[] = [
   },
   {
     name: 'jam.join',
-    path: '/jam/join/:code',
+    path: '/jam/join/:code?',
     screen: 'Jam',
     title: 'Join a Jam',
     constraints: {
@@ -61,7 +77,7 @@ const registerNavigation = () => {
  * isn't saved over, and the end of a song is the Jam's to act on, unless the guest has detached to listen alone.
  */
 const registerPlaybackInterception = () => {
-  useJamPlaybackCommands(jamPlaybackCommands)
+  useJamPlaybackCommands(() => (jamStore.isAnonymousGuest ? anonymousGuestPlaybackCommands : jamPlaybackCommands))
 
   addFilter<BasePlaybackService>(Filter.PLAYBACK_SERVICE, (service, type: string) =>
     jamStore.active && type === 'queue' ? jamPlayback : service,
@@ -84,7 +100,60 @@ const registerPlaybackInterception = () => {
   addAction(Action.QUEUE_CHANGED, (playables: Playable[]) => jamSession.pushQueue(playables))
 }
 
+const anonymousGuestMenu = (items: ContextMenuAction[]) =>
+  items.map(item => {
+    if (item.id === 'profile') {
+      return { ...item, label: () => 'Preferences' }
+    }
+
+    if (item.id === 'logout') {
+      return { id: 'leave-jam', label: () => 'Leave the Jam', action: () => anonymousGuestSession.leave() }
+    }
+
+    return item
+  })
+
+/**
+ * People without an account join from the login screen or an invite link, and get a limited interface of
+ * their own. What Koel would ask its API for, the Jam answers for them, and their preferences stay local.
+ */
+const registerAnonymousGuests = () => {
+  anonymousGuestStore.restore()
+
+  addFilter<string>(Filter.APP_LAYOUT, (layout: string, route: Route | null) =>
+    resolveAnonymousGuestLayout(layout, route),
+  )
+
+  addToHookSlot('app.layout', AnonymousGuestLayout)
+  addToHookSlot('login-form.footer', AnonymousGuestJoinLink)
+
+  addFilter<string>(Filter.API_ENDPOINT, (endpoint: string) => {
+    const session = jamStore.state.session
+
+    return jamStore.isAnonymousGuest && session ? scopeEndpointToJam(endpoint, session.id) : endpoint
+  })
+
+  addFilter<boolean>(Filter.PREFERENCE_UPDATE_INTERCEPTED, (intercepted: boolean) => {
+    if (!anonymousGuestStore.active) {
+      return intercepted
+    }
+
+    anonymousGuestStore.savePreferences(preferenceStore.state)
+
+    return true
+  })
+
+  addFilter<ContextMenuAction[]>(Filter.PROFILE_MENU_ITEMS, (items: ContextMenuAction[]) =>
+    anonymousGuestStore.active ? anonymousGuestMenu(items) : items,
+  )
+
+  addFilter<PreferenceRow[]>(Filter.PREFERENCE_ROWS, (rows: PreferenceRow[]) =>
+    anonymousGuestStore.active ? rows.filter(({ id }) => ANONYMOUS_GUEST_PREFERENCES.includes(id)) : rows,
+  )
+}
+
 export const registerJam = () => {
   registerNavigation()
   registerPlaybackInterception()
+  registerAnonymousGuests()
 }

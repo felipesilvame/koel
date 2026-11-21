@@ -61,6 +61,13 @@ Status on the production server as of 2026-11-21. `[x]` means done, `[ ]` means 
 - [x] Build the session API: create, join with a code, leave (with an optional host handover), update settings, remove a participant, close. It lives in several small controllers under `app/Jam/Http/Controllers`, not a single `JamSessionController`.
 - [x] Add a presence channel, `jam.{uuid}`. Session members are authorized through the existing `api/broadcasting/auth` endpoint, which Sanctum protects.
 
+### 3.2b Anonymous guests
+
+- [x] Add a `create_jam_anonymous_guests_table` migration and the `allow_anonymous_guests` setting on `jam_sessions`. *(Written 2026-11-21, not yet run on the server.)*
+- [x] Let people without an account join with the code and a name (`POST /api/jam/guests`), with a guest-only Sanctum guard and token ability, and 403 rather than 401 from Koel's own routes.
+- [x] Scope what guests can reach to the Jam: its queue, its songs' artists and albums, signed streams, the presence channel, and the host's public radio stations.
+- [x] Let the host remove a guest, or turn anonymous guests off for the Jam.
+
 ### 3.3 Broadcast events
 
 - [x] Add the events `JamPlaybackSynced`, `JamQueueUpdated`, `JamSessionUpdated` (planned as `JamSettingsChanged`; it also carries host and membership changes) and `JamSessionClosed`.
@@ -89,6 +96,7 @@ Status on the production server as of 2026-11-21. `[x]` means done, `[ ]` means 
 - [x] Add a Jam tab to the side sheet, next to Lyrics, Artist and Album, with the same status dot as the player's indicator. Its panel holds the whole Jam, and on phones it opens full screen like the other tabs.
 - [x] Leave the Jam when the page closes (a `keepalive` request on `pagehide`). When the host closes it, the Jam ends for everyone, after the browser's confirmation prompt.
 - [x] Let guests without control pause or skip for themselves. They stop following the Jam, the indicator turns gray ("Not live"), and clicking it syncs them again.
+- [x] Give anonymous guests a limited interface: a join form on the login screen and on invite links, the Jam, a read-only queue, radio, the visualizer, the side sheet's panels, local preferences, and a player that only pauses (listening on their own) or plays (catching up with the Jam).
 
 ### 4.3 Visual redesign
 

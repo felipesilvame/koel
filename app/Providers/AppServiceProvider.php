@@ -28,6 +28,7 @@ use App\Services\License\LicenseService;
 use App\Services\Scanners\Contracts\ScannerCacheStrategy as ScannerCacheStrategyContract;
 use App\Services\Scanners\ScannerCacheStrategy;
 use App\Services\Scanners\ScannerNoCacheStrategy;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -142,6 +143,6 @@ class AppServiceProvider extends ServiceProvider
 
     private static function grantAllPermissionsToSuperAdminRole(): void
     {
-        Gate::after(static fn (User $user) => $user->hasRole(Role::ADMIN));
+        Gate::after(static fn (Authenticatable $user) => $user instanceof User && $user->hasRole(Role::ADMIN));
     }
 }

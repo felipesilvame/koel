@@ -27,6 +27,7 @@ This fork extends Koel with three things:
 - **FR-JAM-06 Shared queue.** The session has its own queue, separate from each user's local queue. When users leave the Jam, their previous local playback state comes back.
 - **FR-JAM-07 Latency compensation and drift correction.** Each client works out the exact playback position, using the server timestamp to make up for network delay. During playback it corrects gradual drift without audible jumps.
 - **FR-JAM-08 Library access.** Every participant must be able to stream every song in the session queue. On the Community edition every user can access every song (`SongPolicy::access`), so today no extra rule is needed. If Koel Plus is ever activated, the queue must only accept songs that all participants can access.
+- **FR-JAM-09 Anonymous guests.** People without an account can join a Jam from the login screen or an invite link, with the code and a name. They only listen live: pausing makes them listen on their own, and playing catches up with the Jam again. They can't skip, seek or change the queue. They can view the queue, use the visualizer, see the lyrics, artist, album and Jam panels, tune in to the host's public radio stations, and change preferences kept on their device. They can't browse the library. The host can remove them, or turn anonymous guests off for the Jam, which also sends away the ones listening.
 
 ### 2.2 Audio Features
 

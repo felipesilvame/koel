@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * @property int $id
@@ -29,7 +30,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property bool $is_active
  * @property bool $allow_guest_queue
  * @property bool $allow_guest_control
+ * @property bool $allow_anonymous_guests
  * @property Collection<array-key, User> $participants
+ * @property Collection<array-key, AnonymousGuest> $anonymousGuests
  * @property Carbon $created_at
  * @property Carbon $updated_at
  *
@@ -49,6 +52,7 @@ class JamSession extends Model
             'is_active' => 'boolean',
             'allow_guest_queue' => 'boolean',
             'allow_guest_control' => 'boolean',
+            'allow_anonymous_guests' => 'boolean',
         ];
     }
 
@@ -62,9 +66,14 @@ class JamSession extends Model
         return $this->belongsToMany(User::class, 'jam_participants')->withTimestamps();
     }
 
-    public function isHostedBy(User $user): bool
+    public function anonymousGuests(): HasMany
     {
-        return $this->host_id === $user->id;
+        return $this->hasMany(AnonymousGuest::class, 'jam_session_id');
+    }
+
+    public function isHostedBy(User|AnonymousGuest $listener): bool
+    {
+        return $listener instanceof User && $this->host_id === $listener->id;
     }
 
     public function hasParticipant(User $user): bool
@@ -72,8 +81,21 @@ class JamSession extends Model
         return $this->participants()->whereKey($user->id)->exists();
     }
 
-    public function roleOf(User $user): JamRole
+    public function hasListener(User|AnonymousGuest $listener): bool
     {
-        return $this->isHostedBy($user) ? JamRole::HOST : JamRole::GUEST;
+        if ($listener instanceof AnonymousGuest) {
+            return $listener->jam_session_id === $this->id;
+        }
+
+        return $this->hasParticipant($listener);
+    }
+
+    public function roleOf(User|AnonymousGuest $listener): JamRole
+    {
+        if ($listener instanceof AnonymousGuest) {
+            return JamRole::ANONYMOUS_GUEST;
+        }
+
+        return $this->isHostedBy($listener) ? JamRole::HOST : JamRole::GUEST;
     }
 }

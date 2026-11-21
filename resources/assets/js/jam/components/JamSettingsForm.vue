@@ -21,6 +21,13 @@
       </label>
     </FormRow>
 
+    <FormRow>
+      <label class="flex items-center gap-2">
+        <CheckBox v-model="data.allow_anonymous_guests" name="allow_anonymous_guests" />
+        <span>People without an account can listen with the code</span>
+      </label>
+    </FormRow>
+
     <div>
       <Btn :disabled="loading" size="small" type="submit">Save</Btn>
     </div>
@@ -44,6 +51,7 @@ const { data, loading, handleSubmit } = useForm<Required<JamSessionSettings>>({
     name: props.session.name,
     allow_guest_queue: props.session.allow_guest_queue,
     allow_guest_control: props.session.allow_guest_control,
+    allow_anonymous_guests: props.session.allow_anonymous_guests,
   },
   validator: ({ name }) => Boolean(name.trim()),
   toast: {

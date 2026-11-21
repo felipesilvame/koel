@@ -7,17 +7,22 @@ import { http } from '@/services/http'
 import { playback } from '@/services/playbackManager'
 import { playbackService as localPlayer } from '@/services/QueuePlaybackService'
 import { playableStore } from '@/stores/playableStore'
+import { preferenceStore } from '@/stores/preferenceStore'
 import { queueStore } from '@/stores/queueStore'
-import { makeJamSession } from '@/jam/__tests__/fixtures'
+import { makeAnonymousGuest, makeJamSession } from '@/jam/__tests__/fixtures'
 import { registerJam } from '@/jam/registerJam'
+import { anonymousGuestSession } from '@/jam/services/anonymousGuestSession'
 import { jamPlayback } from '@/jam/services/jamPlayback'
 import { jamSession } from '@/jam/services/jamSession'
+import { anonymousGuestStore } from '@/jam/stores/anonymousGuestStore'
 import { jamStore } from '@/jam/stores/jamStore'
+import type { PreferenceRow } from '@/components/profile-preferences/PreferencesForm.vue'
 
 describe('registerJam', () => {
   const h = createHarness({
     beforeEach: () => {
       jamStore.reset()
+      anonymousGuestStore.state.guest = null
       playableStore.vault.clear()
       h.createAudioPlayer()
       vi.useFakeTimers()
@@ -116,5 +121,64 @@ describe('registerJam', () => {
     joinAJam()
 
     expect(applyFilters(Filter.CROSSFADE_DURATION, 5)).toBe(0)
+  })
+  describe('for an anonymous guest', () => {
+    const joinAsAnonymousGuest = () => {
+      anonymousGuestStore.state.guest = makeAnonymousGuest()
+
+      return joinAJam()
+    }
+
+    it("keeps intercepting a detached guest's requests, so that playing catches up with the Jam", () => {
+      joinAsAnonymousGuest()
+      jamStore.state.detached = true
+      const listenLiveMock = h.mock(jamSession, 'listenLive')
+
+      playback().resume()
+
+      expect(listenLiveMock).toHaveBeenCalled()
+    })
+
+    it('has the Jam answer library requests', () => {
+      expect(applyFilters(Filter.API_ENDPOINT, 'artists/123', 'get')).toBe('artists/123')
+
+      const session = joinAsAnonymousGuest()
+
+      expect(applyFilters(Filter.API_ENDPOINT, 'artists/123', 'get')).toBe(`jam/${session.id}/artists/123`)
+    })
+
+    it('keeps preferences on the device', () => {
+      joinAsAnonymousGuest()
+      const patchMock = h.mock(http, 'patch')
+
+      preferenceStore.set('volume', 1)
+
+      expect(patchMock).not.toHaveBeenCalled()
+      expect(anonymousGuestStore.loadPreferences().volume).toBe(1)
+    })
+
+    it('offers leaving the Jam instead of logging out', () => {
+      joinAsAnonymousGuest()
+      const leaveMock = h.mock(anonymousGuestSession, 'leave')
+      const items = applyFilters<ContextMenuAction[]>(Filter.PROFILE_MENU_ITEMS, [
+        { id: 'profile', label: () => 'Settings', action: () => {} },
+        { id: 'logout', label: () => 'Log Out', action: () => {} },
+      ])
+
+      expect(items.map(({ label }) => label())).toEqual(['Preferences', 'Leave the Jam'])
+
+      items[1].action()
+
+      expect(leaveMock).toHaveBeenCalled()
+    })
+
+    it('shows only the preferences that matter to someone who listens', () => {
+      joinAsAnonymousGuest()
+      const rows = ['continuous_playback', 'stream_lossless_when_supported', 'crossfade'].map(
+        id => ({ id, component: {} }) as PreferenceRow,
+      )
+
+      expect(applyFilters(Filter.PREFERENCE_ROWS, rows).map(({ id }) => id)).toEqual(['stream_lossless_when_supported'])
+    })
   })
 })

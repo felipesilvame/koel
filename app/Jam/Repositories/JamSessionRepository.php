@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jam\Repositories;
 
+use App\Jam\Models\AnonymousGuest;
 use App\Jam\Models\JamSession;
 use App\Models\User;
 use App\Repositories\Repository;
@@ -26,6 +27,15 @@ class JamSessionRepository extends Repository
             ->whereHas('participants', static fn (Builder $query) => $query->whereKey($user->id))
             ->latest('id')
             ->first();
+    }
+
+    public function findActiveForListener(User|AnonymousGuest $listener): ?JamSession
+    {
+        if ($listener instanceof User) {
+            return $this->findActiveForUser($listener);
+        }
+
+        return JamSession::query()->whereKey($listener->jam_session_id)->where('is_active', true)->first();
     }
 
     public function isCodeTaken(string $code): bool

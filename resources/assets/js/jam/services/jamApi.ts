@@ -1,6 +1,9 @@
 import { authService } from '@/services/authService'
 import { http } from '@/services/http'
 import type {
+  AnonymousGuest,
+  AnonymousGuestAccess,
+  AnonymousGuestProfile,
   JamPlaybackCommand,
   JamPlaybackState,
   JamQueuePayload,
@@ -13,6 +16,10 @@ export const jamApi = {
   create: (settings: JamSessionSettings = {}) => http.post<JamSession>('jam', settings),
 
   join: (code: string) => http.post<JamSession>('jam/join', { code }),
+
+  joinAnonymously: (code: string, name: string) => http.post<AnonymousGuestAccess>('jam/guests', { code, name }),
+
+  fetchAnonymousGuestProfile: () => http.get<AnonymousGuestProfile>('jam/guests/me'),
 
   async fetchCurrent() {
     const session = await http.silently.get<JamSession | ''>('jam/current')
@@ -57,6 +64,9 @@ export const jamApi = {
 
   removeParticipant: (sessionId: JamSession['id'], participantId: User['id']) =>
     http.delete(`jam/${sessionId}/participants/${participantId}`),
+
+  removeAnonymousGuest: (sessionId: JamSession['id'], guestId: AnonymousGuest['id']) =>
+    http.delete(`jam/${sessionId}/anonymous-guests/${guestId}`),
 
   fetchServerTime: () => http.silently.get<{ server_time_ms: number }>('jam/clock'),
 }

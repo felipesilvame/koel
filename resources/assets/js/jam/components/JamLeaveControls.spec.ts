@@ -19,6 +19,15 @@ describe('jamLeaveControls.vue', () => {
     expect(emitted().leave).toEqual([[latecomer.id]])
   })
 
+  it('never hands over to an anonymous guest', () => {
+    const guest = makeJamParticipant({ name: 'Bea' })
+    const anonymousGuest = makeJamParticipant({ name: 'Visitor', role: 'anonymous-guest' })
+
+    h.render(Component, { props: { participants: [host, anonymousGuest, guest], isHost: true } })
+
+    expect(screen.getAllByRole('option').map(({ textContent }) => textContent?.trim())).toEqual(['Bea'])
+  })
+
   it('lets a guest leave', async () => {
     const { emitted } = h.render(Component, { props: { participants: [host], isHost: false } })
 

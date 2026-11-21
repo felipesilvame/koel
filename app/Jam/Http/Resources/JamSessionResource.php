@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jam\Http\Resources;
 
+use App\Jam\Models\AnonymousGuest;
 use App\Jam\Models\JamSession;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -11,7 +12,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * The same for every participant, so it can be broadcast; each player works out its own permissions
- * from `host_id` and the two `allow_guest_*` settings.
+ * from `host_id`, its own role and the `allow_*` settings. Anonymous guests are listed after the
+ * signed-in participants.
  */
 class JamSessionResource extends JsonResource
 {
@@ -23,6 +25,7 @@ class JamSessionResource extends JsonResource
         'host_id',
         'allow_guest_queue',
         'allow_guest_control',
+        'allow_anonymous_guests',
         'participants' => [
             '*' => JamParticipantResource::JSON_STRUCTURE,
         ],
@@ -46,10 +49,15 @@ class JamSessionResource extends JsonResource
             'host_id' => $this->session->host->public_id,
             'allow_guest_queue' => $this->session->allow_guest_queue,
             'allow_guest_control' => $this->session->allow_guest_control,
-            'participants' => $this->session->participants->map(fn (User $participant): JamParticipantResource => JamParticipantResource::make(
-                $participant,
-                $this->session->roleOf($participant),
-            )),
+            'allow_anonymous_guests' => $this->session->allow_anonymous_guests,
+            'participants' => $this->session
+                ->participants
+                ->toBase()
+                ->concat($this->session->anonymousGuests)
+                ->map(fn (User|AnonymousGuest $participant): JamParticipantResource => JamParticipantResource::make(
+                    $participant,
+                    $this->session->roleOf($participant),
+                )),
             'created_at' => $this->session->created_at,
         ];
     }

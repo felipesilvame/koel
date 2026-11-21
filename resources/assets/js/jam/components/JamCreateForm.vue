@@ -22,6 +22,13 @@
       </label>
     </FormRow>
 
+    <FormRow>
+      <label class="flex items-center gap-2">
+        <CheckBox v-model="data.allow_anonymous_guests" name="allow_anonymous_guests" />
+        <span>People without an account can listen with the code</span>
+      </label>
+    </FormRow>
+
     <div>
       <Btn :disabled="loading" type="submit">Start</Btn>
     </div>
@@ -43,6 +50,7 @@ const { data, loading, handleSubmit } = useForm<Required<JamSessionSettings>>({
     name: '',
     allow_guest_queue: true,
     allow_guest_control: false,
+    allow_anonymous_guests: true,
   },
   toast: {
     loading: 'Starting the Jam…',

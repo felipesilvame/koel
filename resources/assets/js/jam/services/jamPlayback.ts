@@ -19,28 +19,39 @@ export type JamPlaybackCommands = {
   [Method in InterceptedMethod]: (...args: Parameters<QueuePlaybackService[Method]>) => Promise<void> | void
 }
 
-let jamCommands: JamPlaybackCommands | null = null
+let resolveCommands: (() => JamPlaybackCommands) | null = null
 
-const isIntercepted = (property: string | symbol): property is InterceptedMethod =>
-  jamCommands !== null && typeof property === 'string' && Object.hasOwn(jamCommands, property)
+/**
+ * A guest who detached plays on their own, so their commands pass straight through, except for anonymous
+ * guests: playing is how they get back in step.
+ */
+const interceptsCommands = () => jamStore.active && (!jamStore.state.detached || jamStore.isAnonymousGuest)
+
+const isIntercepted = (commands: JamPlaybackCommands, property: string | symbol): property is InterceptedMethod =>
+  typeof property === 'string' && Object.hasOwn(commands, property)
 
 /**
  * The queue player as the rest of the app sees it during a Jam: what someone asks of it goes through the Jam's
  * commands instead. The Jam itself drives `localPlayer` directly, past this proxy, so applying a change that
- * came from the Jam never sends it back. Once a guest detaches, everything passes straight through.
+ * came from the Jam never sends it back.
  */
 export const jamPlayback = new Proxy(localPlayer, {
   get(target, property, receiver) {
-    if (jamStore.active && !jamStore.state.detached && isIntercepted(property)) {
-      return jamCommands![property]
+    const commands = resolveCommands?.()
+
+    if (commands && interceptsCommands() && isIntercepted(commands, property)) {
+      return commands[property]
     }
 
     return Reflect.get(target, property, receiver)
   },
 })
 
-export const useJamPlaybackCommands = (commands: JamPlaybackCommands) => {
-  jamCommands = commands
+/**
+ * @param resolve Picks the commands for whoever is listening, as they differ for anonymous guests
+ */
+export const useJamPlaybackCommands = (resolve: () => JamPlaybackCommands) => {
+  resolveCommands = resolve
 }
 
 /**

@@ -4,6 +4,8 @@ import type { ServerValidationError } from '@/utils/formatters'
 import { authService } from '@/services/authService'
 import { eventBus } from '@/utils/eventBus'
 import { announceIfBuildChanged } from '@/utils/deployment'
+import { Filter } from '@/config/hooks'
+import { applyFilters } from '@/hooks'
 
 export { HTTPError }
 
@@ -129,7 +131,8 @@ class Http {
       }
     }
 
-    const response = await this.client(url, { method, ...options })
+    const endpoint = applyFilters<string>(Filter.API_ENDPOINT, url, method)
+    const response = await this.client(endpoint, { method, ...options })
     const contentType = response.headers.get('content-type')
     const responseData = contentType?.includes('application/json') ? await response.json() : await response.text()
 

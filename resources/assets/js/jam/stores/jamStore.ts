@@ -1,5 +1,6 @@
 import { reactive } from 'vue'
 import { userStore } from '@/stores/userStore'
+import { anonymousGuestStore } from '@/jam/stores/anonymousGuestStore'
 import type { JamConnectionStatus, JamPlaybackState, JamSession } from '@/jam/types'
 
 interface JamStoreState {
@@ -40,12 +41,17 @@ export const jamStore = {
     return this.state.session?.host_id === userStore.current?.id
   },
 
+  /** Anonymous guests only listen, whatever the host lets signed-in guests do. */
+  get isAnonymousGuest() {
+    return anonymousGuestStore.active
+  },
+
   get canControl() {
-    return this.isHost || Boolean(this.state.session?.allow_guest_control)
+    return !this.isAnonymousGuest && (this.isHost || Boolean(this.state.session?.allow_guest_control))
   },
 
   get canAddToQueue() {
-    return this.canControl || Boolean(this.state.session?.allow_guest_queue)
+    return !this.isAnonymousGuest && (this.canControl || Boolean(this.state.session?.allow_guest_queue))
   },
 
   serverNow() {

@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
+import { Filter } from '@/config/hooks'
+import { addFilter, removeFilter } from '@/hooks'
 import { authService } from '@/services/authService'
 import { http } from '@/services/http'
 import { eventBus } from '@/utils/eventBus'
@@ -55,6 +57,23 @@ describe('http service', () => {
     await http.delete('endpoint', { key: 'value' })
 
     expect(requestMock).toHaveBeenCalledWith('delete', 'endpoint', { key: 'value' })
+  })
+
+  it('sends the request to the endpoint a filter picks', async () => {
+    h.restoreAllMocks()
+
+    const clientMock = h
+      .mock(http as any, 'client')
+      .mockImplementation(async () => new Response('{}', { headers: { 'content-type': 'application/json' } }))
+    const handle = addFilter<string>(Filter.API_ENDPOINT, (endpoint: string, method: string) => `${method}/${endpoint}`)
+
+    try {
+      await http.get('songs')
+    } finally {
+      removeFilter(handle)
+    }
+
+    expect(clientMock.mock.calls[0][0]).toBe('get/songs')
   })
 
   describe('retries', () => {

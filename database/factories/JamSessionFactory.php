@@ -26,12 +26,18 @@ class JamSessionFactory extends Factory
             'is_active' => true,
             'allow_guest_queue' => true,
             'allow_guest_control' => false,
+            'allow_anonymous_guests' => true,
         ];
     }
 
     public function closed(): self
     {
         return $this->state(['is_active' => false]);
+    }
+
+    public function withoutAnonymousGuests(): self
+    {
+        return $this->state(['allow_anonymous_guests' => false]);
     }
 
     /**

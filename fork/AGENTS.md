@@ -55,7 +55,12 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 | `resources/assets/js/config/smart-playlist/models.ts` | Acoustic fields | AF | Planned |
 | `app/Values/Scanning/ScanInformation.php`, `app/Services/Concerns/ScansAndStoresSong.php` | Read acoustic tags during scans | AF | Planned |
 | `resources/assets/js/registerHooks.ts` | Calls `registerJam()` | Jam | Done |
-| `resources/assets/js/config/hooks.ts` | `Action.QUEUE_CHANGED`; filters `PLAYBACK_SERVICE`, `QUEUE_PERSISTENCE_ENABLED`, `CROSSFADE_DURATION`, `TRACK_END_INTERCEPTED` | Jam | Done |
+| `resources/assets/js/config/hooks.ts` | `Action.QUEUE_CHANGED`; filters `PLAYBACK_SERVICE`, `QUEUE_PERSISTENCE_ENABLED`, `CROSSFADE_DURATION`, `TRACK_END_INTERCEPTED`, `APP_LAYOUT`, `API_ENDPOINT`, `PREFERENCE_UPDATE_INTERCEPTED` | Jam | Done |
+| `resources/assets/js/App.vue`, `resources/assets/js/types.d.ts` | `Filter.APP_LAYOUT` (with the current route) can replace the login screen with another layout, and the app only initializes from the login layout. An `app.layout` hook slot, given `{ layout }`, renders added layouts. The anonymous guest layout uses both | Jam | Done |
+| `resources/assets/js/services/http.ts` (+ spec) | `Filter.API_ENDPOINT` (with the method) can change where a request goes. For anonymous guests, the Jam answers some of Koel's endpoints under `jam/{session}/` | Jam | Done |
+| `resources/assets/js/stores/preferenceStore.ts` (+ spec) | `Filter.PREFERENCE_UPDATE_INTERCEPTED` can take over saving a preference. Anonymous guests save theirs on the device | Jam | Done |
+| `resources/assets/js/services/broadcastSubscriber.ts` (+ spec) | `newEchoInstance()` takes the endpoint that authorizes channels. Anonymous guests use `api/jam/broadcasting/auth` | Jam | Done |
+| `app/Providers/AppServiceProvider.php` | The `Gate::after` admin check takes any `Authenticatable` and only ever grants a `User`. Typed to `User`, it crashed every authorization check made for an anonymous guest | Jam | Done |
 | `resources/assets/js/services/playbackManager.ts` (+ spec) | Filters the resolved service through `PLAYBACK_SERVICE`. Also only deactivates the service being switched away from: deactivating an idle radio service paused and unloaded the shared `<audio>` | Jam | Done |
 | `resources/assets/js/services/QueuePlaybackService.ts` | Applies `TRACK_END_INTERCEPTED` in `onEnded`, `CROSSFADE_DURATION` in `onTimeUpdate`, `QUEUE_PERSISTENCE_ENABLED` in `savePosition` | Jam | Done |
 | `resources/assets/js/stores/queueStore.ts` | Fires `QUEUE_CHANGED` in `saveState()`; the debounced save checks `QUEUE_PERSISTENCE_ENABLED` when it fires | Jam | Done |
@@ -69,7 +74,7 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 ## 3. Jam architecture
 
 - **Persistence versus temporary state.**
-  - The relational database keeps session metadata (`jam_sessions`: `uuid`, `code`, `host_id`, `name`, `is_active`, `allow_guest_queue`, `allow_guest_control`) and membership (`jam_participants`). Membership is in the database, not Redis, because channel authorization, removing a participant and handing over the host all depend on it, and a cache flush must not throw everyone out.
+  - The relational database keeps session metadata (`jam_sessions`: `uuid`, `code`, `host_id`, `name`, `is_active`, `allow_guest_queue`, `allow_guest_control`, `allow_anonymous_guests`) and membership (`jam_participants` for users, `jam_anonymous_guests` for guests without an account). Membership is in the database, not Redis, because channel authorization, removing a participant and handing over the host all depend on it, and a cache flush must not throw everyone out.
   - Redis keeps the changing playback state (`current_song_id`, `is_playing`, `position_ms`, `updated_at_server_ms`, `version`) and the ordered queue (`song_ids`, `version`). The keys are `jam:session:{uuid}:state` and `jam:session:{uuid}:queue`, behind `App\Jam\Services\JamStateStore`, which tests back with the array store.
   - The transitions themselves (play, next, previous, the end of a song, replacing the queue) are pure methods on `App\Jam\Values\JamState`. A transition that changes nothing returns the same state, so no version moves and nothing is broadcast.
 - **Time sync.**
@@ -80,6 +85,13 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 - **Closing the page leaves the Jam.** On `pagehide` the frontend sends `POST api/jam/{uuid}/leave` as a `keepalive` fetch, so the request outlives the page; a host leaving that way ends the Jam for everyone. Browsers can't tell a reload from a close, so a reload leaves too and doesn't rejoin. The host gets the browser's "leave site?" prompt first (`beforeunload`). A page restored from the back-forward cache resyncs, finds it's no longer a participant, and exits.
 - **Broadcasts** go out on the presence channel `jam.{uuid}` with `ShouldBroadcastNow`, so a busy queue worker can't delay them: `.jam.playback`, `.jam.queue` (version only, since a long queue would not fit in a broadcast), `.jam.session` (settings, host and members) and `.jam.closed`.
 - **Concurrency.** Any action that changes a session's state in Redis takes an atomic lock, `jam:{uuid}`, held for at most 3 seconds. This stops two users who edit the queue at the same moment from overwriting each other.
+- **Anonymous guests.** People without an account can join with the code and a name, and only listen.
+  - They are `App\Jam\Models\AnonymousGuest` rows, one per guest and Jam, never `users` rows. Leaving, being removed, the host turning `allow_anonymous_guests` off, or the Jam ending deletes the guest and their tokens.
+  - They hold a Sanctum token with the single ability `jam:listen`, on a guard of their own (`jam-guest`): Sanctum's `api` guard only accepts tokens of users. `jam.listener` routes accept either kind of listener, and `jam.listener:jam-guest` routes accept guests only.
+  - Koel's own `auth` routes answer an unknown token with 401, and the frontend logs out on a 401. `ForbidAnonymousGuestsOnUserRoutes` runs ahead of `auth` and answers a guest's token with 403 instead.
+  - Once `jam.listener` picks the `jam-guest` guard, it is the default for the rest of the request. Never call Koel's `User`-typed policies, resources or permission checks there: spatie/permission would look the host's permissions up on the wrong guard. Guests get their own resources (`JamArtistResource`, `JamAlbumResource`, `JamRadioStationResource`), and songs are shaped for the host with `SongResource::for()`.
+  - What they can reach is scoped to the Jam: the queued songs and their artists and albums (`JamQueueInspector`), and the public radio stations of the host's organization. They stream through signed URLs that name them (`JamStreamUrlSigner`, `routes/jam-web.php`), which stop working once the guest is gone.
+  - The frontend gives them a layout of their own (`jam/components/anonymous-guest/`). It reuses Koel's side sheet, visualizer, extra footer controls and preferences form, and has the Jam answer the library endpoints those call (`jam/utils/jamScopedEndpoint.ts`). Pausing makes a guest listen on their own, playing catches up with the Jam, and they can't skip, seek, edit the queue or report the end of a song. Closing the page leaves the Jam and signs them out; the join form remembers their code and name.
 - **Reuse what Koel already has.**
   - **Realtime connection.** `services/broadcastSubscriber.ts` already creates a Laravel Echo instance; join the presence channels on it. Channel auth goes through the existing `api/broadcasting/auth` route (Sanctum), and the frontend reads its Reverb connection details from `window.KOEL.reverb` (`resources/views/base.blade.php`).
   - **Remote control.** Koel's remote control (the `koel.{publicId}` channel, `services/socketService.ts`) is peer-to-peer client events. Jam is driven by the server, so don't build on it.
@@ -110,6 +122,7 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 - Scan the library: `php artisan koel:scan`.
 - Sync acoustic metrics: `php artisan koel:sync-audio-features --db=/path/to/spotify_lookup.sqlite3`.
 - Tests use PHPUnit, not Pest: `php artisan test --compact <file or --filter>`. On this server, first make sure `bootstrap/cache/config.php` doesn't exist. If config is cached, the tests run against the production database.
+- The server's `.env` sets `STREAMING_METHOD=x-accel-redirect`, whose adapter calls `exit()`. A test that streams a song ends the whole PHPUnit run there, with exit code 0 and no report, so it seems to pass. Pin `koel.streaming.method` to `php` in such tests, as `AnonymousGuestStreamTest` does, and run the full suite as `STREAMING_METHOD=php php artisan test --compact`: upstream's `SongPlayTest` doesn't pin it.
 - Before opening a PR: `composer cs`, `composer lint` and `composer analyze`.
 
 ### Frontend

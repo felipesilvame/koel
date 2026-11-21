@@ -8,4 +8,5 @@ enum JamRole: string
 {
     case HOST = 'host';
     case GUEST = 'guest';
+    case ANONYMOUS_GUEST = 'anonymous-guest';
 }

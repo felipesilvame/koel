@@ -1,0 +1,67 @@
+<template>
+  <main
+    class="absolute md:relative top-0 h-full md:h-screen pt-k-header-height md:pt-0 w-full md:w-auto flex flex-col justify-end"
+    data-testid="anonymous-guest-shell"
+  >
+    <template v-if="started">
+      <div class="relative flex flex-1 overflow-hidden">
+        <AnonymousGuestSidebar />
+        <AnonymousGuestMainContent class="m-4 md:ml-0 mb-0 bg-k-fg-3 border border-k-fg-5 rounded-xl" />
+        <SideSheet />
+        <ModalWrapper />
+      </div>
+
+      <LyricsOverlay />
+    </template>
+
+    <AnonymousGuestFooter />
+  </main>
+</template>
+
+<script lang="ts" setup>
+import { onMounted, ref } from 'vue'
+import { defineAsyncComponent } from '@/utils/helpers'
+import { useErrorHandler } from '@/composables/useErrorHandler'
+import { useMessageToaster } from '@/composables/useMessageToaster'
+import { useOverlay } from '@/composables/useOverlay'
+import { anonymousGuestSession } from '@/jam/services/anonymousGuestSession'
+import { jamNotifier } from '@/jam/services/jamNotifier'
+import { anonymousGuestStore } from '@/jam/stores/anonymousGuestStore'
+
+import AnonymousGuestFooter from '@/jam/components/anonymous-guest/AnonymousGuestFooter.vue'
+
+const AnonymousGuestMainContent = defineAsyncComponent(
+  () => import('@/jam/components/anonymous-guest/AnonymousGuestMainContent.vue'),
+)
+const AnonymousGuestSidebar = defineAsyncComponent(
+  () => import('@/jam/components/anonymous-guest/AnonymousGuestSidebar.vue'),
+)
+const LyricsOverlay = defineAsyncComponent(() => import('@/components/ui/lyrics/LyricsOverlay.vue'))
+const ModalWrapper = defineAsyncComponent(() => import('@/components/layout/ModalWrapper.vue'))
+const SideSheet = defineAsyncComponent(() => import('@/components/layout/main-wrapper/side-sheet/SideSheet.vue'))
+
+const { toastInfo } = useMessageToaster()
+const { showOverlay, hideOverlay } = useOverlay()
+const { handleHttpError } = useErrorHandler('dialog')
+
+const started = ref(false)
+
+jamNotifier.use(toastInfo)
+
+/**
+ * The footer is there from the start, because following the Jam needs its audio element.
+ */
+onMounted(async () => {
+  showOverlay({ message: 'Tuning in to the Jam…' })
+
+  try {
+    await anonymousGuestSession.start()
+    started.value = true
+  } catch (error: unknown) {
+    handleHttpError(error)
+    anonymousGuestStore.signOut()
+  } finally {
+    hideOverlay()
+  }
+})
+</script>

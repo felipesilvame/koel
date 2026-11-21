@@ -35,7 +35,8 @@ const emit = defineEmits<{
   (e: 'end'): void
 }>()
 
-const otherParticipants = computed(() => props.participants.filter(({ role }) => role !== 'host'))
+/** Anonymous guests can't become hosts: hosting takes an account. */
+const otherParticipants = computed(() => props.participants.filter(({ role }) => role === 'guest'))
 
 const chosenHostId = ref<User['id']>()
 

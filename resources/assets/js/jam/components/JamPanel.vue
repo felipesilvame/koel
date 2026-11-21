@@ -4,6 +4,7 @@
       v-if="session"
       :can-add-to-queue="jamStore.canAddToQueue"
       :can-control="jamStore.canControl"
+      :is-anonymous-guest="jamStore.isAnonymousGuest"
       :is-host="jamStore.isHost"
       :online-ids="jamStore.state.onlineParticipantIds"
       :session

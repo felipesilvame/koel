@@ -36,6 +36,7 @@ const props = defineProps<{
   session: JamSession
   onlineIds: User['id'][]
   isHost: boolean
+  isAnonymousGuest: boolean
   canControl: boolean
   canAddToQueue: boolean
 }>()
@@ -45,6 +46,10 @@ const { showConfirmDialog } = useDialogBox()
 const { handleHttpError } = useErrorHandler('dialog')
 
 const permissionSummary = computed(() => {
+  if (props.isAnonymousGuest) {
+    return 'You are listening along as a guest. Pause to listen on your own, and press play to catch up with the Jam again.'
+  }
+
   if (props.isHost) {
     return 'You are the host: you control playback and the queue.'
   }
@@ -70,8 +75,12 @@ const runOrReportError = async (action: () => Promise<void>) => {
   }
 }
 
+const leaveConfirmation = computed(() =>
+  props.isAnonymousGuest ? 'Leave the Jam?' : 'Leave the Jam? Your own queue comes back.',
+)
+
 const leave = async (newHostId?: User['id']) => {
-  if (await showConfirmDialog('Leave the Jam? Your own queue comes back.')) {
+  if (await showConfirmDialog(leaveConfirmation.value)) {
     await runOrReportError(() => jamSession.leave(newHostId))
   }
 }

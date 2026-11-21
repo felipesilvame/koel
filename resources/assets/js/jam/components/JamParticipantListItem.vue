@@ -16,6 +16,13 @@
     </span>
 
     <span v-if="participant.role === 'host'" class="text-k-highlight text-sm">Host</span>
+    <span
+      v-else-if="participant.role === 'anonymous-guest'"
+      class="text-k-fg-50 text-sm"
+      title="Listening without an account"
+    >
+      Guest
+    </span>
 
     <Btn v-if="removable" size="small" title="Remove from the Jam" variant="ghost" @click.prevent="remove">
       Remove
@@ -49,7 +56,7 @@ const remove = async () => {
   }
 
   try {
-    await jamSession.removeParticipant(props.participant.id)
+    await jamSession.removeParticipant(props.participant)
     toastSuccess(`${props.participant.name} was removed from the Jam.`)
   } catch (error: unknown) {
     useErrorHandler('dialog').handleHttpError(error)

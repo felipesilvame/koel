@@ -32,7 +32,11 @@ class JamSyncResource extends JsonResource
         return [
             'session' => JamSessionResource::make($this->snapshot->session),
             'playback' => JamPlaybackStateResource::make($this->snapshot->playbackState),
-            'queue' => JamQueueResource::make($this->snapshot->queue, $this->snapshot->songs),
+            'queue' => JamQueueResource::make(
+                $this->snapshot->queue,
+                $this->snapshot->songs,
+                $this->snapshot->songViewer,
+            ),
             'server_time_ms' => now()->getTimestampMs(),
         ];
     }

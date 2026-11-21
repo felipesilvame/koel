@@ -1,19 +1,22 @@
 import { HTTPError } from 'ky'
-import { describe, expect, it } from 'vite-plus/test'
+import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
 import { http } from '@/services/http'
+import { playbackManager } from '@/services/playbackManager'
 import { playbackService as localPlayer } from '@/services/QueuePlaybackService'
+import { playbackService as radioPlayer, RadioPlaybackService } from '@/services/RadioPlaybackService'
 import { playableStore } from '@/stores/playableStore'
 import { queueStore } from '@/stores/queueStore'
 import { userStore } from '@/stores/userStore'
-import { makeJamParticipant, makeJamPlaybackState, makeJamSession } from '@/jam/__tests__/fixtures'
+import { makeAnonymousGuest, makeJamParticipant, makeJamPlaybackState, makeJamSession } from '@/jam/__tests__/fixtures'
 import { jamApi } from '@/jam/services/jamApi'
 import { jamChannel } from '@/jam/services/jamChannel'
 import type { JamChannelHandlers } from '@/jam/services/jamChannel'
 import { jamClock } from '@/jam/services/jamClock'
 import { jamNotifier } from '@/jam/services/jamNotifier'
 import { jamPlayer } from '@/jam/services/jamPlayer'
-import { jamPlaybackCommands, jamSession } from '@/jam/services/jamSession'
+import { anonymousGuestPlaybackCommands, jamPlaybackCommands, jamSession } from '@/jam/services/jamSession'
+import { anonymousGuestStore } from '@/jam/stores/anonymousGuestStore'
 import { jamStore } from '@/jam/stores/jamStore'
 import type { JamPlaybackState, JamSession } from '@/jam/types'
 
@@ -371,5 +374,162 @@ describe('jamSession', () => {
     expect(leaveMock).toHaveBeenCalled()
     expect(jamStore.active).toBe(false)
     expect(queueStore.all.map(({ id }) => id)).toEqual(savedSongs.map(({ id }) => id))
+  })
+  it('removes an anonymous guest through their own endpoint', async () => {
+    const anonymousGuest = makeJamParticipant({ role: 'anonymous-guest' })
+    jamStore.state.session = sessionHostedByMe({ participants: [anonymousGuest] })
+    const removeGuestMock = h.mock(jamApi, 'removeAnonymousGuest')
+    const removeParticipantMock = h.mock(jamApi, 'removeParticipant')
+
+    await jamSession.removeParticipant(anonymousGuest)
+
+    expect(removeGuestMock).toHaveBeenCalledWith(jamStore.state.session!.id, anonymousGuest.id)
+    expect(removeParticipantMock).not.toHaveBeenCalled()
+    expect(jamStore.state.session!.participants).toEqual([])
+  })
+
+  describe('as an anonymous guest', () => {
+    const sessionAsAnonymousGuest = (overrides: Partial<JamSession> = {}) =>
+      makeJamSession({
+        allow_guest_control: true,
+        participants: [
+          makeJamParticipant({ role: 'host' }),
+          makeJamParticipant({ id: userStore.current.id, role: 'anonymous-guest' }),
+        ],
+        ...overrides,
+      })
+
+    const syncedPayload = (session: JamSession) => ({
+      session,
+      playback: makeJamPlaybackState(),
+      queue: { version: 1, songs: [] },
+      server_time_ms: 0,
+    })
+
+    beforeEach(() => {
+      anonymousGuestStore.state.guest = makeAnonymousGuest({ id: userStore.current.id })
+    })
+
+    afterEach(() => {
+      anonymousGuestStore.state.guest = null
+    })
+
+    it('pauses on their own, even when guests may control playback', async () => {
+      jamStore.state.session = sessionAsAnonymousGuest()
+      const notifyMock = h.mock(jamNotifier, 'notify')
+      const controlMock = h.mock(jamApi, 'control')
+      const localPauseMock = h.mock(localPlayer, 'pause')
+
+      await anonymousGuestPlaybackCommands.pause()
+
+      expect(localPauseMock).toHaveBeenCalled()
+      expect(controlMock).not.toHaveBeenCalled()
+      expect(jamStore.state.detached).toBe(true)
+      expect(notifyMock).toHaveBeenCalledWith('You are listening on your own. Press play to sync with the Jam again.')
+    })
+
+    it.each<[keyof typeof anonymousGuestPlaybackCommands, MethodOf<typeof localPlayer>]>([
+      ['playNext', 'playNext'],
+      ['playPrev', 'playPrev'],
+      ['seekTo', 'seekTo'],
+      ['queueAndPlay', 'queueAndPlay'],
+    ])('does nothing on %s', async (command, localMethod) => {
+      jamStore.state.session = sessionAsAnonymousGuest()
+      const controlMock = h.mock(jamApi, 'control')
+      const localMock = h.mock(localPlayer, localMethod)
+
+      await (anonymousGuestPlaybackCommands[command] as () => Promise<void> | void)()
+
+      expect(localMock).not.toHaveBeenCalled()
+      expect(controlMock).not.toHaveBeenCalled()
+      expect(jamStore.state.detached).toBe(false)
+    })
+
+    it('catches up with the Jam on play', async () => {
+      const session = sessionAsAnonymousGuest()
+      jamStore.state.session = session
+      jamStore.state.detached = true
+      const syncMock = h.mock(jamApi, 'sync').mockResolvedValue(syncedPayload(session))
+      h.mock(jamPlayer, 'applyPlayback')
+      const localResumeMock = h.mock(localPlayer, 'resume')
+
+      await anonymousGuestPlaybackCommands.resume()
+
+      expect(jamStore.state.detached).toBe(false)
+      expect(syncMock).toHaveBeenCalledWith(session.id)
+      expect(localResumeMock).not.toHaveBeenCalled()
+    })
+
+    it('turns the radio off to listen to the Jam live', async () => {
+      const session = sessionAsAnonymousGuest()
+      jamStore.state.session = session
+      jamStore.state.detached = true
+      playbackManager.useRadioPlayback()
+      const radioStopMock = h.mock(radioPlayer, 'stop')
+      h.mock(jamApi, 'sync').mockResolvedValue(syncedPayload(session))
+      h.mock(jamPlayer, 'applyPlayback')
+
+      await jamSession.listenLive()
+
+      expect(radioStopMock).toHaveBeenCalled()
+      expect(playbackManager.currentService).not.toBeInstanceOf(RadioPlaybackService)
+      expect(jamStore.state.detached).toBe(false)
+    })
+
+    it('starts playing on play when the browser held playback back', async () => {
+      jamStore.state.session = sessionAsAnonymousGuest()
+      jamStore.state.needsUserGesture = true
+      const resumeMock = h.mock(jamPlayer, 'resumeAfterUserGesture')
+
+      await jamSession.listenLive()
+
+      expect(resumeMock).toHaveBeenCalled()
+    })
+
+    it('leaves the end of a song for signed-in participants to report', () => {
+      jamStore.state.session = sessionAsAnonymousGuest()
+      const controlMock = h.mock(jamApi, 'control')
+
+      jamSession.reportEnded(h.factory('song').make())
+
+      expect(controlMock).not.toHaveBeenCalled()
+    })
+
+    it('never sends queue changes', () => {
+      jamStore.state.session = sessionAsAnonymousGuest({ allow_guest_queue: true })
+      const replaceMock = h.mock(jamApi, 'replaceQueue')
+
+      jamSession.pushQueue(h.factory('song').make(2))
+
+      expect(replaceMock).not.toHaveBeenCalled()
+    })
+
+    it('signs out on leaving rather than bringing a personal queue back', async () => {
+      jamStore.state.session = sessionAsAnonymousGuest()
+      queueStore.state.playables = h.factory('song').make(2)
+      h.mock(jamApi, 'leave')
+      const getMock = h.mock(http, 'get')
+
+      await jamSession.leave()
+
+      expect(getMock).not.toHaveBeenCalled()
+      expect(queueStore.all).toEqual([])
+      expect(anonymousGuestStore.active).toBe(false)
+    })
+
+    it('signs out as the page closes, after leaving the Jam', async () => {
+      const session = sessionAsAnonymousGuest()
+      stubEntering(session)
+      h.mock(jamApi, 'fetchCurrent').mockResolvedValue(session)
+      const leaveMock = h.mock(jamApi, 'leaveOnPageClose').mockResolvedValue(new Response(null, { status: 204 }))
+
+      await jamSession.resume()
+      window.dispatchEvent(new Event('pagehide'))
+
+      expect(leaveMock).toHaveBeenCalledWith(session.id)
+      expect(anonymousGuestStore.active).toBe(false)
+
+      await jamSession.exit({ restoreQueue: false })
+    })
   })
 })

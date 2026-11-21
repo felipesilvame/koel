@@ -1,4 +1,5 @@
 import { broadcastSubscriber } from '@/services/broadcastSubscriber'
+import { jamStore } from '@/jam/stores/jamStore'
 import type { JamConnectionStatus, JamMember, JamPlaybackState, JamSession } from '@/jam/types'
 
 type Echo = NonNullable<typeof broadcastSubscriber.echo>
@@ -31,6 +32,7 @@ export interface JamChannelHandlers {
 const OFFLINE_STATES = ['unavailable', 'failed', 'disconnected']
 
 let echo: Echo | null = null
+let ownsEcho = false
 let channelName: string | null = null
 let connection: PusherConnection | null = null
 let stateChangeListener: StateChangeListener | null = null
@@ -40,6 +42,20 @@ const pusherConnectionOf = (instance: Echo) => {
   const connector = instance.connector as { pusher?: { connection?: PusherConnection } } | undefined
 
   return connector?.pusher?.connection ?? null
+}
+
+/**
+ * Koel's own connection authorizes channels for signed-in users only, so an anonymous guest gets one of
+ * their own that asks the Jam instead.
+ */
+const resolveEcho = async () => {
+  if (!jamStore.isAnonymousGuest && broadcastSubscriber.echo) {
+    return { instance: broadcastSubscriber.echo, owned: false }
+  }
+
+  const authEndpoint = jamStore.isAnonymousGuest ? `${window.KOEL.base_url}api/jam/broadcasting/auth` : undefined
+
+  return { instance: await broadcastSubscriber.newEchoInstance(authEndpoint), owned: true }
 }
 
 const toStatus = (state: string): JamConnectionStatus => {
@@ -79,7 +95,10 @@ export const jamChannel = {
   async connect(sessionId: JamSession['id'], handlers: JamChannelHandlers) {
     this.disconnect()
 
-    echo = broadcastSubscriber.echo ?? (await broadcastSubscriber.newEchoInstance())
+    const { instance, owned } = await resolveEcho()
+
+    echo = instance
+    ownsEcho = owned
     channelName = `jam.${sessionId}`
 
     echo
@@ -104,6 +123,12 @@ export const jamChannel = {
       echo.leave(channelName)
     }
 
+    if (echo && ownsEcho) {
+      echo.disconnect()
+    }
+
+    echo = null
+    ownsEcho = false
     connection = null
     stateChangeListener = null
     channelName = null

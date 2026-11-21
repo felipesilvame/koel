@@ -6,6 +6,7 @@ namespace App\Jam\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Jam\Http\Resources\JamSyncResource;
+use App\Jam\Models\AnonymousGuest;
 use App\Jam\Models\JamSession;
 use App\Jam\Services\JamSessionService;
 use App\Models\User;
@@ -13,16 +14,16 @@ use Illuminate\Contracts\Auth\Authenticatable;
 
 class FetchJamSyncController extends Controller
 {
-    /** @param User $user */
+    /** @param User|AnonymousGuest $listener */
     public function __construct(
         private readonly JamSessionService $sessionService,
-        private readonly Authenticatable $user,
+        private readonly Authenticatable $listener,
     ) {}
 
     public function __invoke(JamSession $session)
     {
         $this->authorize('view', $session);
 
-        return JamSyncResource::make($this->sessionService->getSnapshot($session, $this->user));
+        return JamSyncResource::make($this->sessionService->getSnapshot($session, $this->listener));
     }
 }

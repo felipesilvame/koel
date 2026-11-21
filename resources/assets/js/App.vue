@@ -27,6 +27,7 @@
 
   <Auth v-if="layout === 'auth'" @logged-in="triggerAppInitialization" />
   <Embed v-if="layout === 'embed'" />
+  <HookSlot :context="{ layout }" name="app.layout" />
 
   <AcceptInvitation v-if="layout === 'invitation'" />
   <ResetPasswordForm v-if="layout === 'reset-password'" />
@@ -56,6 +57,8 @@ import { useRouter } from '@/composables/useRouter'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useCoverThemeColors } from '@/composables/useCoverThemeColors'
 import { commonStore } from '@/stores/commonStore'
+import { Filter } from '@/config/hooks'
+import { applyFilters } from '@/hooks'
 import type { Route } from '@/router'
 
 import DialogBox from '@/components/ui/DialogBox.vue'
@@ -118,7 +121,7 @@ const layout = computed(() => {
     return currentRoute.value.meta.layout
   }
 
-  return authenticated.value ? 'default' : 'auth'
+  return applyFilters<string>(Filter.APP_LAYOUT, authenticated.value ? 'default' : 'auth', currentRoute.value)
 })
 
 onMounted(() => {
@@ -138,8 +141,9 @@ onMounted(() => {
     authService.setTokensUsingCompositeToken(window.KOEL.auth_token)
   }
 
-  // The app has just been initialized, check if we can get the user data with an already existing token
-  if (authService.hasApiToken()) {
+  // The app has just been initialized, check if we can get the user data with an already existing token.
+  // A layout added through `Filter.APP_LAYOUT` takes over from the login screen and starts on its own.
+  if (authService.hasApiToken() && layout.value === 'auth') {
     triggerAppInitialization()
   }
 })

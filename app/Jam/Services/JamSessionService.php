@@ -7,6 +7,7 @@ namespace App\Jam\Services;
 use App\Helpers\Uuid;
 use App\Jam\Events\JamSessionClosed;
 use App\Jam\Events\JamSessionUpdated;
+use App\Jam\Models\AnonymousGuest;
 use App\Jam\Models\JamSession;
 use App\Jam\Repositories\JamSessionRepository;
 use App\Jam\Values\JamPlaybackState;
@@ -27,6 +28,7 @@ class JamSessionService
         private readonly JamSessionRepository $repository,
         private readonly JamStateStore $stateStore,
         private readonly SongRepository $songRepository,
+        private readonly AnonymousGuestService $anonymousGuestService,
     ) {}
 
     public function createSession(User $host, JamSessionSettings $settings): JamSession
@@ -41,6 +43,7 @@ class JamSessionService
             'name' => $settings->name ?? sprintf("%s's Jam", $host->name),
             'allow_guest_queue' => $settings->allowGuestQueue ?? true,
             'allow_guest_control' => $settings->allowGuestControl ?? false,
+            'allow_anonymous_guests' => $settings->allowAnonymousGuests ?? true,
         ]);
 
         $session->participants()->attach($host);
@@ -69,8 +72,16 @@ class JamSessionService
     /**
      * A host who leaves either hands the session over to `$newHost` or ends it for everyone.
      */
-    public function leaveSession(JamSession $session, User $user, ?User $newHost = null): void
+    public function leaveSession(JamSession $session, User|AnonymousGuest $listener, ?User $newHost = null): void
     {
+        if ($listener instanceof AnonymousGuest) {
+            $this->anonymousGuestService->remove($listener);
+
+            return;
+        }
+
+        $user = $listener;
+
         if (!$session->isHostedBy($user)) {
             $this->removeFromSession($session, $user);
 
@@ -101,9 +112,17 @@ class JamSessionService
         $this->removeFromSession($session, $participant);
     }
 
+    /**
+     * Turning off anonymous guests also sends away the ones listening.
+     */
     public function updateSettings(JamSession $session, JamSessionSettings $settings): JamSession
     {
         $session->update($settings->toAttributes());
+
+        if (!$session->allow_anonymous_guests) {
+            $this->anonymousGuestService->removeAllFrom($session);
+        }
+
         $this->announceChanges($session);
 
         return $session;
@@ -113,20 +132,26 @@ class JamSessionService
     {
         $session->update(['is_active' => false]);
         $session->participants()->detach();
+        $this->anonymousGuestService->removeAllFrom($session);
         $this->stateStore->forget($session);
 
         event(new JamSessionClosed($session));
     }
 
-    public function getSnapshot(JamSession $session, User $user): JamSnapshot
+    /**
+     * An anonymous guest sees the queue as the host does, since the host is who brought them in.
+     */
+    public function getSnapshot(JamSession $session, User|AnonymousGuest $listener): JamSnapshot
     {
         $state = $this->stateStore->getState($session);
+        $songViewer = $listener instanceof User ? $listener : $session->host;
 
         return JamSnapshot::make(
             session: $session,
             playbackState: $state->playback,
             queue: $state->queue,
-            songs: $this->songRepository->getMany($state->queue->songIds, preserveOrder: true, scopedUser: $user),
+            songs: $this->songRepository->getMany($state->queue->songIds, preserveOrder: true, scopedUser: $songViewer),
+            songViewer: $songViewer,
         );
     }
 

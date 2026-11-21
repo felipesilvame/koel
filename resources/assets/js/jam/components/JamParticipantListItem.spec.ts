@@ -27,7 +27,7 @@ describe('jamParticipantListItem.vue', () => {
     renderComponent(guest)
     await h.user.click(screen.getByRole('button', { name: 'Remove' }))
 
-    expect(removeMock).toHaveBeenCalledWith(guest.id)
+    expect(removeMock).toHaveBeenCalledWith(guest)
   })
 
   it('keeps the guest when the host thinks better of it', async () => {
@@ -38,6 +38,12 @@ describe('jamParticipantListItem.vue', () => {
     await h.user.click(screen.getByRole('button', { name: 'Remove' }))
 
     expect(removeMock).not.toHaveBeenCalled()
+  })
+
+  it('marks a participant without an account as a guest', () => {
+    renderComponent(makeJamParticipant({ role: 'anonymous-guest' }))
+
+    screen.getByTitle('Listening without an account')
   })
 
   it('cannot remove the host', () => {

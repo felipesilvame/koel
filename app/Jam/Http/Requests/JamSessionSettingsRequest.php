@@ -20,6 +20,7 @@ class JamSessionSettingsRequest extends Request
             'name' => [Rule::sometimes(), Rule::nullable(), Rule::string()->max(191)],
             'allow_guest_queue' => [Rule::sometimes(), Rule::boolean()],
             'allow_guest_control' => [Rule::sometimes(), Rule::boolean()],
+            'allow_anonymous_guests' => [Rule::sometimes(), Rule::boolean()],
         ];
     }
 
@@ -29,6 +30,9 @@ class JamSessionSettingsRequest extends Request
             name: $this->filled('name') ? $this->name : null,
             allowGuestQueue: $this->has('allow_guest_queue') ? $this->boolean('allow_guest_queue') : null,
             allowGuestControl: $this->has('allow_guest_control') ? $this->boolean('allow_guest_control') : null,
+            allowAnonymousGuests: $this->has('allow_anonymous_guests')
+                ? $this->boolean('allow_anonymous_guests')
+                : null,
         );
     }
 }

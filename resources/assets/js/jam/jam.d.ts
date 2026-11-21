@@ -10,3 +10,7 @@ interface RouteNames {
   jam: true
   'jam.join': true
 }
+
+declare module 'qrcode' {
+  export function toDataURL(text: string, options?: { margin?: number; width?: number }): Promise<string>
+}

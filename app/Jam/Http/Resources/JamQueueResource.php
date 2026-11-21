@@ -7,6 +7,7 @@ namespace App\Jam\Http\Resources;
 use App\Http\Resources\SongResource;
 use App\Jam\Values\JamQueue;
 use App\Models\Song;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
@@ -22,6 +23,7 @@ class JamQueueResource extends JsonResource
     public function __construct(
         private readonly JamQueue $queue,
         private readonly Collection $songs,
+        private readonly User $songViewer,
     ) {
         parent::__construct($queue);
     }
@@ -31,7 +33,7 @@ class JamQueueResource extends JsonResource
     {
         return [
             'version' => $this->queue->version,
-            'songs' => SongResource::collection($this->songs),
+            'songs' => SongResource::collection($this->songs)->for($this->songViewer),
         ];
     }
 }

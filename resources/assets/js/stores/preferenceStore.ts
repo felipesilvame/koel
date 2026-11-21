@@ -1,6 +1,8 @@
 import { reactive, ref } from 'vue'
 import { http } from '@/services/http'
 import { lastWriteWins } from '@/utils/lastWriteWins'
+import { Filter } from '@/config/hooks'
+import { applyFilters } from '@/hooks'
 
 export const defaultPreferences: UserPreferences = {
   volume: 7,
@@ -115,6 +117,10 @@ const preferenceStore = {
   },
 
   async update(key: keyof UserPreferences, value: any) {
+    if (applyFilters<boolean>(Filter.PREFERENCE_UPDATE_INTERCEPTED, false, key, value)) {
+      return
+    }
+
     if (!preferenceSavers.has(key)) {
       preferenceSavers.set(
         key,
