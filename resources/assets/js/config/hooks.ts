@@ -1,6 +1,7 @@
 export const Action = {
   APPLICATION_CREATED: 'application-created',
   QUEUE_ENDED: 'queue-ended',
+  QUEUE_CHANGED: 'queue-changed',
 } as const
 
 export const Filter = {
@@ -20,6 +21,11 @@ export const Filter = {
   FORGOT_PASSWORD_URL: 'forgot-password-url',
   PREFERENCE_ROWS: 'preference-rows',
   HOME_BLOCKS: 'home-blocks',
+  SIDE_SHEET_TABS: 'side-sheet-tabs',
+  PLAYBACK_SERVICE: 'playback-service',
+  QUEUE_PERSISTENCE_ENABLED: 'queue-persistence-enabled',
+  CROSSFADE_DURATION: 'crossfade-duration',
+  TRACK_END_INTERCEPTED: 'track-end-intercepted',
 } as const
 
 export type ActionName = (typeof Action)[keyof typeof Action]

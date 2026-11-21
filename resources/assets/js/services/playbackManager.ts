@@ -3,25 +3,32 @@ import { playbackService as queuePlayback } from '@/services/QueuePlaybackServic
 import type { RadioPlaybackService } from '@/services/RadioPlaybackService'
 import { playbackService as radioPlayback } from '@/services/RadioPlaybackService'
 import type { BasePlaybackService } from '@/services/BasePlaybackService'
+import { Filter } from '@/config/hooks'
+import { applyFilters } from '@/hooks'
 
 const playbackServiceMap: Record<string, BasePlaybackService> = {
   queue: queuePlayback,
   radio: radioPlayback,
 }
 
+let activeType: keyof typeof playbackServiceMap | null = null
+
 export const playbackManager = {
   currentService: null as BasePlaybackService | null,
 
+  /**
+   * All services play through the same media element, so only the one being switched away from is
+   * deactivated: deactivating an idle service would still pause and unload the element.
+   */
   usePlayback(type: keyof typeof playbackServiceMap, mediaElement?: HTMLMediaElement) {
-    for (const key in playbackServiceMap) {
-      if (key !== type) {
-        playbackServiceMap[key].deactivate()
-      }
+    if (activeType && activeType !== type) {
+      playbackServiceMap[activeType].deactivate()
     }
 
-    this.currentService = playbackServiceMap[type]
+    activeType = type
+    this.currentService = applyFilters<BasePlaybackService>(Filter.PLAYBACK_SERVICE, playbackServiceMap[type], type)
 
-    return playbackServiceMap[type].activate(mediaElement ?? document.querySelector<HTMLMediaElement>('#audio-player')!)
+    return this.currentService.activate(mediaElement ?? document.querySelector<HTMLMediaElement>('#audio-player')!)
   },
 
   useQueuePlayback(mediaElement?: HTMLMediaElement) {

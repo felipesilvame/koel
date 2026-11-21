@@ -46,7 +46,8 @@ export const broadcastSubscriber = {
   },
 
   async init(userId: User['id'], echo?: Echo<Broadcaster>) {
-    this.subscribeToEvents(echo || (await this.newEchoInstance()), userId)
+    this.echo = echo || (await this.newEchoInstance())
+    this.subscribeToEvents(this.echo, userId)
   },
 
   subscribeToEvents: (echo: Echo<Broadcaster>, userId: User['id']) => {

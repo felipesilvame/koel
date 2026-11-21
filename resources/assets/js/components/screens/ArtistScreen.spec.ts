@@ -7,6 +7,7 @@ import { createHarness } from '@/__tests__/TestHarness'
 import { albumStore } from '@/stores/albumStore'
 import { artistStore } from '@/stores/artistStore'
 import { commonStore } from '@/stores/commonStore'
+import { preferenceStore as preferences } from '@/stores/preferenceStore'
 import { playableStore } from '@/stores/playableStore'
 import { playbackService } from '@/services/QueuePlaybackService'
 import { eventBus } from '@/utils/eventBus'
@@ -32,6 +33,11 @@ describe('artistScreen.vue', () => {
   const PlayableCardStub = defineComponent({
     props: ['playable'],
     template: '<li data-testid="playable-card" :data-id="playable.id" />',
+  })
+
+  const AlbumCardStub = defineComponent({
+    props: ['album'],
+    template: '<li data-testid="album-card" :data-id="album.id" />',
   })
 
   const EmptyInfoStub = defineComponent({
@@ -68,7 +74,7 @@ describe('artistScreen.vue', () => {
         stubs: {
           ArtistInfo: infoStub,
           SongList: h.stub('song-list'),
-          AlbumCard: h.stub('album-card'),
+          AlbumCard: AlbumCardStub,
           PlayableCard: PlayableCardStub,
           ArtistEventList: h.stub('artist-event-list'),
         },
@@ -182,6 +188,38 @@ describe('artistScreen.vue', () => {
     await renderComponent('')
 
     await waitFor(() => expect(screen.getAllByTestId('album-card')).toHaveLength(3))
+  })
+
+  it('shows the albums from newest to oldest, with undated albums last', async () => {
+    preferences.temporary.artist_albums_newest_first = true
+    const undated = h.factory('album').make({ name: 'Undated', year: null })
+    const older = h.factory('album').make({ name: 'Older', year: 1971 })
+    const newerB = h.factory('album').make({ name: 'B Newer', year: 1975 })
+    const newerA = h.factory('album').make({ name: 'A Newer', year: 1975 })
+    h.mock(albumStore, 'fetchForArtist').mockResolvedValue([undated, older, newerB, newerA])
+    await renderComponent('')
+
+    await waitFor(() => expect(screen.getAllByTestId('album-card')).toHaveLength(4))
+    expect(screen.getAllByTestId('album-card').map(card => card.dataset.id)).toEqual([
+      newerA.id,
+      newerB.id,
+      older.id,
+      undated.id,
+    ])
+  })
+
+  it('keeps the albums in their fetched order if newest first is turned off', async () => {
+    preferences.temporary.artist_albums_newest_first = false
+    const albums = [
+      h.factory('album').make({ year: 1971 }),
+      h.factory('album').make({ year: 1975 }),
+      h.factory('album').make({ year: null }),
+    ]
+    h.mock(albumStore, 'fetchForArtist').mockResolvedValue(albums)
+    await renderComponent('')
+
+    await waitFor(() => expect(screen.getAllByTestId('album-card')).toHaveLength(3))
+    expect(screen.getAllByTestId('album-card').map(card => card.dataset.id)).toEqual(albums.map(album => album.id))
   })
 
   it('hides the albums section if the albums fail to load', async () => {

@@ -4,6 +4,8 @@ import { arrayify, moveItemsInList } from '@/utils/helpers'
 import { http } from '@/services/http'
 import { lastWriteWins } from '@/utils/lastWriteWins'
 import { playableStore } from '@/stores/playableStore'
+import { Action, Filter } from '@/config/hooks'
+import { applyFilters, doAction } from '@/hooks'
 
 const saveQueueState = lastWriteWins((songs: Playable['id'][]) =>
   http.silently.withRetries.put('queue/state', { songs }),
@@ -192,11 +194,16 @@ export const queueStore = {
   },
 
   saveState() {
+    doAction(Action.QUEUE_CHANGED, this.all)
     saveQueueStateSoon()
   },
 }
 
-const saveQueueStateSoon = debounce(() => saveQueueState(queueStore.state.playables.map(({ id }) => id)), 1_000)
+const saveQueueStateSoon = debounce(() => {
+  if (applyFilters(Filter.QUEUE_PERSISTENCE_ENABLED, true)) {
+    saveQueueState(queueStore.state.playables.map(({ id }) => id))
+  }
+}, 1_000)
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') {

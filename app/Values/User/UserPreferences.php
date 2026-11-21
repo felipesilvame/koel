@@ -43,6 +43,7 @@ use Webmozart\Assert\Assert;
  * @property int $transcodeQuality
  * @property bool $streamLosslessWhenSupported
  * @property bool $showAlbumArtOverlay
+ * @property bool $artistAlbumsNewestFirst
  * @property bool $makeUploadsPublic
  * @property bool $detectDuplicateUploads
  * @property bool $includePublicMedia

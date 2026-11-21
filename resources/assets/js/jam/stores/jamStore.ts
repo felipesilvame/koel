@@ -1,0 +1,62 @@
+import { reactive } from 'vue'
+import { userStore } from '@/stores/userStore'
+import type { JamConnectionStatus, JamPlaybackState, JamSession } from '@/jam/types'
+
+interface JamStoreState {
+  session: JamSession | null
+  playback: JamPlaybackState | null
+  queueVersion: number
+  onlineParticipantIds: User['id'][]
+  connection: JamConnectionStatus
+  clockOffsetMs: number
+  roundTripMs: number | null
+  driftMs: number | null
+  needsUserGesture: boolean
+  /** A guest who paused or skipped for themselves: this device plays on its own until they sync again. */
+  detached: boolean
+}
+
+const initialState = (): JamStoreState => ({
+  session: null,
+  playback: null,
+  queueVersion: -1,
+  onlineParticipantIds: [],
+  connection: 'offline',
+  clockOffsetMs: 0,
+  roundTripMs: null,
+  driftMs: null,
+  needsUserGesture: false,
+  detached: false,
+})
+
+export const jamStore = {
+  state: reactive<JamStoreState>(initialState()),
+
+  get active() {
+    return this.state.session !== null
+  },
+
+  get isHost() {
+    return this.state.session?.host_id === userStore.current?.id
+  },
+
+  get canControl() {
+    return this.isHost || Boolean(this.state.session?.allow_guest_control)
+  },
+
+  get canAddToQueue() {
+    return this.canControl || Boolean(this.state.session?.allow_guest_queue)
+  },
+
+  serverNow() {
+    return Date.now() + this.state.clockOffsetMs
+  },
+
+  isOnline(participantId: User['id']) {
+    return this.state.onlineParticipantIds.includes(participantId)
+  },
+
+  reset() {
+    Object.assign(this.state, initialState())
+  },
+}

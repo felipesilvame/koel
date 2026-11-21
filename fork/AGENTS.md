@@ -49,25 +49,37 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 | File | Change | Module | Status |
 | --- | --- | --- | --- |
 | `AGENTS.md` | One line that imports this file | All | Done |
-| `bootstrap/providers.php` | Register the module providers | Jam, AF | Planned |
+| `bootstrap/providers.php` | Register `JamServiceProvider` (AF's provider still to come) | Jam, AF | Done for Jam |
 | `app/Models/Song.php` | `use HasAudioFeatures;` | AF | Planned |
 | `app/Enums/SmartPlaylistModel.php` | Acoustic fields | AF | Planned |
 | `resources/assets/js/config/smart-playlist/models.ts` | Acoustic fields | AF | Planned |
 | `app/Values/Scanning/ScanInformation.php`, `app/Services/Concerns/ScansAndStoresSong.php` | Read acoustic tags during scans | AF | Planned |
-| `resources/assets/js/config/hooks.ts`, `resources/assets/js/registerHooks.ts`, playback services | Playback hooks and module registration | Jam | Planned |
-| `side-sheet/SideSheet.vue`, `app-footer/` | Hook slots for the module's panels and the sync indicator | Jam, AF | Planned |
-| `.env.example`, `docs/environment-variables.md` | New environment variables (kept in sync, per the root rule) | Jam, AF | Planned |
+| `resources/assets/js/registerHooks.ts` | Calls `registerJam()` | Jam | Done |
+| `resources/assets/js/config/hooks.ts` | `Action.QUEUE_CHANGED`; filters `PLAYBACK_SERVICE`, `QUEUE_PERSISTENCE_ENABLED`, `CROSSFADE_DURATION`, `TRACK_END_INTERCEPTED` | Jam | Done |
+| `resources/assets/js/services/playbackManager.ts` (+ spec) | Filters the resolved service through `PLAYBACK_SERVICE`. Also only deactivates the service being switched away from: deactivating an idle radio service paused and unloaded the shared `<audio>` | Jam | Done |
+| `resources/assets/js/services/QueuePlaybackService.ts` | Applies `TRACK_END_INTERCEPTED` in `onEnded`, `CROSSFADE_DURATION` in `onTimeUpdate`, `QUEUE_PERSISTENCE_ENABLED` in `savePosition` | Jam | Done |
+| `resources/assets/js/stores/queueStore.ts` | Fires `QUEUE_CHANGED` in `saveState()`; the debounced save checks `QUEUE_PERSISTENCE_ENABLED` when it fires | Jam | Done |
+| `resources/assets/js/services/broadcastSubscriber.ts` | `init()` keeps its Echo instance in `echo`, for the Jam presence channel | Jam | Done |
+| `resources/assets/js/components/layout/app-footer/FooterExtraControls.vue`, `resources/assets/js/types.d.ts` | `footer.extra-controls` hook slot (the sync indicator) | Jam | Done |
+| `side-sheet/SideSheet.vue` (+ spec), `resources/assets/js/config/hooks.ts`, `resources/assets/js/types.d.ts` | `Filter.SIDE_SHEET_TABS`: extra side sheet tabs (`SideSheetExtraTab`: name, label, icon, panel, `needsPlayingSong`), shown after the built-in ones, in the same buttons and `SideSheetPanelLazyWrapper` panels. Names are merged into `SideSheetExtraTabNames`. Extra tabs are never saved as `active_extra_panel_tab`, which the server limits to the built-in tabs. The Jam tab uses it | Jam | Done |
+| `side-sheet/SideSheet.vue` | None needed: the Audio Features tab registers through `Filter.SIDE_SHEET_TABS` with `needsPlayingSong: true` | AF | Planned |
+| `components/screens/ArtistScreen.vue` (+ spec), `profile-preferences/PreferencesForm.vue`, `stores/preferenceStore.ts`, `types.d.ts`, `__tests__/factory/userFactory.ts`, `app/Values/User/UserPreferences.php` (`@property`), `tests/Integration/Casts/UserPreferencesCastTest.php` | `artist_albums_newest_first` preference (new `ArtistAlbumsNewestFirstPreference`, on by default): the artist page lists albums by year, newest first, with undated albums last. Turned off, they keep the server's order (by name) | UI | Done |
+| `.env.example`, `docs/environment-variables.md` | New environment variables (kept in sync, per the root rule). Jam added none | AF | Planned |
 
 ## 3. Jam architecture
 
 - **Persistence versus temporary state.**
-  - The relational database keeps only session metadata (`jam_sessions`: `uuid`, `host_id`, `name`, `is_active`, `allow_guest_queue`).
-  - Redis keeps the changing playback state (`current_song_id`, `is_playing`, `position_ms`, `updated_at_server_ms`) and the ordered queue. The keys are `jam:session:{uuid}:state` and `jam:session:{uuid}:queue`.
-  - Tests run with `CACHE_DRIVER=array` and no Redis, so put room state behind an injectable class that tests can back with the array store.
+  - The relational database keeps session metadata (`jam_sessions`: `uuid`, `code`, `host_id`, `name`, `is_active`, `allow_guest_queue`, `allow_guest_control`) and membership (`jam_participants`). Membership is in the database, not Redis, because channel authorization, removing a participant and handing over the host all depend on it, and a cache flush must not throw everyone out.
+  - Redis keeps the changing playback state (`current_song_id`, `is_playing`, `position_ms`, `updated_at_server_ms`, `version`) and the ordered queue (`song_ids`, `version`). The keys are `jam:session:{uuid}:state` and `jam:session:{uuid}:queue`, behind `App\Jam\Services\JamStateStore`, which tests back with the array store.
+  - The transitions themselves (play, next, previous, the end of a song, replacing the queue) are pure methods on `App\Jam\Values\JamState`. A transition that changes nothing returns the same state, so no version moves and nothing is broadcast.
 - **Time sync.**
-  - The server is the only source of truth, and every playback event carries `server_timestamp_ms`.
-  - When the local player changes because of an incoming WebSocket event, the frontend marks the change as remote (`isRemoteAction`). It then doesn't send that change back to the server, which avoids feedback loops.
-- **Concurrency.** Any action that changes a session's state in Redis takes an atomic lock, `Cache::lock("jam:{$uuid}", 3)`. This stops two users who edit the queue at the same moment from overwriting each other.
+  - The server is the only source of truth. Playback states carry `server_time_ms`, and players estimate their clock offset from `GET api/jam/clock`.
+  - Players compare versions and ignore an older state, since the same state arrives twice: in the response to whoever changed it, and in the broadcast.
+- **Playback interception.** While a Jam is active, `playback()` hands out `jamPlayback`, a proxy of the queue player (`PLAYBACK_SERVICE` filter). What the app asks of it (play, pause, seek, next, queue-and-play) goes to the Jam API. The Jam drives the raw `QueuePlaybackService` instance itself, past the proxy, so applying a remote change never sends it back; this replaces the planned `isRemoteAction` flag. Local queue edits reach the Jam through `QUEUE_CHANGED` as a whole-queue replace, and the server only lets guests without control add songs.
+- **Listening alone.** A guest without control who plays, pauses, skips, stops or seeks *detaches* (`jamStore.state.detached`): the action runs on the local player only, and that device stops following the Jam. It ignores playback and queue updates, sends no queue changes or song endings, and the proxy passes everything straight through. The footer indicator turns gray; clicking it calls `jamSession.goLive()`, which syncs the Jam's queue and playback again. A detached guest goes live automatically when they're given control.
+- **Closing the page leaves the Jam.** On `pagehide` the frontend sends `POST api/jam/{uuid}/leave` as a `keepalive` fetch, so the request outlives the page; a host leaving that way ends the Jam for everyone. Browsers can't tell a reload from a close, so a reload leaves too and doesn't rejoin. The host gets the browser's "leave site?" prompt first (`beforeunload`). A page restored from the back-forward cache resyncs, finds it's no longer a participant, and exits.
+- **Broadcasts** go out on the presence channel `jam.{uuid}` with `ShouldBroadcastNow`, so a busy queue worker can't delay them: `.jam.playback`, `.jam.queue` (version only, since a long queue would not fit in a broadcast), `.jam.session` (settings, host and members) and `.jam.closed`.
+- **Concurrency.** Any action that changes a session's state in Redis takes an atomic lock, `jam:{uuid}`, held for at most 3 seconds. This stops two users who edit the queue at the same moment from overwriting each other.
 - **Reuse what Koel already has.**
   - **Realtime connection.** `services/broadcastSubscriber.ts` already creates a Laravel Echo instance; join the presence channels on it. Channel auth goes through the existing `api/broadcasting/auth` route (Sanctum), and the frontend reads its Reverb connection details from `window.KOEL.reverb` (`resources/views/base.blade.php`).
   - **Remote control.** Koel's remote control (the `koel.{publicId}` channel, `services/socketService.ts`) is peer-to-peer client events. Jam is driven by the server, so don't build on it.

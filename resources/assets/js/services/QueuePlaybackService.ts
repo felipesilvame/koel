@@ -23,8 +23,8 @@ import { encyclopediaService } from '@/services/encyclopediaService'
 import { volumeManager } from '@/services/volumeManager'
 import { useBranding } from '@/composables/useBranding'
 import { usePageTitle } from '@/composables/usePageTitle'
-import { Action } from '@/config/hooks'
-import { doAction } from '@/hooks'
+import { Action, Filter } from '@/config/hooks'
+import { applyFilters, doAction } from '@/hooks'
 
 /**
  * The number of seconds before the current playable ends to start preloading the next one.
@@ -453,6 +453,10 @@ export class QueuePlaybackService extends BasePlaybackService {
   }
 
   protected onEnded(): void {
+    if (applyFilters(Filter.TRACK_END_INTERCEPTED, false, queueStore.current)) {
+      return
+    }
+
     // If a crossfade is active (completed or not), the outgoing track has ended — transition to the next song
     if (crossfadeService.active) {
       const { playable } = crossfadeService.state!
@@ -507,7 +511,10 @@ export class QueuePlaybackService extends BasePlaybackService {
 
   private savePosition(playable: Playable, second: number) {
     this.lastSavedPosition = { playableId: playable.id, second }
-    savePlaybackStatus({ song: playable.id, position: second })
+
+    if (applyFilters(Filter.QUEUE_PERSISTENCE_ENABLED, true)) {
+      savePlaybackStatus({ song: playable.id, position: second })
+    }
   }
 
   protected onTimeUpdate(): void {
@@ -559,7 +566,7 @@ export class QueuePlaybackService extends BasePlaybackService {
     }
 
     // Initiate crossfade if enabled and near the end of the track
-    const crossfadeDuration = preferences.crossfade_duration
+    const crossfadeDuration = applyFilters<number>(Filter.CROSSFADE_DURATION, preferences.crossfade_duration)
 
     if (
       crossfadeDuration > 0 &&

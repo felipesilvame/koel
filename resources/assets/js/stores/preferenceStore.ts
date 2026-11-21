@@ -40,6 +40,7 @@ export const defaultPreferences: UserPreferences = {
   stream_lossless_when_supported: true,
   support_bar_no_bugging: false,
   show_album_art_overlay: true,
+  artist_albums_newest_first: true,
   lyrics_zoom_level: 1,
   theme: 'classic',
   visualizer: 'default',

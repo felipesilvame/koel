@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Jam\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Jam\Http\Requests\LeaveJamSessionRequest;
+use App\Jam\Models\JamSession;
+use App\Jam\Services\JamSessionService;
+use App\Models\User;
+use App\Repositories\UserRepository;
+use Illuminate\Contracts\Auth\Authenticatable;
+
+class LeaveJamSessionController extends Controller
+{
+    /** @param User $user */
+    public function __construct(
+        private readonly JamSessionService $sessionService,
+        private readonly UserRepository $userRepository,
+        private readonly Authenticatable $user,
+    ) {}
+
+    public function __invoke(JamSession $session, LeaveJamSessionRequest $request)
+    {
+        $this->authorize('view', $session);
+
+        $newHost = $request->new_host_id ? $this->userRepository->getOneByPublicId($request->new_host_id) : null;
+
+        $this->sessionService->leaveSession($session, $this->user, $newHost);
+
+        return response()->noContent();
+    }
+}

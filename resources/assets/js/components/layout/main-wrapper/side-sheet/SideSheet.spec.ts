@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import { ref } from 'vue'
+import { defineComponent, ref } from 'vue'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { screen, waitFor } from '@testing-library/vue'
 import { createHarness } from '@/__tests__/TestHarness'
@@ -10,6 +10,8 @@ import { commonStore } from '@/stores/commonStore'
 import { preferenceStore } from '@/stores/preferenceStore'
 import { CurrentStreamableKey } from '@/config/symbols'
 import { eventBus } from '@/utils/eventBus'
+import { Filter } from '@/config/hooks'
+import { addFilter, removeFilter } from '@/hooks'
 import AboutKoelModal from '@/components/meta/AboutKoelModal.vue'
 
 const openModalMock = vi.fn()
@@ -20,7 +22,7 @@ vi.mock('@/composables/useModal', () => ({
   }),
 }))
 
-import Component from './SideSheet.vue'
+import Component, { type SideSheetExtraTab } from './SideSheet.vue'
 
 describe('sideSheet.vue', () => {
   const h = createHarness({
@@ -149,6 +151,47 @@ describe('sideSheet.vue', () => {
     await openProfileMenu()
 
     screen.getByText('New version available!')
+  })
+
+  const hookTab = (overrides: Partial<SideSheetExtraTab> = {}) =>
+    addFilter<SideSheetExtraTab[]>(Filter.SIDE_SHEET_TABS, tabs => [
+      ...tabs,
+      {
+        name: 'Jam',
+        label: 'Hooked tab',
+        icon: defineComponent({ template: '<i />' }),
+        panel: defineComponent({ template: '<p data-testid="hooked-panel">Hooked panel</p>' }),
+        ...overrides,
+      },
+    ])
+
+  it('opens a hooked tab like the built-in ones, even with nothing playing', async () => {
+    const handle = hookTab()
+    renderComponent()
+
+    await h.user.click(screen.getByRole('tab', { name: 'Hooked tab' }))
+
+    screen.getByTestId('hooked-panel')
+    removeFilter(handle)
+  })
+
+  it('hides a hooked tab that needs a playing song while nothing plays', () => {
+    const handle = hookTab({ needsPlayingSong: true })
+    renderComponent()
+
+    expect(screen.queryByRole('tab', { name: 'Hooked tab' })).toBeNull()
+    removeFilter(handle)
+  })
+
+  it('does not save a hooked tab as the preferred one, as the server only knows the built-in tabs', async () => {
+    preferenceStore.active_extra_panel_tab = 'Lyrics'
+    const handle = hookTab()
+    renderComponent()
+
+    await h.user.click(screen.getByRole('tab', { name: 'Hooked tab' }))
+
+    expect(preferenceStore.active_extra_panel_tab).toBe('Lyrics')
+    removeFilter(handle)
   })
 
   it('logs out', async () => {

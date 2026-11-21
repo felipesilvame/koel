@@ -11,7 +11,7 @@
       <select
         v-model="preferences.transcode_quality"
         :disabled="!preferences.transcode_on_mobile"
-        class="appearance-auto rounded-sm"
+        class="appearance-auto rounded-sm bg-k-bg-input text-k-fg-input px-1"
       >
         <option v-for="quality in [64, 96, 128, 192, 256, 320]" :key="quality" :value="quality">
           {{ quality }}

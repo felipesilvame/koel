@@ -87,6 +87,7 @@ const rows = computed(() =>
     ...(showTranscodingOption.value ? [{ id: 'transcoding', component: TranscodingPreferenceRow }] : []),
     toggleRow('stream_lossless_when_supported', 'Stream lossless files as-is if supported'),
     toggleRow('show_album_art_overlay', "Show a translucent, blurred overlay of the current album's art"),
+    toggleRow('artist_albums_newest_first', "Show an artist's albums from newest to oldest"),
     ...(isPlus.value
       ? [
           toggleRow('normalize_volume', 'Play songs at about the same volume'),

@@ -28,6 +28,7 @@ class UserPreferencesCastTest extends TestCase
             'albums_sort_field',
             'albums_sort_order',
             'albums_view_mode',
+            'artist_albums_newest_first',
             'artists_favorites_only',
             'artists_sort_field',
             'artists_sort_order',

@@ -77,7 +77,7 @@
             <template #header>Albums</template>
             <Carousel>
               <template v-if="albums">
-                <AlbumCard v-for="album in albums" :key="album.id" :album :show-release-year="true" />
+                <AlbumCard v-for="album in shownAlbums" :key="album.id" :album :show-release-year="true" />
               </template>
               <template v-else>
                 <AlbumCardSkeleton v-for="i in 6" :key="i" />
@@ -111,6 +111,7 @@ import { eventBus } from '@/utils/eventBus'
 import { pluralize } from '@/utils/formatters'
 import { albumStore } from '@/stores/albumStore'
 import { artistStore } from '@/stores/artistStore'
+import { preferenceStore as preferences } from '@/stores/preferenceStore'
 import { playableStore, type SongUpdateResult } from '@/stores/playableStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { usePlayableList } from '@/composables/usePlayableList'
@@ -175,6 +176,14 @@ const {
 
 const useEncyclopedia = computed(() => useMusicBrainz.value || useLastfm.value)
 const showsInformation = computed(() => useEncyclopedia.value || Boolean(artist.value?.description))
+
+const shownAlbums = computed(() => {
+  if (!albums.value || !preferences.artist_albums_newest_first) {
+    return albums.value
+  }
+
+  return orderBy(albums.value, [album => album.year === null, 'year', 'name'], ['asc', 'desc', 'asc'])
+})
 
 const topSongs = computed(() => orderBy(songs.value, 'play_count', 'desc').slice(0, TOP_SONG_COUNT))
 

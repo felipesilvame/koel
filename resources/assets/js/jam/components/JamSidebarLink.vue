@@ -1,0 +1,53 @@
+<template>
+  <a
+    :class="{ active: session, current: isCurrentScreen('Jam') }"
+    :href="url('jam')"
+    class="jam-link flex items-center gap-3 rounded-md px-4 py-3 bg-k-fg-5 text-k-fg-70 hover:text-k-fg"
+  >
+    <UsersIcon :size="16" />
+
+    <span class="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
+      {{ session ? session.name : 'Start or join a Jam' }}
+    </span>
+
+    <span v-if="session" class="text-sm" data-testid="jam-online-count" title="Connected listeners">
+      {{ onlineCount }}
+    </span>
+  </a>
+</template>
+
+<script lang="ts" setup>
+import { UsersIcon } from 'lucide-vue-next'
+import { computed } from 'vue'
+import { useRouter } from '@/composables/useRouter'
+import { jamStore } from '@/jam/stores/jamStore'
+
+const { isCurrentScreen, url } = useRouter()
+
+const session = computed(() => jamStore.state.session)
+const onlineCount = computed(() => {
+  if (!session.value) {
+    return 0
+  }
+
+  const { host_id, participants } = session.value
+  const participantIds = new Set([host_id, ...participants.map(({ id }) => id)])
+  const onlineIds = new Set([host_id, ...jamStore.state.onlineParticipantIds])
+
+  return [...onlineIds].filter(id => participantIds.has(id)).length
+})
+</script>
+
+<style lang="postcss" scoped>
+@reference '@css/app.pcss';
+
+.jam-link {
+  &.active {
+    @apply text-k-highlight;
+  }
+
+  &.current {
+    @apply text-k-fg bg-k-fg-10;
+  }
+}
+</style>

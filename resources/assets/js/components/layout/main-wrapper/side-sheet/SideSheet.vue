@@ -1,7 +1,7 @@
 <template>
   <aside
     :class="{ 'showing-pane': activeTab }"
-    class="fixed sm:relative top-0 w-screen md:w-auto flex flex-col md:flex-row-reverse z-2"
+    class="fixed md:relative top-0 w-screen md:w-auto flex flex-col md:flex-row-reverse z-2"
   >
     <header
       class="controls flex md:flex-col justify-between items-center md:w-[64px] md:py-6 tw:px-0 bg-black/5 md:border-l border-solid md:border-l-k-fg-5 md:border-b-0 md:shadow-none z-2 w-screen flex-row border-b border-b-k-fg-5 border-l-0 shadow-xl py-0 px-6 h-k-header-height"
@@ -11,6 +11,19 @@
           <Icon :icon="faBars" fixed-width />
         </SideSheetButton>
         <SideSheetTabHeader v-if="songPlaying" v-model="activeTab" />
+        <SideSheetButton
+          v-for="tab in extraTabs"
+          :id="`extraTab${tab.name}`"
+          :key="tab.name"
+          v-koel-tooltip.left
+          :class="{ active: activeTab === tab.name }"
+          :data-testid="`side-sheet-${tab.name.toLowerCase()}-tab-header`"
+          role="tab"
+          @click.prevent="toggleTab(tab.name)"
+        >
+          <component :is="tab.icon" />
+          <span class="sr-only">{{ tab.label }}</span>
+        </SideSheetButton>
       </div>
 
       <div class="btn-group">
@@ -19,7 +32,7 @@
       </div>
     </header>
 
-    <main v-if="songPlaying" v-show="activeTab" class="scroll-mask-y panes relative overflow-auto wrap-anywhere">
+    <main v-if="showsPanes" v-show="activeTab" class="scroll-mask-y panes relative overflow-auto wrap-anywhere">
       <SideSheetPanelLazyWrapper
         id="extraPanelLyrics"
         :active="activeTab === 'Lyrics'"
@@ -73,6 +86,18 @@
       >
         <YouTubeVideoList v-if="shouldShowYouTubeTab && streamable" :song="streamable" class="px-6 py-8" />
       </SideSheetPanelLazyWrapper>
+
+      <SideSheetPanelLazyWrapper
+        v-for="tab in extraTabs"
+        :id="`extraPanel${tab.name}`"
+        :key="tab.name"
+        :active="activeTab === tab.name"
+        :aria-labelledby="`extraTab${tab.name}`"
+        :data-testid="`side-sheet-${tab.name.toLowerCase()}`"
+        :should-mount="shouldMountTab(tab.name)"
+      >
+        <component :is="tab.panel" />
+      </SideSheetPanelLazyWrapper>
     </main>
   </aside>
 </template>
@@ -81,6 +106,9 @@
 import isMobile from 'ismobilejs'
 import { faBars } from '@fortawesome/free-solid-svg-icons'
 import { computed, onMounted, ref, toRef, watch } from 'vue'
+import type { Component } from 'vue'
+import { Filter } from '@/config/hooks'
+import { applyFilters } from '@/hooks'
 import { albumStore } from '@/stores/albumStore'
 import { artistStore } from '@/stores/artistStore'
 import { preferenceStore } from '@/stores/preferenceStore'
@@ -103,6 +131,15 @@ const ArtistInfo = defineAsyncComponent(() => import('@/components/artist/Artist
 const AlbumInfo = defineAsyncComponent(() => import('@/components/album/AlbumInfo.vue'))
 const YouTubeVideoList = defineAsyncComponent(() => import('@/components/ui/youtube/YouTubeVideoList.vue'))
 
+/** A tab added through `Filter.SIDE_SHEET_TABS`, shown after the built-in ones. */
+export interface SideSheetExtraTab {
+  name: keyof SideSheetExtraTabNames
+  label: string
+  icon: Component
+  panel: Component
+  needsPlayingSong?: boolean
+}
+
 const { useYouTube } = useThirdPartyServices()
 const usesAi = toRef(commonStore.state, 'uses_ai')
 
@@ -117,6 +154,19 @@ const loadingAlbum = ref(false)
 
 const songPlaying = computed(() => streamable.value && isSong(streamable.value))
 const shouldShowYouTubeTab = computed(() => useYouTube.value && songPlaying.value)
+
+const extraTabs = computed(() =>
+  applyFilters<SideSheetExtraTab[]>(Filter.SIDE_SHEET_TABS, []).filter(
+    ({ needsPlayingSong }) => songPlaying.value || !needsPlayingSong,
+  ),
+)
+
+const isExtraTab = (tab: SideSheetTab | null) => extraTabs.value.some(({ name }) => name === tab)
+
+/** The built-in panes are about the playing song, so without one only the extra panes can show. */
+const showsPanes = computed(() => songPlaying.value || isExtraTab(activeTab.value))
+
+const toggleTab = (tab: SideSheetTab) => (activeTab.value = activeTab.value === tab ? null : tab)
 
 const shouldMountTab = (tab: SideSheetTab) => activatedTabs.value.includes(tab)
 
@@ -170,7 +220,10 @@ watch(activeTab, tab => {
     return
   }
 
-  preferenceStore.active_extra_panel_tab = tab
+  // The server only knows the built-in tabs, and refuses to save any other one.
+  if (!isExtraTab(tab)) {
+    preferenceStore.active_extra_panel_tab = tab
+  }
 
   if (!activatedTabs.value.includes(tab)) {
     activatedTabs.value.push(tab)

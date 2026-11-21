@@ -1,6 +1,6 @@
 # Development Roadmap: Koel Custom (Jam + Audio Features)
 
-Status on the production server as of 2026-11-19. `[x]` means done, `[ ]` means still to do.
+Status on the production server as of 2026-11-21. `[x]` means done, `[ ]` means still to do.
 
 ## Phase 1: Environment and fork base
 
@@ -53,39 +53,42 @@ Status on the production server as of 2026-11-19. `[x]` means done, `[ ]` means 
 
 ### 3.1 Data model and Redis
 
-- [ ] Add a `create_jam_sessions_table` migration with `id`, `uuid`, `host_id`, `name`, `is_active`, `allow_guest_queue` and timestamps.
-- [ ] Define the temporary state in Redis: `jam:session:{uuid}:state` and `jam:session:{uuid}:queue`.
+- [x] Add a `create_jam_sessions_table` migration with `id`, `uuid`, `host_id`, `name`, `is_active`, `allow_guest_queue` and timestamps. It also has the join `code` and `allow_guest_control`, and a second migration adds the `jam_participants` membership table. *(Written 2026-11-21, not yet run on the server.)*
+- [x] Define the temporary state in Redis: `jam:session:{uuid}:state` and `jam:session:{uuid}:queue`.
 
 ### 3.2 API and channel authorization
 
-- [ ] Build `JamSessionController`: create, join, leave, update permissions, close.
-- [ ] Add a presence channel, `jam.{uuid}`. Session members are authorized through the existing `api/broadcasting/auth` endpoint, which Sanctum protects.
+- [x] Build the session API: create, join with a code, leave (with an optional host handover), update settings, remove a participant, close. It lives in several small controllers under `app/Jam/Http/Controllers`, not a single `JamSessionController`.
+- [x] Add a presence channel, `jam.{uuid}`. Session members are authorized through the existing `api/broadcasting/auth` endpoint, which Sanctum protects.
 
 ### 3.3 Broadcast events
 
-- [ ] Add the events `JamPlaybackSynced`, `JamQueueUpdated`, `JamSettingsChanged` and `JamSessionClosed`.
-- [ ] Add a sync endpoint, `GET /api/jam/{uuid}/sync`, that returns the exact `server_time_ms` and the current state.
+- [x] Add the events `JamPlaybackSynced`, `JamQueueUpdated`, `JamSessionUpdated` (planned as `JamSettingsChanged`; it also carries host and membership changes) and `JamSessionClosed`.
+- [x] Add a sync endpoint, `GET /api/jam/{uuid}/sync`, that returns the exact `server_time_ms` and the current state. `GET /api/jam/clock` returns just the server time, for estimating clock offsets.
 
 ## Phase 4: Vue 3 frontend and UI/UX
 
 ### 4.1 Audio Features UI
 
 - [ ] Add the acoustic fields to the smart playlist rule builder.
-- [ ] Show BPM, key/mode and mood/energy badges or meters in the song details panel. This would be a new tab in the side sheet (`components/layout/main-wrapper/side-sheet/SideSheet.vue`).
+- [ ] Show BPM, key/mode and mood/energy badges or meters in the song details panel. This would be a new tab in the side sheet, registered through `Filter.SIDE_SHEET_TABS` with `needsPlayingSong: true` (the hook the Jam tab added).
 
 ### 4.2 Jam UI and audio engine
 
-- [ ] Write `jamStore` in TypeScript. It holds the session state, the connected participants, the current user's role and the shared queue.
-- [ ] Build a playback interceptor. It wraps Koel's playback services (`services/playbackManager.ts`, `QueuePlaybackService`), catches local `play`, `pause`, `seek` and `ended` while a Jam is active, and sends them to the session API instead.
-- [ ] Mark actions that arrive over the WebSocket with an `isRemoteAction` flag, so they aren't sent back out and don't cause loops.
-- [ ] Drift correction:
+- [x] Write `jamStore` in TypeScript. It holds the session state, the connected participants, the current user's role and the sync status. The shared queue is mirrored into Koel's own `queueStore`.
+- [x] Build a playback interceptor. It wraps Koel's playback services (`services/playbackManager.ts`, `QueuePlaybackService`), catches local `play`, `pause`, `seek` and `ended` while a Jam is active, and sends them to the session API instead.
+- [x] Keep remote actions from being sent back out. Done without an `isRemoteAction` flag: the Jam applies them to the raw player, past the interceptor (see [AGENTS.md](AGENTS.md), section 3).
+- [x] Drift correction:
   - Estimate the clock offset between client and server (a simplified NTP).
   - For drift between 150 ms and 800 ms, adjust `audio.playbackRate` gently (for example 1.04× or 0.96×).
   - Above 800 ms, jump straight to the right position with `audio.currentTime`.
-- [ ] Turn off crossfade (`crossfadeService`) during a Jam, because it changes playback timing.
-- [ ] Build `JamDrawer`, the session side panel. It shows live avatars and a share-link button, plus an optional quick chat.
-- [ ] Build `JamQueueView`, for reordering or voting on songs in the shared queue.
-- [ ] Add a sync status indicator to the footer player (`components/layout/app-footer/`).
+- [x] Turn off crossfade (`crossfadeService`) during a Jam, because it changes playback timing.
+- [x] Build the session panel. It's a Jam screen (`/jam`, invite links at `/jam/join/{code}`) with live avatars, the code and a share-link button, host settings, and leave or hand-over controls, plus a sidebar entry. The quick chat is not built.
+- [x] Shared queue view: Koel's own Queue screen shows and reorders the Jam queue. Voting is not built.
+- [x] Add a sync status indicator to the footer player (`components/layout/app-footer/`).
+- [x] Add a Jam tab to the side sheet, next to Lyrics, Artist and Album, with the same status dot as the player's indicator. Its panel holds the whole Jam, and on phones it opens full screen like the other tabs.
+- [x] Leave the Jam when the page closes (a `keepalive` request on `pagehide`). When the host closes it, the Jam ends for everyone, after the browser's confirmation prompt.
+- [x] Let guests without control pause or skip for themselves. They stop following the Jam, the indicator turns gray ("Not live"), and clicking it syncs them again.
 
 ### 4.3 Visual redesign
 

@@ -1,6 +1,7 @@
 <template>
   <div class="extra-controls flex justify-end relative md:w-[420px] px-6 md:px-8 py-0">
     <div class="flex justify-end items-center gap-6">
+      <HookSlot name="footer.extra-controls" />
       <FooterQueueIcon />
 
       <FooterBtn
@@ -42,6 +43,7 @@ import { defineAsyncComponent } from '@/utils/helpers'
 import { useRouter } from '@/composables/useRouter'
 import { useModal } from '@/composables/useModal'
 
+import HookSlot from '@/components/utils/HookSlot.vue'
 import VolumeSlider from '@/components/ui/VolumeSlider.vue'
 import FooterBtn from '@/components/layout/app-footer/FooterButton.vue'
 import FooterQueueIcon from '@/components/layout/app-footer/FooterQueueButton.vue'

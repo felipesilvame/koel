@@ -1,5 +1,6 @@
 <?php
 
+use App\Jam\JamServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\AuthServiceProvider;
 use App\Providers\BroadcastServiceProvider;
@@ -34,4 +35,6 @@ return [
     MacroProvider::class,
     LicenseServiceProvider::class,
     SocialiteServiceProvider::class,
+
+    JamServiceProvider::class,
 ];

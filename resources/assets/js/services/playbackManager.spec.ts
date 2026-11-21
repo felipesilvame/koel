@@ -36,4 +36,13 @@ describe('playbackManager', () => {
     playback('queue')
     expect(deactivateRadioPlayback).toHaveBeenCalled()
   })
+
+  it('leaves an idle service alone, since deactivating it would stop the shared media element', () => {
+    playback('queue')
+    const deactivateRadioPlayback = h.mock(radioPlayback, 'deactivate')
+
+    playback('queue')
+
+    expect(deactivateRadioPlayback).not.toHaveBeenCalled()
+  })
 })

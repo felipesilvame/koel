@@ -508,6 +508,7 @@ interface UserPreferences extends Record<string, any> {
   stream_lossless_when_supported: boolean
   support_bar_no_bugging: boolean
   show_album_art_overlay: boolean
+  artist_albums_newest_first: boolean
   lyrics_zoom_level: number | null
   theme?: Theme['id'] | null
   visualizer?: Visualizer['id'] | null
@@ -681,6 +682,7 @@ interface HookSlotNames {
   'accept-invitation-form.footer': true
   'login-form.footer': true
   'profile-tab.footer': true
+  'footer.extra-controls': true
 }
 
 declare type HookSlotName = keyof HookSlotNames
@@ -877,7 +879,10 @@ interface Genre {
   length: number
 }
 
-type SideSheetTab = 'Lyrics' | 'Artist' | 'Album' | 'YouTube'
+/** Side sheet tabs added outside the built-in ones; add one by merging a key into this interface from another declaration file. */
+interface SideSheetExtraTabNames {}
+
+type SideSheetTab = 'Lyrics' | 'Artist' | 'Album' | 'YouTube' | keyof SideSheetExtraTabNames
 
 interface Visualizer {
   init: (container: HTMLElement) => Promise<Closure>
