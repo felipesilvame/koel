@@ -2,6 +2,13 @@
   <ul>
     <MenuItem @click="play">Play All</MenuItem>
     <MenuItem @click="shuffle">Shuffle All</MenuItem>
+    <MenuItem>
+      Add to Queue
+      <template #subMenuItems>
+        <MenuItem v-if="currentSong" @click="queueAfterCurrent">After Current</MenuItem>
+        <MenuItem @click="queueToBottom">Bottom of Queue</MenuItem>
+      </template>
+    </MenuItem>
     <Separator />
     <MenuItem v-if="!isOnAlbumScreen" @click="viewDetails">View Details</MenuItem>
     <MenuItem v-if="hasStandardArtist">
@@ -41,6 +48,7 @@ import { albumStore } from '@/stores/albumStore'
 import { artistStore } from '@/stores/artistStore'
 import { commonStore } from '@/stores/commonStore'
 import { playableStore } from '@/stores/playableStore'
+import { queueStore } from '@/stores/queueStore'
 import { useDownload } from '@/composables/useDownload'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useContextMenu } from '@/composables/useContextMenu'
@@ -48,6 +56,7 @@ import { useModal } from '@/composables/useModal'
 import { usePolicies } from '@/composables/usePolicies'
 import { useRouter } from '@/composables/useRouter'
 import { usePlayCollection } from '@/composables/usePlayCollection'
+import { useMessageToaster } from '@/composables/useMessageToaster'
 
 import ContextMenuRatingItem from '@/components/ui/context-menu/ContextMenuRatingItem.vue'
 import ContextMenuMusicBrainzItem from '@/components/ui/context-menu/ContextMenuMusicBrainzItem.vue'
@@ -76,6 +85,7 @@ const viewDetails = () => trigger(() => go(url('albums.show', { id: album.value.
 const viewArtist = () => trigger(() => go(url('artists.show', { id: album.value.artist_id })))
 
 const { playCollection } = usePlayCollection()
+const { toastSuccess, toastWarning } = useMessageToaster()
 
 const playSongs = (shuffle: boolean) =>
   trigger(() =>
@@ -87,6 +97,23 @@ const playSongs = (shuffle: boolean) =>
 
 const play = () => playSongs(false)
 const shuffle = () => playSongs(true)
+
+const addAlbumToQueue = (addSongs: (songs: Playable[]) => void) =>
+  trigger(async () => {
+    const songs = await playableStore.fetchSongsForAlbum(album.value)
+
+    if (!songs.length) {
+      toastWarning('The album is empty.')
+      return
+    }
+
+    addSongs(songs)
+    toastSuccess('Album added to queue.')
+  })
+
+const queueAfterCurrent = () => addAlbumToQueue(songs => queueStore.queueAfterCurrent(songs))
+const queueToBottom = () => addAlbumToQueue(songs => queueStore.queue(songs))
+const currentSong = computed(() => queueStore.current)
 
 const edit = () => trigger(() => openModal<'EDIT_ALBUM_FORM'>(EditAlbumForm, { album: album.value }))
 const toggleFavorite = () => trigger(() => albumStore.toggleFavorite(album.value))

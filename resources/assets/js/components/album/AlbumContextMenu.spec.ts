@@ -11,6 +11,7 @@ import { playbackService } from '@/services/QueuePlaybackService'
 import { albumStore } from '@/stores/albumStore'
 import { commonStore } from '@/stores/commonStore'
 import { playableStore } from '@/stores/playableStore'
+import { queueStore } from '@/stores/queueStore'
 import EditAlbumForm from '@/components/album/EditAlbumForm.vue'
 import CreateEmbedForm from '@/components/embed/CreateEmbedForm.vue'
 
@@ -82,6 +83,46 @@ describe('albumContextMenu.vue', () => {
 
     expect(fetchMock).toHaveBeenCalledWith(album)
     expect(playMock).toHaveBeenCalledWith(songs, true)
+  })
+
+  it('adds the whole album after the current song', async () => {
+    const songs = h.factory('song').make(10)
+    const fetchMock = h.mock(playableStore, 'fetchSongsForAlbum').mockResolvedValue(songs)
+    queueStore.state.playables = h
+      .factory('song')
+      .make(3)
+      .map(song => ({ ...song, playback_state: 'Playing' as const }))
+    const queueMock = h.mock(queueStore, 'queueAfterCurrent')
+
+    const { album } = await renderComponent()
+    await h.user.click(screen.getByText('After Current'))
+    await h.tick()
+
+    expect(fetchMock).toHaveBeenCalledWith(album)
+    expect(queueMock).toHaveBeenCalledWith(songs)
+  })
+
+  it('adds the whole album to the bottom of the queue', async () => {
+    const songs = h.factory('song').make(10)
+    h.mock(playableStore, 'fetchSongsForAlbum').mockResolvedValue(songs)
+    const queueMock = h.mock(queueStore, 'queue')
+
+    await renderComponent()
+    await h.user.click(screen.getByText('Bottom of Queue'))
+    await h.tick()
+
+    expect(queueMock).toHaveBeenCalledWith(songs)
+  })
+
+  it('does not queue an empty album', async () => {
+    h.mock(playableStore, 'fetchSongsForAlbum').mockResolvedValue([])
+    const queueMock = h.mock(queueStore, 'queue')
+
+    await renderComponent()
+    await h.user.click(screen.getByText('Bottom of Queue'))
+    await h.tick()
+
+    expect(queueMock).not.toHaveBeenCalled()
   })
 
   it('downloads', async () => {
