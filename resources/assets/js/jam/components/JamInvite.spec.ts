@@ -2,7 +2,7 @@ import { screen } from '@testing-library/vue'
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
 import { copyText } from '@/utils/helpers'
-import { jamInviteLink } from '@/jam/utils/inviteLink'
+import { jamInviteShareLink } from '@/jam/utils/inviteLink'
 import Component from './JamInvite.vue'
 
 vi.mock('@/utils/helpers', async original => {
@@ -18,7 +18,7 @@ describe('jamInvite.vue', () => {
 
     await h.user.click(screen.getByRole('button', { name: 'Copy invite link' }))
 
-    expect(copyText).toHaveBeenCalledWith(jamInviteLink('ABC234'))
+    expect(copyText).toHaveBeenCalledWith(jamInviteShareLink('ABC234'))
   })
 
   it('copies the bare code from an icon-only button', async () => {

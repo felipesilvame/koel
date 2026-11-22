@@ -36,7 +36,7 @@
     <span class="extra">
       <button class="text-k-fg-50 hover:text-k-fg p-1" @click.stop="emit('open-context-menu', $event)">
         <Icon :icon="faEllipsis" />
-        <span class="sr-only">More actions</span>
+        <span class="sr-only">{{ t('common.more_actions') }}</span>
       </button>
     </span>
   </article>
@@ -45,6 +45,7 @@
 <script lang="ts" setup>
 import { faEllipsis } from '@fortawesome/free-solid-svg-icons'
 import { computed } from 'vue'
+import { currentLocale, t } from '@/i18n'
 import { useBranding } from '@/composables/useBranding'
 import { useTableColumnVisibility } from '@/composables/useTableColumnVisibility'
 import { radioStationTableColumnConfig } from '@/config/tables'
@@ -63,7 +64,7 @@ const { cover: defaultCover } = useBranding()
 const { shouldShowColumn } = useTableColumnVisibility(radioStationTableColumnConfig)
 
 const formatCreatedAt = computed(() =>
-  props.station.created_at ? new Date(props.station.created_at).toLocaleDateString() : '—',
+  props.station.created_at ? new Date(props.station.created_at).toLocaleDateString(currentLocale()) : '—',
 )
 
 const togglePlay = () => {

@@ -5,7 +5,7 @@
       href="#mainContent"
       @click.prevent="focusMainContent"
     >
-      Skip to content
+      {{ t('nav.skip_to_content') }}
     </a>
     <SideBar />
     <MainContent class="m-4 md:ml-0 mb-0 bg-k-fg-3 border border-k-fg-5 rounded-xl" />
@@ -15,6 +15,7 @@
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { useZipDownloadToast } from '@/composables/useZipDownloadToast'
 
 import MainContent from '@/components/layout/main-wrapper/MainContent.vue'

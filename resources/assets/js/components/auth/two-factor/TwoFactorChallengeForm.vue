@@ -2,14 +2,16 @@
   <AuthFormCard :failed data-testid="two-factor-challenge-form" @submit="handleSubmit">
     <TwoFactorChallengeInput ref="codeInput" v-model="data.code" @complete="handleSubmit">
       <template #totp-label>
-        <p class="text-[.95rem] text-k-fg-70 mb-4">Enter the verification code from your authenticator app.</p>
+        <p class="text-[.95rem] text-k-fg-70 mb-4">{{ t('auth.two_factor.challenge.totp') }}</p>
       </template>
       <template #recovery-label>
-        <p class="text-[.95rem] text-k-fg-70 mb-4">Enter one of your recovery codes.</p>
+        <p class="text-[.95rem] text-k-fg-70 mb-4">{{ t('auth.two_factor.challenge.recovery') }}</p>
       </template>
     </TwoFactorChallengeInput>
 
-    <Btn class="w-full" data-testid="submit" :disabled="loading" type="submit">Verify</Btn>
+    <Btn class="w-full" data-testid="submit" :disabled="loading" type="submit">{{
+      t('auth.two_factor.challenge.verify')
+    }}</Btn>
 
     <Btn
       bordered
@@ -19,13 +21,14 @@
       variant="ghost"
       @click.prevent="$emit('cancel')"
     >
-      Back to login
+      {{ t('auth.two_factor.challenge.back') }}
     </Btn>
   </AuthFormCard>
 </template>
 
 <script lang="ts" setup>
 import { onBeforeUnmount, ref, useTemplateRef } from 'vue'
+import { t } from '@/i18n'
 import { authService } from '@/services/authService'
 import { logger } from '@/utils/logger'
 import { useForm } from '@/composables/useForm'
@@ -52,7 +55,7 @@ const clearErrorResetTimer = () => {
 const { data, loading, handleSubmit } = useForm<{ code: string }>({
   initialValues: { code: '' },
   toast: {
-    loading: 'Verifying…',
+    loading: t('auth.two_factor.challenge.verifying'),
   },
   onSubmit: async ({ code }) => await authService.submitTwoFactorChallenge(props.loginToken, code),
   onSuccess: () => {

@@ -1,9 +1,9 @@
-import { pluralize } from '@/utils/formatters'
+import { currentLocale, tc } from '@/i18n'
 
 export type ListeningPeriod = 'week' | 'month' | 'year' | 'all'
 export type ListeningMeasure = 'plays' | 'minutes'
 
-export const formatListeningMinutes = (seconds: number) => pluralize(Math.round(seconds / 60), 'minute')
+export const formatListeningMinutes = (seconds: number) => tc('common.counts.minutes', Math.round(seconds / 60))
 
 export interface HourlyListening {
   hour: string
@@ -63,7 +63,10 @@ export const getListeningOverTime = (
 ) => {
   if (period === 'week' || period === 'month') {
     const sums = sumByKey(hourlyListening, measure, localDayKey)
-    const dayLabel = new Intl.DateTimeFormat(undefined, period === 'week' ? { weekday: 'short' } : { day: 'numeric' })
+    const dayLabel = new Intl.DateTimeFormat(
+      currentLocale(),
+      period === 'week' ? { weekday: 'short' } : { day: 'numeric' },
+    )
 
     return lastDays(period === 'week' ? 7 : 30, now).map<ListeningBar>(day => ({
       key: localDayKey(day),
@@ -76,7 +79,7 @@ export const getListeningOverTime = (
   const firstPlayedAt = hourlyListening.length ? new Date(hourlyListening[0].hour) : now
   const firstMonth = period === 'year' ? new Date(now.getFullYear(), now.getMonth() - 11, 1) : firstPlayedAt
   const monthLabel = new Intl.DateTimeFormat(
-    undefined,
+    currentLocale(),
     period === 'year' ? { month: 'short' } : { month: 'short', year: '2-digit' },
   )
 
@@ -94,7 +97,7 @@ export const getListeningByWeekday = (hourlyListening: HourlyListening[], measur
     valuesFromMonday[(new Date(listening.hour).getDay() + 6) % 7] += measureOf(listening, measure)
   })
 
-  const weekdayLabel = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
+  const weekdayLabel = new Intl.DateTimeFormat(currentLocale(), { weekday: 'short' })
   const mondayJanuaryFirst2024 = new Date(2024, 0, 1)
 
   return valuesFromMonday.map<ListeningBar>((value, i) => ({

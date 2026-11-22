@@ -1,9 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>@yield('title')</title>
+    <title>{{ isset($preview) ? $preview->title : trim($__env->yieldContent('title')) }}</title>
 
-    <meta name="description" content="{{ config('app.tagline') }}">
+    @isset($preview)
+        @include('jam.preview-meta')
+    @else
+        <meta name="description" content="{{ config('app.tagline') }}">
+    @endisset
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="mobile-web-app-capable" content="yes">

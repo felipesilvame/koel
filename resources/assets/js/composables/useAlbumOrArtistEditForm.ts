@@ -1,5 +1,6 @@
 import { isEqual, omit } from 'lodash-es'
 import { onMounted, ref, toRaw } from 'vue'
+import { t } from '@/i18n'
 import { isHttpError } from '@/services/http'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { useErrorHandler } from '@/composables/useErrorHandler'
@@ -31,7 +32,7 @@ export const useAlbumOrArtistEditForm = <T extends Record<string, any> & { descr
   const form = useForm<T>({
     initialValues: config.initialValues,
     toast: {
-      loading: 'Saving…',
+      loading: t('common.saving'),
       success: config.successMessage,
     },
     isPristine: (original, current) =>

@@ -1,7 +1,7 @@
 <template>
   <ScreenBase>
     <template #header>
-      <ScreenHeader layout="collapsed">Statistics</ScreenHeader>
+      <ScreenHeader layout="collapsed">{{ t('nav.screens.statistics') }}</ScreenHeader>
     </template>
 
     <div class="flex flex-col flex-1 gap-14">
@@ -11,12 +11,12 @@
         aria-labelledby="statistics-storage"
         class="flex flex-col gap-6"
       >
-        <h2 id="statistics-storage" class="text-3xl font-thin text-k-fg">Storage</h2>
+        <h2 id="statistics-storage" class="text-3xl font-thin text-k-fg">{{ t('library.statistics.storage') }}</h2>
         <div
           v-if="loadingLibraryStatistics"
           role="status"
           aria-busy="true"
-          aria-label="Loading"
+          :aria-label="t('common.loading')"
           class="grid grid-cols-2 md:grid-cols-4 gap-4"
           data-testid="library-statistics-skeleton"
         >
@@ -26,14 +26,14 @@
       </section>
 
       <section aria-labelledby="statistics-listening" class="flex flex-col flex-1 gap-10">
-        <h2 id="statistics-listening" class="text-3xl font-thin text-k-fg">Listening</h2>
+        <h2 id="statistics-listening" class="text-3xl font-thin text-k-fg">{{ t('library.statistics.listening') }}</h2>
         <SegmentedControl v-model="period" :options="periodOptions" class="self-start" name="listening-period" />
 
         <div
           v-if="loading"
           role="status"
           aria-busy="true"
-          aria-label="Loading"
+          :aria-label="t('common.loading')"
           class="flex flex-col gap-10"
           data-testid="statistics-skeleton"
         >
@@ -49,7 +49,7 @@
           <template #icon>
             <TrendingUpIcon :size="96" />
           </template>
-          No plays in this period.
+          {{ t('library.statistics.no_plays') }}
         </ScreenEmptyState>
 
         <div v-else class="flex flex-col gap-10" data-testid="statistics">
@@ -57,16 +57,16 @@
 
           <section class="flex flex-col gap-6">
             <SegmentedControl v-model="measure" :options="measureOptions" class="self-start" name="listening-measure" />
-            <ListeningBarChart :bars="listeningOverTime" :measure title="Over time" />
+            <ListeningBarChart :bars="listeningOverTime" :measure :title="t('library.statistics.over_time')" />
 
             <div class="grid md:grid-cols-2 gap-10">
-              <ListeningBarChart :bars="listeningByWeekday" :measure title="By day of the week" />
-              <ListeningBarChart :bars="listeningByHour" :measure title="By hour of the day" />
+              <ListeningBarChart :bars="listeningByWeekday" :measure :title="t('library.statistics.by_weekday')" />
+              <ListeningBarChart :bars="listeningByHour" :measure :title="t('library.statistics.by_hour')" />
             </div>
           </section>
 
           <ShelfSection v-if="listeningStatistics.top_artists.length">
-            <template #header>Your Top Artists</template>
+            <template #header>{{ t('library.statistics.top_artists') }}</template>
             <Carousel>
               <TopArtistCard
                 v-for="(entry, i) in listeningStatistics.top_artists"
@@ -80,12 +80,12 @@
           </ShelfSection>
 
           <ShelfSection v-if="listeningStatistics.top_songs.length">
-            <template #header>Your Top Songs</template>
+            <template #header>{{ t('library.statistics.top_songs') }}</template>
             <RankedColumns :items="topSongs" />
           </ShelfSection>
 
           <ShelfSection v-if="listeningStatistics.top_albums.length">
-            <template #header>Your Top Albums</template>
+            <template #header>{{ t('library.statistics.top_albums') }}</template>
             <Carousel>
               <TopAlbumCard
                 v-for="(entry, i) in listeningStatistics.top_albums"
@@ -98,7 +98,7 @@
           </ShelfSection>
 
           <ShelfSection v-if="topGenres.length">
-            <template #header>Your Top Genres</template>
+            <template #header>{{ t('library.statistics.top_genres') }}</template>
             <RankedColumns :items="topGenres" />
           </ShelfSection>
         </div>
@@ -110,8 +110,8 @@
 <script lang="ts" setup>
 import { TrendingUpIcon } from 'lucide-vue-next'
 import { computed, ref, watch } from 'vue'
+import { t, tc } from '@/i18n'
 import { statisticsService } from '@/services/statisticsService'
-import { pluralize } from '@/utils/formatters'
 import { useAuthorization } from '@/composables/useAuthorization'
 import { useBranding } from '@/composables/useBranding'
 import { useErrorHandler } from '@/composables/useErrorHandler'
@@ -139,10 +139,10 @@ import TopAlbumCard from '@/components/screens/statistics/TopAlbumCard.vue'
 import TopArtistCard from '@/components/screens/statistics/TopArtistCard.vue'
 
 const PERIOD_LABELS: Record<ListeningPeriod, string> = {
-  week: '7 days',
-  month: '30 days',
-  year: '12 months',
-  all: 'All time',
+  week: t('library.statistics.periods.week'),
+  month: t('library.statistics.periods.month'),
+  year: t('library.statistics.periods.year'),
+  all: t('library.statistics.periods.all'),
 }
 
 const periodOptions = (Object.keys(PERIOD_LABELS) as ListeningPeriod[]).map(value => ({
@@ -164,8 +164,8 @@ const loadingLibraryStatistics = ref(true)
 const loading = ref(false)
 
 const measureOptions: { value: ListeningMeasure; label: string }[] = [
-  { value: 'plays', label: 'Plays' },
-  { value: 'minutes', label: 'Minutes' },
+  { value: 'plays', label: t('library.statistics.measures.plays') },
+  { value: 'minutes', label: t('library.statistics.measures.minutes') },
 ]
 
 const measure = ref<ListeningMeasure>('plays')
@@ -179,7 +179,7 @@ const topSongs = computed(() =>
   (listeningStatistics.value?.top_songs ?? []).map(({ song, plays }) => ({
     key: song.id,
     title: song.title,
-    subtitle: `${song.artist_name} · ${pluralize(plays, 'play')}`,
+    subtitle: `${song.artist_name} · ${tc('common.counts.plays', plays)}`,
     href: url('albums.show', { id: song.album_id }),
     image: song.album_small_cover || defaultCover,
   })),

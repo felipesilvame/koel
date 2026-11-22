@@ -1,22 +1,25 @@
 <template>
   <ul>
-    <MenuItem @click="play">Play All</MenuItem>
-    <MenuItem @click="shuffle">Shuffle All</MenuItem>
+    <MenuItem @click="play">{{ t('common.actions.play_all') }}</MenuItem>
+    <MenuItem @click="shuffle">{{ t('common.actions.shuffle_all') }}</MenuItem>
     <Separator />
     <template v-if="!isOnPodcastScreen">
-      <MenuItem @click="viewDetails">View Details</MenuItem>
+      <MenuItem @click="viewDetails">{{ t('common.actions.view_details') }}</MenuItem>
       <Separator />
     </template>
-    <MenuItem @click="toggleFavorite">{{ podcast.favorite ? 'Undo Favorite' : 'Favorite' }}</MenuItem>
+    <MenuItem @click="toggleFavorite">{{
+      podcast.favorite ? t('common.actions.unfavorite') : t('common.actions.favorite')
+    }}</MenuItem>
     <ContextMenuRatingItem :rateable="podcast" />
-    <MenuItem @click="visitWebsite">Visit Website</MenuItem>
+    <MenuItem @click="visitWebsite">{{ t('common.actions.visit_website') }}</MenuItem>
     <Separator />
-    <MenuItem @click="unsubscribe">Unsubscribe</MenuItem>
+    <MenuItem @click="unsubscribe">{{ t('common.actions.unsubscribe') }}</MenuItem>
   </ul>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { playableStore } from '@/stores/playableStore'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useRouter } from '@/composables/useRouter'
@@ -45,7 +48,7 @@ const playEpisodes = (shuffle: boolean) =>
   trigger(() =>
     playCollection(() => playableStore.fetchEpisodesInPodcast(podcast.value), {
       shuffle,
-      emptyMessage: 'The podcast has no episodes.',
+      emptyMessage: t('library.podcasts.no_episodes'),
     }),
   )
 
@@ -54,9 +57,9 @@ const shuffle = () => playEpisodes(true)
 
 const unsubscribe = () =>
   trigger(async () => {
-    if (await showConfirmDialog('Unsubscribe from podcast?')) {
+    if (await showConfirmDialog(t('library.podcasts.confirm_unsubscribe'))) {
       await podcastStore.unsubscribe(podcast.value)
-      toastSuccess('Podcast unsubscribed.')
+      toastSuccess(t('library.podcasts.unsubscribed'))
       eventBus.emit('PODCAST_UNSUBSCRIBED', podcast.value)
     }
   })

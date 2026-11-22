@@ -1,7 +1,7 @@
 <template>
   <SidebarSection>
     <template #header>
-      <SidebarSectionHeader>Your Library</SidebarSectionHeader>
+      <SidebarSectionHeader>{{ t('nav.sidebar.your_library') }}</SidebarSectionHeader>
     </template>
 
     <ul class="menu">
@@ -9,25 +9,25 @@
         <template #icon>
           <Icon :icon="faMusic" fixed-width />
         </template>
-        All Songs
+        {{ t('nav.sidebar.all_songs') }}
       </SidebarItem>
       <SidebarItem :href="url('albums.index')" :active="isCurrentScreen('Albums', 'Album')">
         <template #icon>
           <Icon :icon="faCompactDisc" fixed-width />
         </template>
-        Albums
+        {{ t('nav.sidebar.albums') }}
       </SidebarItem>
       <SidebarItem :href="url('artists.index')" :active="isCurrentScreen('Artists', 'Artist')">
         <template #icon>
           <MicVocalIcon :size="16" />
         </template>
-        Artists
+        {{ t('nav.sidebar.artists') }}
       </SidebarItem>
       <SidebarItem :href="url('genres.index')" :active="isCurrentScreen('Genres', 'Genre')">
         <template #icon>
           <GuitarIcon :size="16" />
         </template>
-        Genres
+        {{ t('nav.sidebar.genres') }}
       </SidebarItem>
       <YouTubeSidebarItem v-if="youtubeVideoTitle" data-testid="youtube" :active="isCurrentScreen('YouTube')">
         {{ youtubeVideoTitle }}
@@ -40,25 +40,25 @@
         <template #icon>
           <Icon :icon="faPodcast" fixed-width />
         </template>
-        Podcasts
+        {{ t('nav.sidebar.podcasts') }}
       </SidebarItem>
       <SidebarItem v-if="usesRadio" :href="url('radio-stations.index')" :active="isCurrentScreen('Radio.Stations')">
         <template #icon>
           <RadioIcon :size="16" />
         </template>
-        Radio
+        {{ t('nav.sidebar.radio') }}
       </SidebarItem>
       <SidebarItem :href="url('statistics')" :active="isCurrentScreen('Statistics')">
         <template #icon>
           <TrendingUpIcon :size="16" />
         </template>
-        Statistics
+        {{ t('nav.sidebar.statistics') }}
       </SidebarItem>
       <SidebarItem v-if="supportsOffline" :href="url('offline-songs')" :active="isCurrentScreen('OfflineSongs')">
         <template #icon>
           <Icon :icon="faCloudArrowDown" fixed-width />
         </template>
-        Available Offline
+        {{ t('nav.sidebar.offline') }}
       </SidebarItem>
       <MediaBrowserMenuItem v-if="usesMediaBrowser" :active="isCurrentScreen('MediaBrowser')" />
     </ul>
@@ -70,6 +70,7 @@ import { faCloudArrowDown, faCompactDisc, faMusic, faPodcast } from '@fortawesom
 import { GuitarIcon, MicVocalIcon, RadioIcon, TrendingUpIcon } from 'lucide-vue-next'
 import { unescape } from 'lodash-es'
 import { computed, ref, toRef } from 'vue'
+import { t } from '@/i18n'
 import { useOfflinePlayback } from '@/composables/useOfflinePlayback'
 import { eventBus } from '@/utils/eventBus'
 import { useRouter } from '@/composables/useRouter'

@@ -2,13 +2,13 @@
   <div class="flex items-center justify-center h-screen flex-col">
     <div v-if="newEmail" class="w-full sm:w-[320px] p-7 sm:bg-k-fg-10 rounded-lg flex flex-col space-y-5">
       <template v-if="changed">
-        <p data-testid="changed">Your email address is now {{ newEmail }}.</p>
-        <Btn class="text-center" href="/" tag="a">Go to {{ appName }}</Btn>
+        <p data-testid="changed">{{ t('auth.email_change.changed', { email: newEmail }) }}</p>
+        <Btn class="text-center" href="/" tag="a">{{ t('auth.email_change.go_to_app', { app: appName }) }}</Btn>
       </template>
 
       <form v-else class="flex flex-col space-y-5" @submit.prevent="confirm">
-        <p>Change your email address to {{ newEmail }}?</p>
-        <Btn :disabled="loading" type="submit">Confirm</Btn>
+        <p>{{ t('auth.email_change.confirm', { email: newEmail }) }}</p>
+        <Btn :disabled="loading" type="submit">{{ t('common.actions.confirm') }}</Btn>
       </form>
     </div>
   </div>
@@ -16,6 +16,7 @@
 
 <script lang="ts" setup>
 import { ref } from 'vue'
+import { t } from '@/i18n'
 import { authService } from '@/services/authService'
 import { base64Decode } from '@/utils/crypto'
 import { logger } from '@/utils/logger'
@@ -31,8 +32,6 @@ const { name: appName } = useBranding()
 const { handleHttpError } = useErrorHandler('dialog')
 const { toastError } = useMessageToaster()
 
-const INVALID_LINK_MESSAGE = 'The link is invalid or has expired.'
-
 const signedPath = ref('')
 const newEmail = ref('')
 const changed = ref(false)
@@ -46,7 +45,7 @@ try {
 }
 
 if (!newEmail.value) {
-  toastError(INVALID_LINK_MESSAGE)
+  toastError(t('common.errors.invalid_or_expired_link'))
 }
 
 const confirm = async () => {
@@ -56,8 +55,8 @@ const confirm = async () => {
     changed.value = true
   } catch (error: unknown) {
     handleHttpError(error, {
-      403: INVALID_LINK_MESSAGE,
-      409: 'Another account already uses this email address.',
+      403: t('common.errors.invalid_or_expired_link'),
+      409: t('auth.email_change.taken'),
     })
   } finally {
     loading.value = false

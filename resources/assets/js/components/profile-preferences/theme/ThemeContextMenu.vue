@@ -1,16 +1,17 @@
 <template>
   <ul>
-    <MenuItem @click="applyTheme">Apply Theme</MenuItem>
+    <MenuItem @click="applyTheme">{{ t('settings.themes.apply') }}</MenuItem>
 
     <template v-if="theme.is_custom">
       <Separator />
-      <MenuItem @click="destroy">Delete</MenuItem>
+      <MenuItem @click="destroy">{{ t('common.actions.delete') }}</MenuItem>
     </template>
   </ul>
 </template>
 
 <script setup lang="ts">
 import { toRefs } from 'vue'
+import { t } from '@/i18n'
 import { themeStore } from '@/stores/themeStore'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { useErrorHandler } from '@/composables/useErrorHandler'
@@ -29,13 +30,13 @@ const applyTheme = () => trigger(() => themeStore.setTheme(theme.value))
 
 const destroy = () =>
   trigger(async () => {
-    if (!(await showConfirmDialog('Are you sure you want to delete this theme?'))) {
+    if (!(await showConfirmDialog(t('settings.themes.confirm_delete')))) {
       return
     }
 
     try {
       await themeStore.destroy(theme.value)
-      toastSuccess('Theme deleted.')
+      toastSuccess(t('settings.themes.deleted'))
     } catch (e: unknown) {
       handleHttpError(e)
     }

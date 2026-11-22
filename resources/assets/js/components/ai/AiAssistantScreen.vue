@@ -9,7 +9,7 @@
       @click="goBack"
     >
       <XIcon class="w-6 h-6" />
-      <span class="sr-only">Close</span>
+      <span class="sr-only">{{ t('ai.close') }}</span>
     </button>
 
     <!-- Initial state: centered prompt -->
@@ -42,6 +42,7 @@
 <script lang="ts" setup>
 import { XIcon } from 'lucide-vue-next'
 import { nextTick, ref } from 'vue'
+import { t } from '@/i18n'
 import { playback } from '@/services/playbackManager'
 import { queueStore } from '@/stores/queueStore'
 import { useAiChat } from '@/composables/useAiChat'
@@ -78,11 +79,11 @@ const handleSubmit = async (text: string) => {
     }
 
     if (result.action === 'create_smart_playlist') {
-      toastSuccess(`Playlist "${result.resource.name}" created.`)
+      toastSuccess(t('ai.playlist_created', { name: result.resource.name }))
     } else if (result.action === 'add_radio_station') {
-      toastSuccess(`Station "${result.resource.name}" added.`)
+      toastSuccess(t('ai.station_added', { name: result.resource.name }))
     } else if (result.action === 'add_podcast') {
-      toastSuccess(`Podcast "${result.resource.title}" added.`)
+      toastSuccess(t('ai.podcast_added', { title: result.resource.title }))
     } else if (result.action === 'play_episode') {
       await playback().play(result.resource.episode, result.resource.position)
     } else if (result.action === 'play_radio_station') {

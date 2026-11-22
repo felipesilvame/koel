@@ -1,7 +1,7 @@
 <template>
   <SidebarSection v-if="visibleItems.length">
     <template #header>
-      <SidebarSectionHeader>Manage</SidebarSectionHeader>
+      <SidebarSectionHeader>{{ t('nav.sidebar.manage') }}</SidebarSectionHeader>
     </template>
 
     <ul class="menu">
@@ -17,7 +17,7 @@
         </template>
         <template v-if="item.badgeLabel" #badge>{{ item.badgeLabel }}</template>
         {{ item.label }}
-        <span aria-live="polite" class="sr-only">{{ item.busy ? 'in progress' : '' }}</span>
+        <span aria-live="polite" class="sr-only">{{ item.busy ? t('common.in_progress') : '' }}</span>
       </SidebarItem>
     </ul>
   </SidebarSection>
@@ -27,6 +27,7 @@
 import { computed } from 'vue'
 import { faSpinner, faTools, faUpload } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { t } from '@/i18n'
 import type { RouteName } from '@/config/routes'
 import { useRouter } from '@/composables/useRouter'
 import { usePolicies } from '@/composables/usePolicies'
@@ -57,14 +58,14 @@ const { allowsUpload } = useUpload()
 const items = computed(() =>
   applyFilters<ManageSidebarItem[]>(Filter.MANAGE_SIDEBAR_ITEMS, [
     {
-      label: 'Settings',
+      label: t('nav.sidebar.settings'),
       icon: faTools,
       route: 'settings',
       screens: ['Settings'],
       visible: () => currentUserCan.manageSettings() || currentUserCan.manageUsers(),
     },
     {
-      label: 'Upload',
+      label: t('nav.sidebar.upload'),
       icon: faUpload,
       route: 'upload',
       screens: ['Upload'],

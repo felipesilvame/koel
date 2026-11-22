@@ -8,8 +8,8 @@
       <template #icon>
         <Icon :icon="faYoutube" />
       </template>
-      YouTube videos will be played here.
-      <span class="secondary">Start a video playback from the right sidebar.</span>
+      {{ t('library.youtube.placeholder') }}
+      <span class="secondary">{{ t('library.youtube.hint') }}</span>
     </ScreenEmptyState>
 
     <div id="player" />
@@ -20,8 +20,9 @@
 import { faYoutube } from '@fortawesome/free-brands-svg-icons'
 import { unescape } from 'lodash-es'
 import createYouTubePlayer from 'youtube-player'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { YouTubePlayer } from 'youtube-player/dist/types'
+import { t } from '@/i18n'
 import { eventBus } from '@/utils/eventBus'
 import { requireInjection, use } from '@/utils/helpers'
 import { CurrentStreamableKey } from '@/config/symbols'
@@ -32,7 +33,8 @@ import ScreenEmptyState from '@/components/ui/ScreenEmptyState.vue'
 import ScreenBase from '@/components/screens/ScreenBase.vue'
 
 let player: YouTubePlayer
-const title = ref('YouTube Video')
+const videoTitle = ref<string>()
+const title = computed(() => videoTitle.value ?? t('library.youtube.default_title'))
 const showingVideo = ref(false)
 
 const getPlayer = () => {
@@ -61,7 +63,7 @@ watch(
 
 eventBus.on('PLAY_YOUTUBE_VIDEO', payload => {
   showingVideo.value = true
-  title.value = unescape(payload.title)
+  videoTitle.value = unescape(payload.title)
 
   use(getPlayer(), player => {
     player.loadVideoById(payload.id)

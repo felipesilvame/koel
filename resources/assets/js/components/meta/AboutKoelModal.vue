@@ -8,18 +8,25 @@
   >
     <main class="p-6">
       <div class="mb-4">
-        <img alt="Logo" class="inline-block" :src="logo" width="128" />
+        <img :alt="t('common.logo')" class="inline-block" :src="logo" width="128" />
       </div>
 
       <div class="current-version">
         {{ appName }} {{ currentVersion }}
-        <span v-if="isPlus" class="badge">Plus</span>
-        <span v-else>Community</span>
-        Edition
+        <i18n-t keypath="nav.about.edition" scope="global" tag="span">
+          <template #edition>
+            <span v-if="isPlus" class="badge">Plus</span>
+            <span v-else>{{ t('nav.about.community') }}</span>
+          </template>
+        </i18n-t>
         <p v-if="isPlus" class="plus-badge">
-          Licensed to {{ license.customerName }} &lt;{{ license.customerEmail }}&gt;
+          {{ t('nav.about.licensed_to', { name: license.customerName, email: license.customerEmail }) }}
           <br />
-          License key: <span class="key font-mono">{{ license.shortKey }}</span>
+          <i18n-t keypath="nav.about.license_key" scope="global">
+            <template #key>
+              <span class="key font-mono">{{ license.shortKey }}</span>
+            </template>
+          </i18n-t>
         </p>
 
         <template v-else>
@@ -32,34 +39,50 @@
 
       <p v-if="shouldNotifyNewVersion" data-testid="new-version-about">
         <a :href="latestVersionReleaseUrl" target="_blank">
-          A new version of {{ appName }} is available ({{ latestVersion }})!
+          {{ t('nav.about.new_version', { app: appName, version: latestVersion }) }}
         </a>
       </p>
 
-      <p v-if="!hasCustomBranding" class="author" data-testid="about-author">
-        Made with ❤️ by
-        <a href="https://github.com/phanan" rel="noopener" target="_blank">Phan An</a>
-        and quite a few awesome
-        <a href="https://github.com/koel/koel/graphs/contributors" rel="noopener" target="_blank">contributors</a>.
-      </p>
+      <i18n-t
+        v-if="!hasCustomBranding"
+        keypath="nav.about.made_by"
+        scope="global"
+        tag="p"
+        class="author"
+        data-testid="about-author"
+      >
+        <template #author>
+          <a href="https://github.com/phanan" rel="noopener" target="_blank">Phan An</a>
+        </template>
+        <template #contributors>
+          <a href="https://github.com/koel/koel/graphs/contributors" rel="noopener" target="_blank">{{
+            t('nav.about.contributors')
+          }}</a>
+        </template>
+      </i18n-t>
 
       <CreditsBlock v-if="isDemo" />
 
-      <p v-if="!isPlus">
-        Loving Koel? Please consider supporting its development via
-        <a href="https://github.com/users/phanan/sponsorship" rel="noopener" target="_blank">GitHub Sponsors</a>
-        and/or
-        <a href="https://opencollective.com/koel" rel="noopener" target="_blank">OpenCollective</a>.
-      </p>
+      <i18n-t v-if="!isPlus" keypath="nav.about.support" scope="global" tag="p">
+        <template #github>
+          <a href="https://github.com/users/phanan/sponsorship" rel="noopener" target="_blank">GitHub Sponsors</a>
+        </template>
+        <template #opencollective>
+          <a href="https://opencollective.com/koel" rel="noopener" target="_blank">OpenCollective</a>
+        </template>
+      </i18n-t>
     </main>
 
     <footer>
-      <Btn variant="neutral" data-testid="close-modal-btn" rounded @click.prevent="close">Close</Btn>
+      <Btn variant="neutral" data-testid="close-modal-btn" rounded @click.prevent="close">{{
+        t('common.actions.close')
+      }}</Btn>
     </footer>
   </div>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useKoelPlus } from '@/composables/useKoelPlus'
 import { useNewVersionNotification } from '@/composables/useNewVersionNotification'

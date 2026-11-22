@@ -1,38 +1,49 @@
 <template>
   <div class="space-y-4">
-    <AlertBox>Two-factor authentication is enabled.</AlertBox>
+    <AlertBox>{{ t('auth.two_factor.manage.enabled') }}</AlertBox>
 
     <form v-if="action" class="space-y-3" data-testid="two-factor-manage-form" @submit.prevent="handleSubmit">
       <TwoFactorChallengeInput v-model="data.code" @complete="handleSubmit">
         <template #totp-label>
           <p class="text-[.95rem] text-k-fg-70">
-            Enter a code from your authenticator app to
-            {{ action === 'disable' ? 'disable two-factor authentication' : 'regenerate recovery codes' }}.
+            {{
+              action === 'disable'
+                ? t('auth.two_factor.manage.totp_to_disable')
+                : t('auth.two_factor.manage.totp_to_regenerate')
+            }}
           </p>
         </template>
         <template #recovery-label>
           <p class="text-[.95rem] text-k-fg-70">
-            Enter a recovery code to
-            {{ action === 'disable' ? 'disable two-factor authentication' : 'regenerate recovery codes' }}.
+            {{
+              action === 'disable'
+                ? t('auth.two_factor.manage.recovery_to_disable')
+                : t('auth.two_factor.manage.recovery_to_regenerate')
+            }}
           </p>
         </template>
       </TwoFactorChallengeInput>
 
       <div class="flex gap-2">
-        <Btn type="submit">Submit</Btn>
-        <Btn type="button" variant="neutral" @click.prevent="cancel">Cancel</Btn>
+        <Btn type="submit">{{ t('common.actions.submit') }}</Btn>
+        <Btn type="button" variant="neutral" @click.prevent="cancel">{{ t('common.actions.cancel') }}</Btn>
       </div>
     </form>
 
     <div v-else class="flex gap-2">
-      <Btn type="button" variant="ghost" bordered @click.prevent="action = 'regenerate'">Regenerate Recovery Codes</Btn>
-      <Btn type="button" variant="destructive" @click.prevent="action = 'disable'">Disable</Btn>
+      <Btn type="button" variant="ghost" bordered @click.prevent="action = 'regenerate'">{{
+        t('auth.two_factor.manage.regenerate')
+      }}</Btn>
+      <Btn type="button" variant="destructive" @click.prevent="action = 'disable'">{{
+        t('common.actions.disable')
+      }}</Btn>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { ref } from 'vue'
+import { t } from '@/i18n'
 import { authService } from '@/services/authService'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { useForm } from '@/composables/useForm'
@@ -64,7 +75,7 @@ const { data, handleSubmit } = useForm<{ code: string }>({
       return { kind: 'regenerated' as const, codes: result.recovery_codes }
     }
 
-    if (!(await showConfirmDialog('Disable two-factor authentication?'))) {
+    if (!(await showConfirmDialog(t('auth.two_factor.manage.confirm_disable')))) {
       return { kind: 'cancelled' as const }
     }
 
@@ -73,15 +84,15 @@ const { data, handleSubmit } = useForm<{ code: string }>({
   },
   onSuccess: result => {
     if (result.kind === 'regenerated') {
-      toastSuccess('Recovery codes regenerated.')
+      toastSuccess(t('auth.two_factor.manage.regenerated'))
       emit('regenerated', result.codes)
     } else if (result.kind === 'disabled') {
-      toastSuccess('Two-factor authentication disabled.')
+      toastSuccess(t('auth.two_factor.manage.disabled'))
       emit('disabled')
     }
 
     cancel()
   },
-  onError: () => toastError('Invalid code.'),
+  onError: () => toastError(t('common.errors.invalid_code')),
 })
 </script>

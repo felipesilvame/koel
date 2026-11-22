@@ -1,41 +1,42 @@
 <template>
   <form class="flex flex-col gap-4" name="start-jam" @submit.prevent="handleSubmit">
-    <h2 class="text-xl text-k-fg">Start a Jam</h2>
-    <p class="text-k-fg-70">Listen together in sync. Whatever you're playing now carries on in the Jam.</p>
+    <h2 class="text-xl text-k-fg">{{ t('features.jam.create.title') }}</h2>
+    <p class="text-k-fg-70">{{ t('features.jam.create.intro') }}</p>
 
     <FormRow>
-      <template #label>Name</template>
-      <TextInput v-model="data.name" maxlength="191" name="name" placeholder="Optional" />
+      <template #label>{{ t('features.jam.settings.name') }}</template>
+      <TextInput v-model="data.name" maxlength="191" name="name" :placeholder="t('features.jam.create.optional')" />
     </FormRow>
 
     <FormRow>
       <label class="flex items-center gap-2">
         <CheckBox v-model="data.allow_guest_queue" name="allow_guest_queue" />
-        <span>Guests can add songs to the queue</span>
+        <span>{{ t('features.jam.settings.allow_guest_queue') }}</span>
       </label>
     </FormRow>
 
     <FormRow>
       <label class="flex items-center gap-2">
         <CheckBox v-model="data.allow_guest_control" name="allow_guest_control" />
-        <span>Guests can control playback too</span>
+        <span>{{ t('features.jam.settings.allow_guest_control') }}</span>
       </label>
     </FormRow>
 
     <FormRow>
       <label class="flex items-center gap-2">
         <CheckBox v-model="data.allow_anonymous_guests" name="allow_anonymous_guests" />
-        <span>People without an account can listen with the code</span>
+        <span>{{ t('features.jam.settings.allow_anonymous_guests') }}</span>
       </label>
     </FormRow>
 
     <div>
-      <Btn :disabled="loading" type="submit">Start</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('features.jam.create.submit') }}</Btn>
     </div>
   </form>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { useForm } from '@/composables/useForm'
 import { jamSession } from '@/jam/services/jamSession'
 import type { JamSessionSettings } from '@/jam/types'
@@ -53,8 +54,8 @@ const { data, loading, handleSubmit } = useForm<Required<JamSessionSettings>>({
     allow_anonymous_guests: true,
   },
   toast: {
-    loading: 'Starting the Jam…',
-    success: 'Your Jam is on. Share the code to invite people.',
+    loading: () => t('features.jam.create.starting'),
+    success: () => t('features.jam.create.started'),
   },
   onSubmit: async settings => await jamSession.start({ ...settings, name: settings.name.trim() || undefined }),
 })

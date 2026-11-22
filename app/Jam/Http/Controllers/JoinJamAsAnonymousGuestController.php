@@ -22,7 +22,7 @@ class JoinJamAsAnonymousGuestController extends Controller
     {
         $session = $this->repository->findActiveByCode($request->code);
 
-        abort_unless((bool) $session, Response::HTTP_NOT_FOUND, 'No Jam is running with this code.');
+        abort_unless((bool) $session, Response::HTTP_NOT_FOUND, __('jam.code_not_found'));
 
         $this->authorize('joinAnonymously', $session);
 

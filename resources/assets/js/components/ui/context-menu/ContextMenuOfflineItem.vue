@@ -1,12 +1,15 @@
 <template>
   <template v-if="swReady && hasOfflineCapablePlayables(playables)">
     <Separator />
-    <MenuItem @click="toggleOffline">{{ allCached ? 'Remove Offline Versions' : 'Make Available Offline' }}</MenuItem>
+    <MenuItem @click="toggleOffline">{{
+      allCached ? t('library.offline.remove') : t('library.offline.make_available')
+    }}</MenuItem>
   </template>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useOfflinePlayback } from '@/composables/useOfflinePlayback'
 

@@ -1,23 +1,23 @@
 <template>
   <div class="space-y-4">
-    <AlertBox type="warning"> Two-factor authentication may not work with older versions of Koel Player. </AlertBox>
+    <AlertBox type="warning">{{ t('auth.two_factor.enrollment.player_warning') }}</AlertBox>
 
-    <p>1. Scan this QR code with your authenticator app – Authy, Google Authenticator, etc.</p>
+    <p>{{ t('auth.two_factor.enrollment.scan') }}</p>
 
     <div v-if="provisioningUri" class="block w-fit rounded-md overflow-hidden bg-white p-2">
-      <img :src="qrCodeUrl" alt="Two-factor authentication QR code" height="192" width="192" />
+      <img :src="qrCodeUrl" :alt="t('auth.two_factor.enrollment.qr_alt')" height="192" width="192" />
     </div>
 
     <form class="space-y-3 max-w-md mt-6" data-testid="two-factor-enrollment-form" @submit.prevent="handleSubmit">
-      <p class="text-[.95rem] text-k-fg-70">2. Enter the verification code from your authenticator app.</p>
+      <p class="text-[.95rem] text-k-fg-70">{{ t('auth.two_factor.enrollment.enter_code') }}</p>
 
       <FormRow>
         <OneTimeCodeInput v-model="data.code" @complete="handleSubmit" />
       </FormRow>
 
       <div class="flex gap-2 mt-6">
-        <Btn :disabled="!provisioningUri" type="submit">Confirm</Btn>
-        <Btn type="button" variant="neutral" @click.prevent="$emit('cancel')">Cancel</Btn>
+        <Btn :disabled="!provisioningUri" type="submit">{{ t('common.actions.confirm') }}</Btn>
+        <Btn type="button" variant="neutral" @click.prevent="$emit('cancel')">{{ t('common.actions.cancel') }}</Btn>
       </div>
     </form>
   </div>
@@ -26,6 +26,7 @@
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
 import { useQRCode } from '@vueuse/integrations/useQRCode'
+import { t } from '@/i18n'
 import { authService } from '@/services/authService'
 import { useForm } from '@/composables/useForm'
 import { useMessageToaster } from '@/composables/useMessageToaster'
@@ -51,7 +52,7 @@ onMounted(async () => {
     const { provisioning_uri } = await authService.enrollTwoFactor()
     provisioningUri.value = provisioning_uri
   } catch {
-    toastError('Failed to start two-factor enrollment.')
+    toastError(t('auth.two_factor.enrollment.failed'))
     emit('cancel')
   }
 })
@@ -60,9 +61,9 @@ const { data, handleSubmit } = useForm<{ code: string }>({
   initialValues: { code: '' },
   onSubmit: async ({ code }) => await authService.confirmTwoFactor(code),
   onSuccess: result => {
-    toastSuccess('Two-factor authentication enabled.')
+    toastSuccess(t('auth.two_factor.enrollment.enabled'))
     emit('enrolled', result.recovery_codes)
   },
-  onError: () => toastError('Invalid code.'),
+  onError: () => toastError(t('common.errors.invalid_code')),
 })
 </script>

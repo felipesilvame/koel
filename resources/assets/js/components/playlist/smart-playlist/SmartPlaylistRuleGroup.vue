@@ -2,8 +2,11 @@
   <div class="relative p-4 rounded-md border border-white/15">
     <h4 class="mb-3">
       <span>
-        <template v-if="isFirstGroup"> Include songs that match <strong>all</strong> of these criteria </template>
-        <template v-else> or <strong>all</strong> of these criteria </template>
+        <i18n-t :keypath="isFirstGroup ? 'playlists.rules.first_group' : 'playlists.rules.other_group'" scope="global">
+          <template #all>
+            <strong>{{ t('playlists.rules.all') }}</strong>
+          </template>
+        </i18n-t>
       </span>
     </h4>
 
@@ -27,7 +30,7 @@
         @click.prevent="addRule"
       >
         <Icon :icon="faPlus" />
-        <span class="sr-only">Add a rule</span>
+        <span class="sr-only">{{ t('playlists.rules.add') }}</span>
       </Btn>
     </div>
   </div>
@@ -36,6 +39,7 @@
 <script lang="ts" setup>
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { defineAsyncComponent, reactive, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { playlistStore } from '@/stores/playlistStore'
 
 const props = defineProps<{ group: SmartPlaylistRuleGroup; isFirstGroup: boolean }>()

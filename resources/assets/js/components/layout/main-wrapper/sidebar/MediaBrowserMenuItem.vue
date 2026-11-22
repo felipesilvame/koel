@@ -3,7 +3,7 @@
     <template #icon>
       <Icon :icon="faFolderTree" fixed-width />
     </template>
-    Media Browser
+    {{ t('nav.sidebar.media_browser') }}
   </SidebarItem>
 </template>
 
@@ -11,6 +11,7 @@
 import { faFolderTree } from '@fortawesome/free-solid-svg-icons'
 
 import { ref } from 'vue'
+import { t } from '@/i18n'
 import { useRouter } from '@/composables/useRouter'
 
 import SidebarItem from '@/components/layout/main-wrapper/sidebar/SidebarItem.vue'

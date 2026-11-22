@@ -7,26 +7,27 @@
     </span>
     <time
       :datetime="upload.created_at"
-      :title="uploadedAt.toLocaleString()"
+      :title="uploadedAt.toLocaleString(currentLocale())"
       class="self-center shrink-0 px-4 text-k-fg-50"
     >
-      Uploaded {{ uploadedAgo }}
+      {{ t('library.duplicates.uploaded_ago', { time: formatTimeAgo(uploadedAt) }) }}
     </time>
     <Btn :disabled="keeping" class="h-full px-4!" icon-only unrounded variant="success" @click="keep">
       <Icon :icon="faCheck" />
-      <span class="sr-only">Keep</span>
+      <span class="sr-only">{{ t('common.actions.keep') }}</span>
     </Btn>
     <Btn class="h-full px-4!" icon-only unrounded variant="destructive" @click="confirmDiscard">
       <Icon :icon="faTrashCan" />
-      <span class="sr-only">Discard</span>
+      <span class="sr-only">{{ t('common.actions.discard') }}</span>
     </Btn>
   </article>
 </template>
 
 <script setup lang="ts">
 import { faCheck, faTrashCan } from '@fortawesome/free-solid-svg-icons'
-import { useTimeAgo } from '@vueuse/core'
 import { ref } from 'vue'
+import { currentLocale, t } from '@/i18n'
+import { formatTimeAgo } from '@/i18n/formatters'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { uploadService } from '@/services/uploadService'
 
@@ -37,7 +38,6 @@ import type { DuplicateUpload } from '@/services/uploadService'
 const props = defineProps<{ upload: DuplicateUpload }>()
 
 const uploadedAt = new Date(props.upload.created_at)
-const uploadedAgo = useTimeAgo(uploadedAt)
 
 const { showConfirmDialog } = useDialogBox()
 
@@ -54,7 +54,7 @@ const keep = async () => {
 }
 
 const confirmDiscard = async () => {
-  if (await showConfirmDialog('Discard this duplicate upload?')) {
+  if (await showConfirmDialog(t('library.duplicates.confirm_discard'))) {
     uploadService.discardDuplicate(props.upload.id)
   }
 }

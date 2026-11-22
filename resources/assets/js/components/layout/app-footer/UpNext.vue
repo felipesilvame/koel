@@ -1,10 +1,10 @@
 <template>
   <article v-if="playable" class="fixed z-99 right-[5vw] top-18 flex bg-k-bg border border-px border-k-fg-10">
     <span :style="{ backgroundImage: `url(${defaultCover})` }">
-      <img :src alt="Cover image" class="w-[96px] aspect-square object-cover" loading="lazy" />
+      <img :src :alt="t('common.cover_image')" class="w-[96px] aspect-square object-cover" loading="lazy" />
     </span>
     <main class="px-5 py-4 min-w-80 max-w-96 flex flex-col justify-between overflow-hidden">
-      <h4 class="uppercase">Up Next</h4>
+      <h4 class="uppercase">{{ t('player.up_next') }}</h4>
       <p class="text-k-fg text-xl overflow-hidden whitespace-nowrap text-ellipsis">
         {{ playable.title }}
       </p>
@@ -15,6 +15,7 @@
 
 <script setup lang="ts">
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { getPlayableProp } from '@/utils/helpers'
 import { useBranding } from '@/composables/useBranding'
 

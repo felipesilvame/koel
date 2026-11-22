@@ -1,26 +1,27 @@
 <template>
   <ul>
     <template v-if="playable">
-      <MenuItem @click="play">Play All</MenuItem>
-      <MenuItem @click="shuffle">Shuffle All</MenuItem>
+      <MenuItem @click="play">{{ t('common.actions.play_all') }}</MenuItem>
+      <MenuItem @click="shuffle">{{ t('common.actions.shuffle_all') }}</MenuItem>
       <Separator />
     </template>
     <MenuItem>
-      Add
+      {{ t('common.actions.add_menu') }}
       <template #subMenuItems>
-        <MenuItem @click="createPlaylist">New Playlist…</MenuItem>
-        <MenuItem @click="createSmartPlaylist">New Smart Playlist…</MenuItem>
-        <MenuItem @click="createFolder">New Folder…</MenuItem>
+        <MenuItem @click="createPlaylist">{{ t('playlists.new_menu') }}</MenuItem>
+        <MenuItem @click="createSmartPlaylist">{{ t('playlists.new_smart_menu') }}</MenuItem>
+        <MenuItem @click="createFolder">{{ t('playlists.folders.new_menu') }}</MenuItem>
       </template>
     </MenuItem>
     <Separator />
-    <MenuItem @click="edit">Edit…</MenuItem>
-    <MenuItem @click="destroy">Delete</MenuItem>
+    <MenuItem @click="edit">{{ t('common.actions.edit_ellipsis') }}</MenuItem>
+    <MenuItem @click="destroy">{{ t('common.actions.delete') }}</MenuItem>
   </ul>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useModal } from '@/composables/useModal'
@@ -56,7 +57,7 @@ const playSongs = (shuffle: boolean) =>
   trigger(() =>
     playCollection(() => playableStore.fetchForPlaylists(playlistsInFolderTree.value), {
       shuffle,
-      emptyMessage: 'No songs available.',
+      emptyMessage: t('playlists.no_songs'),
     }),
   )
 
@@ -74,13 +75,9 @@ const edit = () =>
 
 const destroy = () =>
   trigger(async () => {
-    if (
-      await showConfirmDialog(
-        `Delete the playlist folder "${folder.value.name}"? Its playlists and subfolders will be kept.`,
-      )
-    ) {
+    if (await showConfirmDialog(t('playlists.folders.confirm_delete', { name: folder.value.name }))) {
       await playlistFolderStore.delete(folder.value)
-      toastSuccess(`Playlist folder "${folder.value.name}" deleted.`)
+      toastSuccess(t('playlists.folders.deleted', { name: folder.value.name }))
     }
   })
 </script>

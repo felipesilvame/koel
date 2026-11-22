@@ -1,12 +1,12 @@
 <template>
   <div v-koel-focus class="md:w-[560px]" tabindex="0" @keydown.esc="close">
     <header class="items-center gap-4">
-      <h1 class="flex-1">MilkDrop Presets</h1>
-      <Btn bordered variant="ghost" @click="fileInput?.click()">Import</Btn>
+      <h1 class="flex-1">{{ t('player.milkdrop.title') }}</h1>
+      <Btn bordered variant="ghost" @click="fileInput?.click()">{{ t('common.actions.import') }}</Btn>
       <input
         ref="fileInput"
         accept=".milk"
-        aria-label="Preset files"
+        :aria-label="t('player.milkdrop.files')"
         class="hidden"
         multiple
         type="file"
@@ -18,38 +18,46 @@
         @click="close"
       >
         <XIcon :size="16" />
-        <span class="sr-only">Close</span>
+        <span class="sr-only">{{ t('common.actions.close') }}</span>
       </button>
     </header>
 
     <main class="flex flex-col gap-4">
-      <p class="text-k-fg-50 text-sm">
-        Presets are saved in this browser only. You can download more presets
-        <a
-          :href="PRESET_DOWNLOAD_URL"
-          class="inline-flex items-center gap-1 text-k-highlight hover:text-k-fg"
-          target="_blank"
-        >
-          here
-          <ExternalLinkIcon :size="12" /> </a
-        >.
-      </p>
+      <i18n-t keypath="player.milkdrop.saved_locally" scope="global" tag="p" class="text-k-fg-50 text-sm">
+        <template #link>
+          <a
+            :href="PRESET_DOWNLOAD_URL"
+            class="inline-flex items-center gap-1 text-k-highlight hover:text-k-fg"
+            target="_blank"
+          >
+            {{ t('player.milkdrop.here') }}
+            <ExternalLinkIcon :size="12" />
+          </a>
+        </template>
+      </i18n-t>
 
       <TextInput
         v-if="state.names.length"
         v-model="keywords"
-        aria-label="Search presets"
-        placeholder="Search"
+        :aria-label="t('player.milkdrop.search')"
+        :placeholder="t('common.search_placeholder')"
         type="search"
       />
 
       <ul v-if="shownNames.length" class="max-h-[50vh] overflow-auto">
         <MilkdropPresetListItem v-for="name in shownNames" :key="name" :name />
       </ul>
-      <p v-else class="text-k-fg-50">{{ state.names.length ? 'No presets match.' : 'No presets yet.' }}</p>
+      <p v-else class="text-k-fg-50">
+        {{ state.names.length ? t('player.milkdrop.no_match') : t('player.milkdrop.none') }}
+      </p>
 
       <p v-if="matchingNames.length > shownNames.length" class="text-k-fg-50 text-sm">
-        Showing {{ shownNames.length }} of {{ matchingNames.length.toLocaleString() }}. Search to narrow down.
+        {{
+          t('player.milkdrop.showing', {
+            shown: formatNumber(shownNames.length),
+            total: formatNumber(matchingNames.length),
+          })
+        }}
       </p>
     </main>
   </div>
@@ -58,10 +66,11 @@
 <script lang="ts" setup>
 import { ExternalLinkIcon, XIcon } from 'lucide-vue-next'
 import { computed, ref, toRef } from 'vue'
+import { t, tc } from '@/i18n'
+import { formatNumber } from '@/i18n/formatters'
 import { milkdropPresetStore } from '@/stores/milkdropPresetStore'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { useFuzzySearch } from '@/composables/useFuzzySearch'
-import { pluralize } from '@/utils/formatters'
 
 import Btn from '@/components/ui/form/Btn.vue'
 import TextInput from '@/components/ui/form/TextInput.vue'
@@ -95,11 +104,11 @@ const importPresets = async (event: Event) => {
   input.value = ''
 
   if (importedNames.length) {
-    toastSuccess(`Imported ${pluralize(importedNames, 'preset')}.`)
+    toastSuccess(tc('player.milkdrop.imported', importedNames.length))
   }
 
   if (skippedCount) {
-    toastWarning(`Skipped ${pluralize(skippedCount, 'file')} that aren't .milk presets.`)
+    toastWarning(tc('player.milkdrop.skipped', skippedCount))
   }
 }
 

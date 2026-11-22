@@ -17,14 +17,14 @@
         <ScreenHeaderPinned>
           <div class="album-table-header sortable flex bg-k-fg-3 pl-5">
             <SortableColumnHeader :active="field === 'name'" :order class="name" @sort="onSort('name')">
-              Name
+              {{ t('library.columns.name') }}
             </SortableColumnHeader>
             <SortableColumnHeader
               v-if="shouldShowColumn('artist')"
               :active="field === 'artist_name'"
               :order
               class="artist max-md:hidden"
-              label="Artist"
+              :label="t('library.columns.artist')"
               @sort="onSort('artist_name')"
             />
             <SortableColumnHeader
@@ -32,7 +32,7 @@
               :active="field === 'length'"
               :order
               class="time"
-              label="Time"
+              :label="t('library.columns.time')"
               @sort="onSort('length')"
             />
             <SortableColumnHeader
@@ -40,7 +40,7 @@
               :active="field === 'year'"
               :order
               class="year"
-              label="Year"
+              :label="t('library.columns.year')"
               @sort="onSort('year')"
             />
             <SortableColumnHeader
@@ -48,7 +48,7 @@
               :active="field === 'rating'"
               :order
               class="rating"
-              label="Rating"
+              :label="t('library.columns.rating')"
               @sort="onSort('rating')"
             />
             <SortableColumnHeader
@@ -59,7 +59,7 @@
               @sort="onSort('favorite')"
             >
               <Icon :icon="faHeart" />
-              <span class="sr-only">Favorite</span>
+              <span class="sr-only">{{ t('library.columns.favorite') }}</span>
             </SortableColumnHeader>
             <span class="extra">
               <TableHeaderActionMenu
@@ -92,6 +92,7 @@
 <script lang="ts" setup>
 import { faHeart } from '@fortawesome/free-solid-svg-icons'
 import { ref, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useRouter } from '@/composables/useRouter'
 import type { SelectableRow } from '@/composables/useSelectableRows'

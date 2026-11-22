@@ -1,6 +1,8 @@
 <?php
 
 use App\Helpers\Uuid;
+use App\Jam\Http\Controllers\ShowJamInviteController;
+use App\Jam\Http\Controllers\ShowJamInviteImageController;
 use App\Jam\Http\Controllers\StreamJamRadioController;
 use App\Jam\Http\Controllers\StreamJamSongController;
 use Illuminate\Support\Facades\Route;
@@ -18,3 +20,13 @@ Route::prefix('jam/stream/{session}')
             'jam.stream.radio',
         );
     });
+
+Route::get('jam/join/{code}', ShowJamInviteController::class)
+    ->where(['code' => '[A-Za-z2-9]{6}'])
+    ->middleware('throttle:60,1')
+    ->name('jam.join');
+
+Route::get('jam/join/{code}/preview.png', ShowJamInviteImageController::class)
+    ->where(['code' => '[A-Za-z2-9]{6}'])
+    ->middleware('throttle:60,1')
+    ->name('jam.preview-image');

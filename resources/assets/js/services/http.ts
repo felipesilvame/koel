@@ -6,6 +6,7 @@ import { eventBus } from '@/utils/eventBus'
 import { announceIfBuildChanged } from '@/utils/deployment'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
+import { currentLocale } from '@/i18n'
 
 export { HTTPError }
 
@@ -42,6 +43,7 @@ class Http {
           ({ request }) => {
             this.silent || this.showLoadingIndicator()
             request.headers.set('Authorization', `Bearer ${authService.getApiToken()}`)
+            request.headers.set('Accept-Language', currentLocale())
           },
         ],
         afterResponse: [

@@ -6,7 +6,7 @@
     type="button"
     @click.prevent="playOrQueue"
   >
-    <img alt="Thumbnail" :src="image" class="cover-art w-full h-full object-cover" loading="lazy" />
+    <img :alt="t('common.thumbnail')" :src="image" class="cover-art w-full h-full object-cover" loading="lazy" />
     <span class="hidden">{{ buttonLabel }}</span>
     <span class="overlay absolute top-0 left-0 w-full h-full group-hover:bg-black/40 no-hover:bg-black/40 z-10" />
     <PlayIcon :size />
@@ -16,6 +16,7 @@
 <script lang="ts" setup>
 import { orderBy } from 'lodash-es'
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { queueStore } from '@/stores/queueStore'
 import { playableStore } from '@/stores/playableStore'
 import { useRouter } from '@/composables/useRouter'
@@ -48,7 +49,9 @@ const image = computed(() => {
 })
 
 const buttonLabel = computed(() =>
-  forAlbum.value ? `Play all songs in the album ${entity.value.name}` : `Play all songs by ${entity.value.name}`,
+  forAlbum.value
+    ? t('library.play_album', { album: entity.value.name })
+    : t('library.play_artist', { artist: entity.value.name }),
 )
 
 const playOrQueue = async (event: MouseEvent) => {
@@ -58,7 +61,7 @@ const playOrQueue = async (event: MouseEvent) => {
 
   if (event.altKey) {
     queueStore.queue(orderBy(songs, sortFields.value))
-    toastSuccess('Songs added to queue.')
+    toastSuccess(t('library.songs_queued'))
     return
   }
 

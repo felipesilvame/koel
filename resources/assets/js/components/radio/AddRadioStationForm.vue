@@ -6,48 +6,66 @@
     @keydown.esc="maybeClose"
   >
     <header>
-      <h1>New Radio Station</h1>
+      <h1>{{ t('library.radio.new') }}</h1>
     </header>
 
     <main class="flex flex-col gap-5">
       <FormRow>
-        <template #label>Name</template>
-        <TextInput v-model="data.name" v-koel-focus name="name" placeholder="My Favorite Radio Station" required />
+        <template #label>{{ t('library.columns.name') }}</template>
+        <TextInput
+          v-model="data.name"
+          v-koel-focus
+          name="name"
+          :placeholder="t('library.radio.name_placeholder')"
+          required
+        />
       </FormRow>
       <FormRow>
-        <template #label>URL</template>
-        <TextInput v-model="data.url" type="url" name="url" placeholder="https://radio.example.com/stream" required />
+        <template #label>{{ t('library.radio.url') }}</template>
+        <TextInput
+          v-model="data.url"
+          type="url"
+          name="url"
+          :placeholder="t('library.radio.url_placeholder')"
+          required
+        />
       </FormRow>
       <FormRow>
-        <template #label>Homepage URL</template>
-        <TextInput v-model="data.homepage_url" type="url" name="homepage_url" placeholder="https://radio.example.com" />
+        <template #label>{{ t('library.radio.homepage_url') }}</template>
+        <TextInput
+          v-model="data.homepage_url"
+          type="url"
+          name="homepage_url"
+          :placeholder="t('library.radio.homepage_placeholder')"
+        />
       </FormRow>
       <FormRow class="description flex-1">
-        <template #label>Description</template>
+        <template #label>{{ t('common.description') }}</template>
         <TextArea
           v-model="data.description"
           name="description"
           class="grow shrink-0 h-28"
-          placeholder="A short description of the station"
+          :placeholder="t('library.radio.description_placeholder')"
         />
       </FormRow>
-      <ArtworkField v-model="data.logo">Pick or paste a logo (optional)</ArtworkField>
+      <ArtworkField v-model="data.logo">{{ t('library.radio.logo_field') }}</ArtworkField>
       <FormRow>
         <label>
           <CheckBox v-model="data.is_public" name="is_public" />
-          <span class="ml-2">Accessible to all users</span>
+          <span class="ml-2">{{ t('library.radio.public') }}</span>
         </label>
       </FormRow>
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('common.actions.save') }}</Btn>
+      <Btn variant="neutral" @click.prevent="maybeClose">{{ t('common.actions.cancel') }}</Btn>
     </footer>
   </form>
 </template>
 
 <script setup lang="ts">
+import { t } from '@/i18n'
 import type { RadioStationData } from '@/stores/radioStationStore'
 import { radioStationStore } from '@/stores/radioStationStore'
 import { useForm } from '@/composables/useForm'
@@ -73,8 +91,8 @@ const { data, loading, handleSubmit, maybeClose } = useForm<RadioStationData>({
     is_public: false,
   },
   toast: {
-    loading: 'Adding station…',
-    success: (station: RadioStation) => `Station "${station.name}" added.`,
+    loading: t('library.radio.adding'),
+    success: (station: RadioStation) => t('library.radio.added', { name: station.name }),
   },
   onSubmit: async data => await radioStationStore.store(data),
   onSuccess: close,

@@ -26,6 +26,7 @@
 
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { eventBus } from '@/utils/eventBus'
 import { useAuthorization } from '@/composables/useAuthorization'
 import { useRouter } from '@/composables/useRouter'
@@ -56,11 +57,14 @@ const openAbout = () => openModal<'ABOUT_KOEL'>(AboutKoelModal)
 
 const items = computed(() =>
   applyFilters<ContextMenuAction[]>(Filter.PROFILE_MENU_ITEMS, [
-    { id: 'profile', label: () => 'Settings', action: () => go(url('settings')) },
-    { id: 'logout', label: () => 'Log Out', action: () => eventBus.emit('LOG_OUT') },
+    { id: 'profile', label: () => t('nav.profile_menu.settings'), action: () => go(url('settings')) },
+    { id: 'logout', label: () => t('nav.profile_menu.log_out'), action: () => eventBus.emit('LOG_OUT') },
     {
       id: 'about',
-      label: () => (shouldNotifyNewVersion.value ? 'New version available!' : `About ${appName}`),
+      label: () =>
+        shouldNotifyNewVersion.value
+          ? t('nav.profile_menu.new_version')
+          : t('nav.profile_menu.about', { app: appName }),
       action: openAbout,
     },
   ]),

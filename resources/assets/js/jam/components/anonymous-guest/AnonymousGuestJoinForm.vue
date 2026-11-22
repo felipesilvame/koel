@@ -1,12 +1,12 @@
 <template>
   <AuthFormCard data-testid="anonymous-guest-join-form" @submit="handleSubmit">
     <header class="text-center space-y-1">
-      <h1 class="text-xl text-k-fg">Join a Jam</h1>
-      <p class="text-k-fg-70 text-[.95rem]">Listen along without an account.</p>
+      <h1 class="text-xl text-k-fg">{{ t('features.jam.join.title') }}</h1>
+      <p class="text-k-fg-70 text-[.95rem]">{{ t('features.jam.guest.join_intro') }}</p>
     </header>
 
     <FormRow>
-      <template #label>Code</template>
+      <template #label>{{ t('features.jam.join.code') }}</template>
       <TextInput
         v-model="data.code"
         :pattern="JAM_CODE_PATTERN"
@@ -20,25 +20,26 @@
     </FormRow>
 
     <FormRow>
-      <template #label>Your name</template>
+      <template #label>{{ t('features.jam.guest.your_name') }}</template>
       <TextInput
         v-model="data.name"
         v-koel-focus
         autocomplete="nickname"
         maxlength="64"
         name="name"
-        placeholder="How the others see you"
+        :placeholder="t('features.jam.guest.name_placeholder')"
         required
       />
     </FormRow>
 
     <div>
-      <Btn :disabled="loading" class="w-full" type="submit">Join</Btn>
+      <Btn :disabled="loading" class="w-full" type="submit">{{ t('features.jam.join.submit') }}</Btn>
     </div>
   </AuthFormCard>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { useForm } from '@/composables/useForm'
 import { anonymousGuestSession } from '@/jam/services/anonymousGuestSession'
 import { JAM_CODE_PATTERN } from '@/jam/utils/inviteLink'
@@ -58,8 +59,8 @@ const { data, loading, handleSubmit } = useForm<AnonymousGuestJoinDetails>({
   },
   validator: ({ name }) => Boolean(name.trim()),
   toast: {
-    loading: 'Joining the Jam…',
-    success: 'You joined the Jam.',
+    loading: () => t('features.jam.join.joining'),
+    success: () => t('features.jam.join.joined'),
   },
   onSubmit: async ({ code, name }) =>
     await anonymousGuestSession.join({ code: code.trim().toUpperCase(), name: name.trim() }),

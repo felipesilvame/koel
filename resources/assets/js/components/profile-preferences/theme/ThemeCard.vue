@@ -23,7 +23,7 @@
 
     <span v-if="isCurrentTheme" class="absolute z-10 -top-1 right-3 text-k-highlight">
       <Icon :icon="faBookmark" size="xl" />
-      <span class="sr-only">Current theme</span>
+      <span class="sr-only">{{ t('settings.themes.current') }}</span>
     </span>
   </article>
 </template>
@@ -31,6 +31,7 @@
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
 import { faBookmark } from '@fortawesome/free-solid-svg-icons'
+import { t } from '@/i18n'
 import { themeStore } from '@/stores/themeStore'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useContextMenu } from '@/composables/useContextMenu'

@@ -2,9 +2,9 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader layout="collapsed">
-        Current Queue
+        {{ t('nav.screens.queue') }}
         <template #meta>
-          <span v-if="playables.length">{{ pluralize(playables, 'song') }} · picked by the Jam</span>
+          <span v-if="playables.length">{{ tc('features.jam.guest.queue_summary', playables.length) }}</span>
         </template>
       </ScreenHeader>
     </template>
@@ -23,8 +23,8 @@
       <template #icon>
         <Icon :icon="faListOl" />
       </template>
-      Nothing is queued yet.
-      <span class="block secondary">Songs show up here as soon as the host queues them.</span>
+      {{ t('features.jam.guest.queue_empty') }}
+      <span class="block secondary">{{ t('features.jam.guest.queue_hint') }}</span>
     </ScreenEmptyState>
   </ScreenBase>
 </template>
@@ -32,7 +32,7 @@
 <script lang="ts" setup>
 import { faListOl } from '@fortawesome/free-solid-svg-icons'
 import { computed } from 'vue'
-import { pluralize } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
 import { queueStore } from '@/stores/queueStore'
 import { jamStore } from '@/jam/stores/jamStore'
 

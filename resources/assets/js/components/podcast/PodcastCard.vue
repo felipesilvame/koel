@@ -18,7 +18,7 @@
     <template #thumbnail>
       <img
         :src="podcast.image"
-        alt="Podcast image"
+        :alt="t('library.podcasts.image')"
         class="cover-art w-full h-full object-cover"
         loading="lazy"
         decoding="async"
@@ -29,6 +29,7 @@
 
 <script lang="ts" setup>
 import { toRefs } from 'vue'
+import { t } from '@/i18n'
 import { useRouter } from '@/composables/useRouter'
 import { podcastStore } from '@/stores/podcastStore'
 import { defineAsyncComponent } from '@/utils/helpers'

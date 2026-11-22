@@ -8,19 +8,20 @@
       </ul>
     </template>
 
-    <YouTubeVideoListSkeleton v-if="loading" role="status" aria-busy="true" aria-label="Loading" />
+    <YouTubeVideoListSkeleton v-if="loading" role="status" aria-busy="true" :aria-label="t('common.loading')" />
 
     <div v-if="hasMore && !loading" ref="sentinelRef" class="h-px" />
 
     <p v-if="somethingWrong">
-      Failed to load videos.
-      <a href="#" @click.prevent="loadMore">Try again</a>
+      {{ t('library.youtube.failed') }}
+      <a href="#" @click.prevent="loadMore">{{ t('common.actions.try_again') }}</a>
     </p>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, toRefs, watch } from 'vue'
+import { t } from '@/i18n'
 import { youTubeService } from '@/services/youTubeService'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 

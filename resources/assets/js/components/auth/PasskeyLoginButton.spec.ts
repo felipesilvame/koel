@@ -1,8 +1,9 @@
 import { screen } from '@testing-library/vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
+import { t } from '@/i18n'
 import { createHarness } from '@/__tests__/TestHarness'
 import { MessageToasterStub } from '@/__tests__/stubs'
-import { PASSKEY_ADDRESS_REJECTED_MESSAGE, passkeyService } from '@/services/passkeyService'
+import { passkeyService } from '@/services/passkeyService'
 import Component from './PasskeyLoginButton.vue'
 
 describe('passkeyLoginButton.vue', () => {
@@ -56,6 +57,6 @@ describe('passkeyLoginButton.vue', () => {
 
     await h.user.click(screen.getByRole('button'))
 
-    expect(errorMock).toHaveBeenCalledWith(PASSKEY_ADDRESS_REJECTED_MESSAGE)
+    expect(errorMock).toHaveBeenCalledWith(t('auth.passkey.address_rejected'))
   })
 })

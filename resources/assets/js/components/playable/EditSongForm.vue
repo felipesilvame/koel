@@ -21,7 +21,7 @@
           aria-controls="editSongPanelDetails"
           @click="currentTab = 'details'"
         >
-          Details
+          {{ t('common.details') }}
         </TabButton>
         <TabButton
           id="editSongTabLyrics"
@@ -30,7 +30,7 @@
           data-testid="edit-song-lyrics-tab"
           @click="currentTab = 'lyrics'"
         >
-          Lyrics
+          {{ t('library.fields.lyrics') }}
         </TabButton>
       </TabList>
 
@@ -42,13 +42,13 @@
           class="space-y-5"
         >
           <FormRow v-if="editingOnlyOneSong">
-            <template #label>Title</template>
+            <template #label>{{ t('library.fields.title') }}</template>
             <TextInput v-model="data.title" v-koel-focus data-testid="title-input" name="title" />
           </FormRow>
 
           <FormRow :cols="2">
             <FormRow>
-              <template #label>Artist</template>
+              <template #label>{{ t('library.fields.artist') }}</template>
               <TextInput
                 v-model="data.artist_name"
                 :placeholder="inputPlaceholder"
@@ -58,7 +58,7 @@
             </FormRow>
 
             <FormRow>
-              <template #label>Album Artist</template>
+              <template #label>{{ t('library.fields.album_artist') }}</template>
               <TextInput
                 v-model="data.album_artist_name"
                 :placeholder="inputPlaceholder"
@@ -69,7 +69,7 @@
           </FormRow>
 
           <FormRow>
-            <template #label>Album</template>
+            <template #label>{{ t('library.fields.album') }}</template>
             <TextInput
               v-model="data.album_name"
               :placeholder="inputPlaceholder"
@@ -80,7 +80,7 @@
 
           <FormRow :cols="2">
             <FormRow>
-              <template #label>Track</template>
+              <template #label>{{ t('library.fields.track') }}</template>
               <TextInput
                 v-model="data.track"
                 :placeholder="inputPlaceholder"
@@ -91,7 +91,7 @@
               />
             </FormRow>
             <FormRow>
-              <template #label>Disc</template>
+              <template #label>{{ t('library.fields.disc') }}</template>
               <TextInput
                 v-model="data.disc"
                 :placeholder="inputPlaceholder"
@@ -105,7 +105,7 @@
 
           <FormRow :cols="2">
             <div class="flex flex-col gap-1.5 text-k-fg">
-              <label for="editSongGenre">Genre</label>
+              <label for="editSongGenre">{{ t('library.fields.genre') }}</label>
               <TagInput
                 id="editSongGenre"
                 v-model="genreTags"
@@ -115,7 +115,7 @@
               />
             </div>
             <FormRow>
-              <template #label>Year</template>
+              <template #label>{{ t('library.fields.year') }}</template>
               <TextInput
                 v-model="data.year"
                 :placeholder="inputPlaceholder"
@@ -146,15 +146,15 @@
     </Tabs>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Update</Btn>
-      <Btn variant="neutral" class="btn-cancel" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('common.actions.update') }}</Btn>
+      <Btn variant="neutral" class="btn-cancel" @click.prevent="maybeClose">{{ t('common.actions.cancel') }}</Btn>
     </footer>
   </form>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
-import { pluralize } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
 import { eventBus } from '@/utils/eventBus'
 import type { SongUpdateData, SongUpdateResult } from '@/stores/playableStore'
 import { playableStore as songStore } from '@/stores/playableStore'
@@ -187,7 +187,7 @@ const { cover: defaultCover } = useBranding()
 
 const editingOnlyOneSong = songs.length === 1
 const editingMultipleSongs = !editingOnlyOneSong
-const inputPlaceholder = editingMultipleSongs ? 'Leave unchanged' : ''
+const inputPlaceholder = editingMultipleSongs ? t('library.edit_song.leave_unchanged') : ''
 
 const allSongsShareSameValue = (key: keyof Song) =>
   editingMultipleSongs ? new Set(songs.map(song => song[key])).size === 1 : true
@@ -228,8 +228,8 @@ const withoutUntouchedAlbumArtist = ({ album_artist_name, ...otherData }: SongUp
 const { data, loading, handleSubmit, maybeClose } = useForm<SongUpdateData>({
   initialValues,
   toast: {
-    loading: 'Updating…',
-    success: `Updated ${pluralize(songs, 'song')}.`,
+    loading: t('common.updating'),
+    success: tc('library.edit_song.updated', songs.length),
   },
   onSubmit: async data => await songStore.updateSongs(songs, withoutUntouchedAlbumArtist(data)),
   onSuccess: (result: SongUpdateResult) => {
@@ -250,14 +250,16 @@ const genreTags = computed({
   },
 })
 
-const displayedTitle = computed(() => (editingOnlyOneSong ? data.title : `${songs.length} songs selected`))
+const displayedTitle = computed(() =>
+  editingOnlyOneSong ? data.title : tc('library.edit_song.selected', songs.length),
+)
 
 const displayedArtistName = computed(() => {
-  return allSongsAreFromSameArtist || data.artist_name ? data.artist_name : 'Mixed Artists'
+  return allSongsAreFromSameArtist || data.artist_name ? data.artist_name : t('library.edit_song.mixed_artists')
 })
 
 const displayedAlbumName = computed(() =>
-  allSongsAreInSameAlbum || data.album_name ? data.album_name : 'Mixed Albums',
+  allSongsAreInSameAlbum || data.album_name ? data.album_name : t('library.edit_song.mixed_albums'),
 )
 </script>
 

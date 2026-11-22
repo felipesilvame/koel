@@ -4,8 +4,8 @@
       <ScreenHeader layout="collapsed">
         {{ session?.name ?? 'Jam' }}
         <template #meta>
-          <span v-if="session">Listening together</span>
-          <span v-else>Listen to music in sync with others</span>
+          <span v-if="session">{{ t('features.jam.screen.listening_together') }}</span>
+          <span v-else>{{ t('features.jam.screen.intro') }}</span>
         </template>
       </ScreenHeader>
     </template>
@@ -16,6 +16,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { t } from '@/i18n'
 import { useRouter } from '@/composables/useRouter'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useMessageToaster } from '@/composables/useMessageToaster'
@@ -47,13 +48,13 @@ const followInviteLink = async () => {
   inviteCode.value = code
 
   if (session.value) {
-    toastInfo('Leave your current Jam to join this one.')
+    toastInfo(t('features.jam.join.leave_first'))
     return
   }
 
   try {
     await jamSession.join(code)
-    toastSuccess('You joined the Jam.')
+    toastSuccess(t('features.jam.join.joined'))
   } catch (error: unknown) {
     handleHttpError(error)
   }

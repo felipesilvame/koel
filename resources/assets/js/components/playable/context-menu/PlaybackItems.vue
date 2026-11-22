@@ -1,9 +1,11 @@
 <template>
   <template v-if="playables.length === 1">
-    <MenuItem @click="doPlayback">{{ playable.playback_state === 'Playing' ? 'Pause' : 'Play' }}</MenuItem>
+    <MenuItem @click="doPlayback">{{
+      playable.playback_state === 'Playing' ? t('common.actions.pause') : t('common.actions.play')
+    }}</MenuItem>
     <Separator />
     <MenuItem>
-      Go to
+      {{ t('common.actions.go_to') }}
       <template #subMenuItems>
         <template v-if="isSong(playable)">
           <MenuItem :title="playable.album_name" @click="viewAlbum(playable)">
@@ -24,27 +26,27 @@
             <template #icon>
               <Icon :icon="faPodcast" fixed-width />
             </template>
-            Podcast
+            {{ t('library.context.podcast') }}
           </MenuItem>
           <MenuItem @click="viewEpisode(playable as Episode)">
             <template #icon>
               <Icon :icon="faHeadphones" fixed-width />
             </template>
-            Episode
+            {{ t('library.context.episode') }}
           </MenuItem>
           <MenuItem v-if="(playable as Episode).episode_link" @click="visitEpisodeWebpage(playable as Episode)">
             <template #icon>
               <Icon :icon="faExternalLink" fixed-width />
             </template>
-            Webpage
+            {{ t('library.context.webpage') }}
           </MenuItem>
         </template>
       </template>
     </MenuItem>
   </template>
   <template v-else>
-    <MenuItem @click="playAll">Play</MenuItem>
-    <MenuItem @click="shuffleAll">Shuffle</MenuItem>
+    <MenuItem @click="playAll">{{ t('common.actions.play') }}</MenuItem>
+    <MenuItem @click="shuffleAll">{{ t('common.actions.shuffle') }}</MenuItem>
     <Separator />
   </template>
 </template>
@@ -53,6 +55,7 @@
 import { faCompactDisc, faExternalLink, faHeadphones, faPodcast } from '@fortawesome/free-solid-svg-icons'
 import { MicVocalIcon } from 'lucide-vue-next'
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { isSong } from '@/utils/typeGuards'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useRouter } from '@/composables/useRouter'

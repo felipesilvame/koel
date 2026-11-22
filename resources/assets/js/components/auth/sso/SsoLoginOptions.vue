@@ -6,6 +6,7 @@
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { authService, isTwoFactorChallengeRequired } from '@/services/authService'
 import { logger } from '@/utils/logger'
 import { useMessageToaster } from '@/composables/useMessageToaster'
@@ -24,7 +25,7 @@ const ssoProviders = window.KOEL.sso_providers || []
 
 const onError = (error: any) => {
   logger.error('SSO error: ', error)
-  toastError('Login failed. Please try again.')
+  toastError(t('auth.sso.failed'))
 }
 
 const onSuccess = (loginResponse: LoginResponse) => {

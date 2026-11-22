@@ -14,13 +14,14 @@
     </main>
 
     <footer class="border-t-k-fg-5">
-      <Btn variant="neutral" @click.prevent="close">Close</Btn>
+      <Btn variant="neutral" @click.prevent="close">{{ t('common.actions.close') }}</Btn>
     </footer>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { equalizerStore } from '@/stores/equalizerStore'
 import { audioService } from '@/services/audioService'
 import { equalizerPresets as builtInPresets } from '@/config/audio'
@@ -81,7 +82,7 @@ const confirmDelete = async () => {
     return
   }
 
-  if (!(await showConfirmDialog('Delete this preset?'))) {
+  if (!(await showConfirmDialog(t('player.equalizer.confirm_delete')))) {
     return
   }
 

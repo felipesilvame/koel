@@ -1,7 +1,7 @@
 <template>
   <div class="options grid gap-4" :class="isPlus && 'grid-cols-2'">
     <FormRow>
-      <template #label>Layout</template>
+      <template #label>{{ t('library.embed.layout') }}</template>
       <SelectBox v-model="options.layout">
         <option v-for="layout in layouts" :key="layout.id" :value="layout.id">{{ layout.name }}</option>
       </SelectBox>
@@ -12,13 +12,14 @@
     <FormRow v-if="isPlus" class="col-span-2">
       <template #label>
         <CheckBox v-model="options.preview" />
-        <span class="text-base">Preview mode – only play max. 30 seconds per track</span>
+        <span class="text-base">{{ t('library.embed.preview_mode') }}</span>
       </template>
     </FormRow>
   </div>
 </template>
 
 <script setup lang="ts">
+import { t } from '@/i18n'
 import { useKoelPlus } from '@/composables/useKoelPlus'
 import { toRefs } from 'vue'
 import { defineAsyncComponent } from '@/utils/helpers'

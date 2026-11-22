@@ -1,18 +1,18 @@
 <template>
   <ul>
-    <MenuItem @click="play">Play All</MenuItem>
-    <MenuItem @click="shuffle">Shuffle All</MenuItem>
+    <MenuItem @click="play">{{ t('common.actions.play_all') }}</MenuItem>
+    <MenuItem @click="shuffle">{{ t('common.actions.shuffle_all') }}</MenuItem>
     <MenuItem>
-      Add to Queue
+      {{ t('common.actions.add_to_queue') }}
       <template #subMenuItems>
-        <MenuItem v-if="currentSong" @click="queueAfterCurrent">After Current</MenuItem>
-        <MenuItem @click="queueToBottom">Bottom of Queue</MenuItem>
+        <MenuItem v-if="currentSong" @click="queueAfterCurrent">{{ t('library.add_to.after_current') }}</MenuItem>
+        <MenuItem @click="queueToBottom">{{ t('library.add_to.bottom_of_queue') }}</MenuItem>
       </template>
     </MenuItem>
     <Separator />
-    <MenuItem v-if="!isOnAlbumScreen" @click="viewDetails">View Details</MenuItem>
+    <MenuItem v-if="!isOnAlbumScreen" @click="viewDetails">{{ t('common.actions.view_details') }}</MenuItem>
     <MenuItem v-if="hasStandardArtist">
-      Go to
+      {{ t('common.actions.go_to') }}
       <template #subMenuItems>
         <MenuItem :title="album.artist_name" @click="viewArtist">
           <template #icon>
@@ -23,19 +23,21 @@
       </template>
     </MenuItem>
     <Separator v-if="!isOnAlbumScreen || hasStandardArtist" />
-    <MenuItem @click="toggleFavorite">{{ album.favorite ? 'Undo Favorite' : 'Favorite' }}</MenuItem>
+    <MenuItem @click="toggleFavorite">{{
+      album.favorite ? t('common.actions.unfavorite') : t('common.actions.favorite')
+    }}</MenuItem>
     <ContextMenuRatingItem :rateable="album" />
     <template v-if="allowEdit">
-      <MenuItem @click="edit">Edit…</MenuItem>
+      <MenuItem @click="edit">{{ t('common.actions.edit_ellipsis') }}</MenuItem>
     </template>
     <Separator />
     <template v-if="isStandardAlbum && allowDownload">
-      <MenuItem @click="download">Download</MenuItem>
+      <MenuItem @click="download">{{ t('common.actions.download') }}</MenuItem>
     </template>
     <ContextMenuOfflineItem :playables="albumSongs" :collection-name="album.name" />
     <template v-if="allowEmbedding">
       <Separator />
-      <MenuItem @click="showEmbedModal">Embed…</MenuItem>
+      <MenuItem @click="showEmbedModal">{{ t('common.actions.embed') }}</MenuItem>
     </template>
     <ContextMenuMusicBrainzItem entity-type="release" :mbid="album.mbid" />
   </ul>
@@ -44,6 +46,7 @@
 <script lang="ts" setup>
 import { MicVocalIcon } from 'lucide-vue-next'
 import { computed, onMounted, ref, toRef, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { albumStore } from '@/stores/albumStore'
 import { artistStore } from '@/stores/artistStore'
 import { commonStore } from '@/stores/commonStore'
@@ -91,7 +94,7 @@ const playSongs = (shuffle: boolean) =>
   trigger(() =>
     playCollection(() => playableStore.fetchSongsForAlbum(album.value), {
       shuffle,
-      emptyMessage: 'The album is empty.',
+      emptyMessage: t('library.albums.empty'),
     }),
   )
 
@@ -103,12 +106,12 @@ const addAlbumToQueue = (addSongs: (songs: Playable[]) => void) =>
     const songs = await playableStore.fetchSongsForAlbum(album.value)
 
     if (!songs.length) {
-      toastWarning('The album is empty.')
+      toastWarning(t('library.albums.empty'))
       return
     }
 
     addSongs(songs)
-    toastSuccess('Album added to queue.')
+    toastSuccess(t('library.albums.queued'))
   })
 
 const queueAfterCurrent = () => addAlbumToQueue(songs => queueStore.queueAfterCurrent(songs))

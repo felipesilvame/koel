@@ -1,14 +1,19 @@
 <template>
   <ScreenBase :background-image="podcast?.image">
     <template #header>
-      <ScreenHeaderSkeleton v-if="loading && !podcast" role="status" aria-busy="true" aria-label="Loading" />
+      <ScreenHeaderSkeleton
+        v-if="loading && !podcast"
+        role="status"
+        aria-busy="true"
+        :aria-label="t('common.loading')"
+      />
       <ScreenHeader v-if="podcast">
         <span :title="podcast.title">{{ podcast.title }}</span>
 
         <template #thumbnail>
           <article class="relative aspect-square block rounded-md overflow-hidden" data-testid="podcast-thumbnail">
             <div class="pointer-events-none">
-              <img :src="podcast.image" alt="Podcast thumbnail" />
+              <img :src="podcast.image" :alt="t('library.podcasts.thumbnail')" />
             </div>
           </article>
         </template>
@@ -36,7 +41,7 @@
             <BtnGroup uppercase>
               <Btn variant="neutral" v-if="episodes" @click.prevent="refresh">
                 <Icon :icon="faRotateRight" fixed-width />
-                <span class="sr-only">Refresh Podcast</span>
+                <span class="sr-only">{{ t('library.podcasts.refresh') }}</span>
               </Btn>
             </BtnGroup>
 
@@ -49,7 +54,7 @@
 
             <Btn variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ t('common.more_actions_title') }}</span>
             </Btn>
           </div>
         </template>
@@ -80,6 +85,7 @@ import DOMPurify from 'dompurify'
 import { orderBy } from 'lodash-es'
 import { faEllipsis, faPause, faPlay, faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref } from 'vue'
+import { t } from '@/i18n'
 import { useRouter } from '@/composables/useRouter'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { useErrorHandler } from '@/composables/useErrorHandler'
@@ -209,7 +215,7 @@ const playButtonLabel = computed(() => {
     return ''
   }
 
-  return inProgress.value ? 'Continue' : 'Start Listening'
+  return inProgress.value ? t('library.podcasts.continue') : t('library.podcasts.start_listening')
 })
 
 const playOrPause = async () => {

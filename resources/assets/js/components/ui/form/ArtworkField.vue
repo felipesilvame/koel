@@ -7,17 +7,18 @@
         type="button"
         @click.prevent="removeOrRevert"
       >
-        {{ hasCustomArtwork ? 'Revert' : 'Remove' }}
+        {{ hasCustomArtwork ? t('common.actions.revert') : t('common.actions.remove') }}
       </button>
     </span>
     <FileInput accept="image/*" name="cover" @change="onImageInputChange">
-      <slot>Select or paste a file…</slot>
+      <slot>{{ t('common.select_or_paste_file') }}</slot>
     </FileInput>
   </article>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { useFileReader } from '@/composables/useFileReader'
 import { useImageFileInput } from '@/composables/useImageFileInput'
 

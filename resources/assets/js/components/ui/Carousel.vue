@@ -39,7 +39,8 @@
 
 <script setup lang="ts">
 import { faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
-import { inject, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, onUpdated, ref, watch } from 'vue'
+import { t } from '@/i18n'
 import { BlockActionsHostKey } from '@/config/symbols'
 
 const actionsHost = inject(BlockActionsHostKey, ref(null))
@@ -47,10 +48,10 @@ const actionsHost = inject(BlockActionsHostKey, ref(null))
 const scroller = ref<HTMLDivElement>()
 const hasOverflow = ref(false)
 
-const controls = [
-  { title: 'Scroll left', icon: faChevronLeft, direction: -1 as const },
-  { title: 'Scroll right', icon: faChevronRight, direction: 1 as const },
-]
+const controls = computed(() => [
+  { title: t('common.scroll_left'), icon: faChevronLeft, direction: -1 as const },
+  { title: t('common.scroll_right'), icon: faChevronRight, direction: 1 as const },
+])
 
 let resizeObserver: ResizeObserver | undefined
 

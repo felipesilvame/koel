@@ -1,6 +1,6 @@
 <template>
   <FormRow>
-    <template #label>Theme</template>
+    <template #label>{{ t('library.embed.theme') }}</template>
     <SelectBox v-model="model">
       <option v-for="theme in themes" :key="theme.id" :value="theme.id">{{ theme.name }}</option>
     </SelectBox>
@@ -9,6 +9,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { themeStore } from '@/stores/themeStore'
 import { KAMELEON_THEME_ID } from '@/config/themes'
 

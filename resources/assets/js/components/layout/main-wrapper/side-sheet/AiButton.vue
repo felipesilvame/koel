@@ -31,11 +31,12 @@
         <path stroke="url(#ai-btn-gradient)" d="M5 18H3" />
       </svg>
     </span>
-    <span class="sr-only">AI Assistant (/)</span>
+    <span class="sr-only">{{ t('nav.side_sheet.ai') }}</span>
   </button>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { useRouter } from '@/composables/useRouter'
 
 const { go, url } = useRouter()

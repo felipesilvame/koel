@@ -1,0 +1,131 @@
+{
+  "jam": {
+    "create": {
+      "title": "Start a Jam",
+      "intro": "Listen together in sync. Whatever you're playing now carries on in the Jam.",
+      "optional": "Optional",
+      "submit": "Start",
+      "starting": "Starting the Jam…",
+      "started": "Your Jam is on. Share the code to invite people."
+    },
+    "settings": {
+      "title": "Settings",
+      "name": "Name",
+      "allow_guest_queue": "Guests can add songs to the queue",
+      "allow_guest_control": "Guests can control playback too",
+      "allow_anonymous_guests": "People without an account can listen with the code",
+      "saved": "Jam settings saved."
+    },
+    "invite": {
+      "title": "Invite",
+      "copy_code": "Copy Jam code",
+      "show_qr": "Show QR code",
+      "copy_link": "Copy invite link",
+      "link_copied": "Invite link copied.",
+      "code_copied": "Jam code copied.",
+      "scan": "Scan to join",
+      "qr_alt": "QR code of the Jam invite link"
+    },
+    "join": {
+      "title": "Join a Jam",
+      "intro": "Got a code from a friend? Enter it to listen along.",
+      "code": "Code",
+      "submit": "Join",
+      "joining": "Joining the Jam…",
+      "joined": "You joined the Jam.",
+      "leave_first": "Leave your current Jam to join this one."
+    },
+    "leave": {
+      "title": "Leave",
+      "hand_over_to": "Hand over to",
+      "new_host": "New host",
+      "hand_over_and_leave": "Hand over and leave",
+      "end": "End for everyone",
+      "leave": "Leave the Jam",
+      "confirm": "Leave the Jam?",
+      "confirm_with_queue": "Leave the Jam? Your own queue comes back.",
+      "confirm_end": "End the Jam for everyone?"
+    },
+    "participants": {
+      "title": "Listening · {online} of {total} connected",
+      "online": "Listening now",
+      "offline": "Not connected",
+      "you": "(you)",
+      "host": "Host",
+      "guest": "Guest",
+      "without_account": "Listening without an account",
+      "remove": "Remove from the Jam",
+      "confirm_remove": "Remove {name} from the Jam?",
+      "removed": "{name} was removed from the Jam."
+    },
+    "screen": {
+      "listening_together": "Listening together",
+      "intro": "Listen to music in sync with others"
+    },
+    "permissions": {
+      "title": "What you can do",
+      "open_queue": "Open the shared queue",
+      "anonymous_guest": "You are listening along as a guest. Pause to listen on your own, and press play to catch up with the Jam again.",
+      "host": "You are the host: you control playback and the queue.",
+      "control": "The host lets everyone control playback and the queue.",
+      "queue": "You can add songs to the queue. The host controls playback.",
+      "listen": "You are listening along. The host controls playback and the queue.",
+      "listening_alone": "Pausing or skipping makes you listen on your own until you sync again from the player."
+    },
+    "sidebar": {
+      "start_or_join": "Start or join a Jam",
+      "online": "Connected listeners"
+    },
+    "sync": {
+      "detached": "Not live · Sync",
+      "blocked": "Tap to listen",
+      "offline": "Jam · no live link",
+      "syncing": "Jam · syncing",
+      "round_trip": "Jam · {ms} ms",
+      "detached_description": "You are listening on your own. Click to sync with the Jam again.",
+      "description": "Jam sync: {status}. Round trip {roundTrip}, drift {drift}.",
+      "milliseconds": "{ms} ms",
+      "unknown": "unknown",
+      "not_available": "n/a",
+      "statuses": {
+        "detached": "detached",
+        "blocked": "blocked",
+        "offline": "offline",
+        "syncing": "syncing",
+        "synced": "synced"
+      }
+    },
+    "notices": {
+      "listening_alone": "You are listening on your own. Use the Jam button in the player to sync again.",
+      "listening_alone_as_guest": "You are listening on your own. Press play to sync with the Jam again.",
+      "no_longer_in_jam": "You are no longer in the Jam.",
+      "ended": "The Jam has ended."
+    },
+    "guest": {
+      "listening_as": "Listening along as {name}",
+      "join_intro": "Listen along without an account.",
+      "your_name": "Your name",
+      "name_placeholder": "How the others see you",
+      "join_link": "Join a Jam as a guest",
+      "log_in_instead": "Have an account? Log in",
+      "preferences": "Preferences",
+      "saved_on_device": "Saved on this device only",
+      "without_account": "Listening as a guest, without an account",
+      "playback": "Playback",
+      "theme": "Theme",
+      "now_playing": "Now playing",
+      "queue_summary": "{count} song · picked by the Jam | {count} songs · picked by the Jam",
+      "queue_empty": "Nothing is queued yet.",
+      "queue_hint": "Songs show up here as soon as the host queues them.",
+      "radio_intro": "Tune in while you take a break from the Jam",
+      "no_stations": "No radio stations to tune in to.",
+      "close_menu": "Close the menu",
+      "listening": "Listening",
+      "radio": "Radio",
+      "listen_live": "Listen to the Jam live",
+      "stop_radio": "Turn the radio off",
+      "pause": "Pause and listen on your own",
+      "tuning_in": "Tuning in to the Jam…"
+    }
+  }
+}

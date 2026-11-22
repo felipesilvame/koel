@@ -5,12 +5,13 @@
     @click.stop="emit('click', $event)"
   >
     <Icon :icon="faEllipsisVertical" />
-    <span class="sr-only">More actions</span>
+    <span class="sr-only">{{ t('common.more_actions') }}</span>
   </button>
 </template>
 
 <script lang="ts" setup>
 import { faEllipsisVertical } from '@fortawesome/free-solid-svg-icons'
+import { t } from '@/i18n'
 
 const emit = defineEmits<{ (e: 'click', event: MouseEvent): void }>()
 </script>

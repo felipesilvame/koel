@@ -14,6 +14,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { t } from '@/i18n'
 import { requireInjection } from '@/utils/helpers'
 import { isRadioStation, isSong } from '@/utils/typeGuards'
 import { CurrentStreamableKey } from '@/config/symbols'
@@ -56,7 +57,7 @@ const byline = computed(() => {
   }
 
   if (isRadioStation(current)) {
-    return radioStationStore.nowPlaying.value ?? 'Radio'
+    return radioStationStore.nowPlaying.value ?? t('features.jam.guest.radio')
   }
 
   return isSong(current) ? current.artist_name : current.podcast_title

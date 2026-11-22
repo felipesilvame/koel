@@ -2,8 +2,8 @@
   <form name="create-playlist" class="md:w-[480px] w-full" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
       <h1>
-        New Playlist
-        <span v-if="playables.length" data-testid="from-playables">from {{ pluralize(playables, entityName) }}</span>
+        {{ t('playlists.new') }}
+        <span v-if="playables.length" data-testid="from-playables">{{ fromPlayables }}</span>
       </h1>
     </header>
 
@@ -19,18 +19,18 @@
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('common.actions.save') }}</Btn>
+      <Btn variant="neutral" @click.prevent="maybeClose">{{ t('common.actions.cancel') }}</Btn>
     </footer>
   </form>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t, tc } from '@/i18n'
 import type { CreatePlaylistData } from '@/stores/playlistStore'
 import { playlistStore } from '@/stores/playlistStore'
 import { getPlayableCollectionContentType } from '@/utils/typeGuards'
-import { pluralize } from '@/utils/formatters'
 import { useRouter } from '@/composables/useRouter'
 import { useForm } from '@/composables/useForm'
 
@@ -58,8 +58,8 @@ const { data, loading, handleSubmit, maybeClose } = useForm<CreatePlaylistData>(
     cover: null,
   },
   toast: {
-    loading: 'Creating playlist…',
-    success: (playlist: Playlist) => `Playlist "${playlist.name}" created.`,
+    loading: t('playlists.creating'),
+    success: (playlist: Playlist) => t('playlists.created', { name: playlist.name }),
   },
   onSubmit: async data => await playlistStore.store(data, playables),
   onSuccess: (playlist: Playlist) => {
@@ -69,14 +69,14 @@ const { data, loading, handleSubmit, maybeClose } = useForm<CreatePlaylistData>(
   onClose: close,
 })
 
-const entityName = computed(() => {
+const fromPlayables = computed(() => {
   switch (getPlayableCollectionContentType(playables)) {
     case 'songs':
-      return 'song'
+      return tc('playlists.from_songs', playables.length)
     case 'episodes':
-      return 'episode'
+      return tc('playlists.from_episodes', playables.length)
     default:
-      return 'item'
+      return tc('playlists.from_items', playables.length)
   }
 })
 </script>

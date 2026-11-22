@@ -18,7 +18,7 @@
           class="flex-1!"
         />
 
-        <span v-if="valueSuffix" class="suffix mr-5 text-sm">{{ valueSuffix }}</span>
+        <span v-if="valueSuffix" class="suffix mr-5 text-sm">{{ t(`playlists.rules.units.${valueSuffix}`) }}</span>
       </span>
 
       <Btn
@@ -30,7 +30,7 @@
         @click.prevent="removeRule"
       >
         <Icon :icon="faMinus" />
-        <span class="sr-only">Remove this rule</span>
+        <span class="sr-only">{{ t('playlists.rules.remove') }}</span>
       </Btn>
     </div>
   </FormRow>
@@ -39,6 +39,7 @@
 <script lang="ts" setup>
 import { faMinus } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref, watch } from 'vue'
+import { t } from '@/i18n'
 import models from '@/config/smart-playlist/models'
 import inputTypes from '@/config/smart-playlist/inputTypes'
 

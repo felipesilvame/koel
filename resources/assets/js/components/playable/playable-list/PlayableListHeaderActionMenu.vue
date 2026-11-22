@@ -3,7 +3,7 @@
     <button ref="button" class="w-full focus:text-k-highlight">
       <Icon v-if="sortable" :icon="faSort" />
       <Icon v-else :icon="faEllipsis" />
-      <span class="sr-only">{{ sortable ? 'Sort and columns' : 'Columns' }}</span>
+      <span class="sr-only">{{ sortable ? t('common.sort_and_columns') : t('common.columns') }}</span>
     </button>
     <Popover ref="popover" :anchor="button" placement="bottom-end" class="context-menu normal-case tracking-normal">
       <menu>
@@ -22,7 +22,7 @@
             <input
               :checked="shouldShowColumn(item.column!)"
               :disabled="!item.visibilityToggleable"
-              :aria-label="`Show the ${item.label} column`"
+              :aria-label="t('common.show_column', { column: item.label })"
               class="disabled:opacity-20 disabled:cursor-not-allowed bg-k-fg group-hover:border-k-highlight-fg h-4 aspect-square rounded-sm checked:border-k-fg-70 checked:border-2 checked:bg-k-highlight"
               type="checkbox"
             />
@@ -43,6 +43,7 @@
 import { isEqual } from 'lodash-es'
 import { faArrowDown, faArrowUp, faCheck, faEllipsis, faSort } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { arrayify } from '@/utils/helpers'
 import type { getPlayableCollectionContentType } from '@/utils/typeGuards'
 import { useTableColumnVisibility } from '@/composables/useTableColumnVisibility'
@@ -92,51 +93,95 @@ const button = ref<HTMLButtonElement>()
 const popover = ref<InstanceType<typeof Popover>>()
 
 const menuItems = computed(() => {
-  const title: MenuItem = { column: 'title', label: 'Title', field: 'title', visibilityToggleable: false }
-  const artist: MenuItem = { label: 'Artist', field: 'artist_name', visibilityToggleable: false }
-  const author: MenuItem = { label: 'Author', field: 'podcast_author', visibilityToggleable: false }
+  const title: MenuItem = {
+    column: 'title',
+    label: t('library.columns.title'),
+    field: 'title',
+    visibilityToggleable: false,
+  }
+  const artist: MenuItem = { label: t('library.columns.artist'), field: 'artist_name', visibilityToggleable: false }
+  const author: MenuItem = { label: t('library.columns.author'), field: 'podcast_author', visibilityToggleable: false }
 
   const artistOrAuthor: MenuItem = {
-    label: 'Artist or Author',
+    label: t('library.columns.artist_or_author'),
     field: ['artist_name', 'podcast_author'],
     visibilityToggleable: false,
   }
 
-  const album: MenuItem = { column: 'album', label: 'Album', field: 'album_name', visibilityToggleable: true }
-  const track: MenuItem = { column: 'track', label: 'Track & Disc', field: 'track', visibilityToggleable: true }
-  const time: MenuItem = { column: 'duration', label: 'Time', field: 'length', visibilityToggleable: true }
-  const genre: MenuItem = { column: 'genre', label: 'Genre', field: 'genre', visibilityToggleable: true }
-  const year: MenuItem = { column: 'year', label: 'Year', field: 'year', visibilityToggleable: true }
-  const rating: MenuItem = { column: 'rating', label: 'Rating', field: 'rating', visibilityToggleable: true }
-  const favorite: MenuItem = { column: 'favorite', label: 'Favorite', field: 'favorite', visibilityToggleable: true }
+  const album: MenuItem = {
+    column: 'album',
+    label: t('library.columns.album'),
+    field: 'album_name',
+    visibilityToggleable: true,
+  }
+  const track: MenuItem = {
+    column: 'track',
+    label: t('library.columns.track_and_disc'),
+    field: 'track',
+    visibilityToggleable: true,
+  }
+  const time: MenuItem = {
+    column: 'duration',
+    label: t('library.columns.time'),
+    field: 'length',
+    visibilityToggleable: true,
+  }
+  const genre: MenuItem = {
+    column: 'genre',
+    label: t('library.columns.genre'),
+    field: 'genre',
+    visibilityToggleable: true,
+  }
+  const year: MenuItem = { column: 'year', label: t('library.columns.year'), field: 'year', visibilityToggleable: true }
+  const rating: MenuItem = {
+    column: 'rating',
+    label: t('library.columns.rating'),
+    field: 'rating',
+    visibilityToggleable: true,
+  }
+  const favorite: MenuItem = {
+    column: 'favorite',
+    label: t('library.columns.favorite'),
+    field: 'favorite',
+    visibilityToggleable: true,
+  }
 
   const dateAdded: MenuItem = {
-    label: 'Date Added',
+    label: t('library.columns.date_added'),
     field: 'created_at',
     visibilityToggleable: false,
   }
 
-  const podcast: MenuItem = { column: 'album', label: 'Podcast', field: 'podcast_title', visibilityToggleable: true }
+  const podcast: MenuItem = {
+    column: 'album',
+    label: t('library.columns.podcast'),
+    field: 'podcast_title',
+    visibilityToggleable: true,
+  }
 
   const albumOrPodcast: MenuItem = {
     column: 'album',
-    label: 'Album or Podcast',
+    label: t('library.columns.album_or_podcast'),
     field: ['album_name', 'podcast_title'],
     visibilityToggleable: true,
   }
 
-  const customOrder: MenuItem = { label: 'Custom Order', field: 'position', visibilityToggleable: false }
+  const customOrder: MenuItem = {
+    label: t('library.columns.custom_order'),
+    field: 'position',
+    visibilityToggleable: false,
+  }
 
   const collaborator: MenuItem = {
     column: 'playlist_collaborator',
-    label: 'User',
+    label: t('library.columns.user'),
     field: 'collaboration.user.name',
     visibilityToggleable: true,
   }
 
   const contributedAt: MenuItem = {
     column: 'playlist_added_at',
-    label: 'Contributed',
+    label: t('library.columns.contributed'),
     field: 'collaboration.added_at',
     visibilityToggleable: true,
   }

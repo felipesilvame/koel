@@ -10,7 +10,7 @@
         @click.prevent="toggleVisualizer"
       >
         <Icon :icon="faBolt" fixed-width />
-        <span class="sr-only">Toggle visualizer</span>
+        <span class="sr-only">{{ t('player.toggle_visualizer') }}</span>
       </FooterBtn>
 
       <FooterBtn
@@ -20,7 +20,7 @@
         @click.prevent="showEqualizer"
       >
         <AudioLinesIcon :size="16" />
-        <span class="sr-only">Show equalizer</span>
+        <span class="sr-only">{{ t('player.show_equalizer') }}</span>
       </FooterBtn>
 
       <VolumeSlider />
@@ -37,6 +37,7 @@
 import { faBolt, faCompress, faExpand } from '@fortawesome/free-solid-svg-icons'
 import { AudioLinesIcon } from 'lucide-vue-next'
 import { computed, onMounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { eventBus } from '@/utils/eventBus'
 import { isFullscreenSupported, isAudioContextSupported as useEqualizer } from '@/utils/supports'
 import { defineAsyncComponent } from '@/utils/helpers'
@@ -52,7 +53,9 @@ const Equalizer = defineAsyncComponent(() => import('@/components/ui/equalizer/E
 const { openModal } = useModal()
 
 const isFullscreen = ref(false)
-const fullscreenButtonLabel = computed(() => (isFullscreen.value ? 'Exit fullscreen mode' : 'Enter fullscreen mode'))
+const fullscreenButtonLabel = computed(() =>
+  isFullscreen.value ? t('player.fullscreen.exit') : t('player.fullscreen.enter'),
+)
 
 const { go, isCurrentScreen, url } = useRouter()
 

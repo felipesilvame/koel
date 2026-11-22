@@ -56,7 +56,7 @@ class JamPlaybackService
             throw_if(
                 $onlyAdditionsAllowed && !$state->queue->isOnlyExtendedBy($newQueue),
                 AuthorizationException::class,
-                'You can only add songs to the queue of this Jam.',
+                __('jam.only_additions_allowed'),
             );
 
             $state = $state->replaceQueue($newQueue, $now);

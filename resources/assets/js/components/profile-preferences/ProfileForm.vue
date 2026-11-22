@@ -5,12 +5,12 @@
 
       <div class="space-y-5">
         <FormRow>
-          <template #label>Name</template>
+          <template #label>{{ t('settings.profile.name') }}</template>
           <TextInput v-model="data.name" data-testid="name" name="name" />
         </FormRow>
 
         <FormRow>
-          <template #label>Email Address</template>
+          <template #label>{{ t('settings.profile.email') }}</template>
           <TextInput
             id="inputProfileEmail"
             v-model="data.email"
@@ -22,8 +22,14 @@
           />
           <template v-if="currentUser.sso_provider" #help>
             <span data-testid="sso-email-help">
-              Managed by
-              {{ currentUser.sso_provider === 'Reverse Proxy' ? 'your reverse proxy' : currentUser.sso_provider }}.
+              {{
+                t('settings.profile.managed_by', {
+                  provider:
+                    currentUser.sso_provider === 'Reverse Proxy'
+                      ? t('settings.profile.reverse_proxy')
+                      : currentUser.sso_provider,
+                })
+              }}
             </span>
           </template>
         </FormRow>
@@ -31,14 +37,15 @@
     </div>
 
     <footer class="mt-8">
-      <Btn class="btn-submit" :disabled="loading" type="submit">Save</Btn>
-      <span v-if="isDemo" class="text-[.95rem] opacity-70 ml-2">Changes will not be saved in the demo version.</span>
+      <Btn class="btn-submit" :disabled="loading" type="submit">{{ t('common.actions.save') }}</Btn>
+      <span v-if="isDemo" class="text-[.95rem] opacity-70 ml-2">{{ t('settings.demo_not_saved') }}</span>
     </footer>
   </form>
 </template>
 
 <script lang="ts" setup>
 import { pick } from 'lodash-es'
+import { t } from '@/i18n'
 import type { UpdateCurrentProfileData } from '@/services/authService'
 import { authService } from '@/services/authService'
 import { useAuthorization } from '@/composables/useAuthorization'
@@ -59,8 +66,9 @@ const { data, loading, handleSubmit } = useForm<UpdateCurrentProfileData>({
     avatar: undefined,
   },
   toast: {
-    loading: 'Saving profile…',
-    success: () => (data.email === currentUser.value.email ? 'Profile updated.' : 'Confirmation email sent.'),
+    loading: t('settings.profile.saving'),
+    success: () =>
+      data.email === currentUser.value.email ? t('settings.profile.updated') : t('settings.profile.confirmation_sent'),
   },
   onSubmit: async data => {
     if (isDemo) {

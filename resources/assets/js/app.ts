@@ -13,7 +13,7 @@ import 'nouislider/distribute/nouislider.min.css'
 import '@/../css/app.pcss'
 import App from './App.vue'
 
-registerHooks()
+await registerHooks()
 
 const app = createApp(App)
   .provide(RouterKey, new Router())

@@ -1,13 +1,13 @@
 <template>
   <MenuItem>
-    Add To
+    {{ t('library.add_to.menu') }}
     <template #subMenuItems>
       <template v-if="queue.length">
-        <MenuItem v-if="currentSong" @click="queueAfterCurrent">After Current</MenuItem>
-        <MenuItem @click="queueToBottom">Bottom of Queue</MenuItem>
-        <MenuItem @click="queueToTop">Top of Queue</MenuItem>
+        <MenuItem v-if="currentSong" @click="queueAfterCurrent">{{ t('library.add_to.after_current') }}</MenuItem>
+        <MenuItem @click="queueToBottom">{{ t('library.add_to.bottom_of_queue') }}</MenuItem>
+        <MenuItem @click="queueToTop">{{ t('library.add_to.top_of_queue') }}</MenuItem>
       </template>
-      <MenuItem v-else @click="queueToBottom">Queue</MenuItem>
+      <MenuItem v-else @click="queueToBottom">{{ t('library.add_to.queue') }}</MenuItem>
       <Separator v-if="normalPlaylists.length" />
       <template class="block">
         <ul v-if="normalPlaylists.length" class="scroll-mask-y relative max-h-48 overflow-y-auto">
@@ -17,13 +17,14 @@
         </ul>
       </template>
       <Separator />
-      <MenuItem @click="addToNewPlaylist">New Playlist…</MenuItem>
+      <MenuItem @click="addToNewPlaylist">{{ t('library.add_to.new_playlist') }}</MenuItem>
     </template>
   </MenuItem>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRef, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { playlistStore } from '@/stores/playlistStore'
 import { queueStore } from '@/stores/queueStore'
 import { useContextMenu } from '@/composables/useContextMenu'

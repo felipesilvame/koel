@@ -1,12 +1,9 @@
 import { screen } from '@testing-library/vue'
 import { describe, expect, it } from 'vite-plus/test'
+import { t } from '@/i18n'
 import { createHarness } from '@/__tests__/TestHarness'
 import { DialogBoxStub } from '@/__tests__/stubs'
-import {
-  PASSKEY_ADDRESS_REJECTED_MESSAGE,
-  PASSKEY_ALREADY_ON_DEVICE_MESSAGE,
-  passkeyService,
-} from '@/services/passkeyService'
+import { passkeyService } from '@/services/passkeyService'
 import { eventBus } from '@/utils/eventBus'
 import Component from './AddPasskeyForm.vue'
 
@@ -102,7 +99,7 @@ describe('addPasskeyForm.vue', () => {
 
     await fillIn('MacBook', 'secret')
 
-    expect(errorMock).toHaveBeenCalledWith(PASSKEY_ADDRESS_REJECTED_MESSAGE)
+    expect(errorMock).toHaveBeenCalledWith(t('auth.passkey.address_rejected'))
   })
 
   it('switches to the password and back to a passkey', async () => {
@@ -130,6 +127,6 @@ describe('addPasskeyForm.vue', () => {
 
     await fillIn('MacBook', 'secret')
 
-    expect(errorMock).toHaveBeenCalledWith(PASSKEY_ALREADY_ON_DEVICE_MESSAGE)
+    expect(errorMock).toHaveBeenCalledWith(t('auth.passkey.already_on_device'))
   })
 })

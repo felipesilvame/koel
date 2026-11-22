@@ -1,28 +1,35 @@
 <template>
   <section class="flex flex-col gap-3">
-    <h3 class="text-k-fg-70 uppercase text-sm tracking-wide">Leave</h3>
+    <h3 class="text-k-fg-70 uppercase text-sm tracking-wide">{{ t('features.jam.leave.title') }}</h3>
 
     <div v-if="isHost && otherParticipants.length" class="flex flex-wrap items-center gap-3">
       <label class="flex items-center gap-2">
-        <span>Hand over to</span>
-        <SelectBox v-model="newHostId" aria-label="New host" class="w-auto!">
+        <span>{{ t('features.jam.leave.hand_over_to') }}</span>
+        <SelectBox v-model="newHostId" :aria-label="t('features.jam.leave.new_host')" class="w-auto!">
           <option v-for="participant in otherParticipants" :key="participant.id" :value="participant.id">
             {{ participant.name }}
           </option>
         </SelectBox>
       </label>
-      <Btn size="small" variant="neutral" @click.prevent="emit('leave', newHostId)">Hand over and leave</Btn>
+      <Btn size="small" variant="neutral" @click.prevent="emit('leave', newHostId)">{{
+        t('features.jam.leave.hand_over_and_leave')
+      }}</Btn>
     </div>
 
     <div class="flex flex-wrap gap-3">
-      <Btn v-if="isHost" size="small" variant="destructive" @click.prevent="emit('end')">End for everyone</Btn>
-      <Btn v-else size="small" variant="neutral" @click.prevent="emit('leave')">Leave the Jam</Btn>
+      <Btn v-if="isHost" size="small" variant="destructive" @click.prevent="emit('end')">{{
+        t('features.jam.leave.end')
+      }}</Btn>
+      <Btn v-else size="small" variant="neutral" @click.prevent="emit('leave')">{{
+        t('features.jam.leave.leave')
+      }}</Btn>
     </div>
   </section>
 </template>
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { t } from '@/i18n'
 import type { JamParticipant } from '@/jam/types'
 
 import Btn from '@/components/ui/form/Btn.vue'

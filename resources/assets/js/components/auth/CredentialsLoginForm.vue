@@ -14,16 +14,18 @@
     </FormRow>
 
     <FormRow>
-      <Btn class="w-full" data-testid="submit" :disabled="loading" type="submit">Log In</Btn>
+      <Btn class="w-full" data-testid="submit" :disabled="loading" type="submit">{{ t('auth.login.submit') }}</Btn>
     </FormRow>
 
     <div v-if="forgotPasswordUrl">
-      <a :href="forgotPasswordHref" class="text-right text-[.95rem] text-k-fg-70">Forgot password?</a>
+      <a :href="forgotPasswordHref" class="text-right text-[.95rem] text-k-fg-70">{{
+        t('auth.login.forgot_password')
+      }}</a>
     </div>
 
     <div v-else-if="canResetPassword">
       <button class="text-right text-[.95rem] text-k-fg-70" type="button" @click.prevent="$emit('forgotPassword')">
-        Forgot password?
+        {{ t('auth.login.forgot_password') }}
       </button>
     </div>
   </AuthFormCard>
@@ -31,6 +33,7 @@
 
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
+import { t } from '@/i18n'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
 import { authService } from '@/services/authService'
@@ -56,8 +59,8 @@ const demoAccount = window.KOEL.demo_account || {
 
 const failed = ref(false)
 const canResetPassword = window.KOEL.mailer_configured && !window.KOEL.is_demo
-const emailPlaceholder = window.KOEL.is_demo ? demoAccount.email : 'Your email address'
-const passwordPlaceholder = window.KOEL.is_demo ? demoAccount.password : 'Your password'
+const emailPlaceholder = window.KOEL.is_demo ? demoAccount.email : t('auth.fields.email_placeholder')
+const passwordPlaceholder = window.KOEL.is_demo ? demoAccount.password : t('auth.fields.password_placeholder')
 const forgotPasswordUrl = applyFilters<string | null>(Filter.FORGOT_PASSWORD_URL, null)
 
 const takeLoginHint = () => {
@@ -91,7 +94,7 @@ const { data, loading, handleSubmit } = useForm<{ email: string; password: strin
         password: '',
       },
   toast: {
-    loading: 'Logging in…',
+    loading: t('auth.login.in_progress'),
   },
   onSubmit: async ({ email, password }) => await authService.login(email, password),
   onSuccess: challenge => {

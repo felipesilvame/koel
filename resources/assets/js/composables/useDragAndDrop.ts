@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { pluralize } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
 import { arrayify, getPlayableProp } from '@/utils/helpers'
 import { logger } from '@/utils/logger'
 import { albumStore } from '@/stores/albumStore'
@@ -119,21 +119,24 @@ export const useDraggable = (type: DraggableType) => {
         dragged = arrayify(<Playable>dragged)
         text =
           dragged.length === 1
-            ? `${dragged[0].title} by ${getPlayableProp(dragged[0], 'artist_name', 'podcast_author')}`
-            : pluralize(dragged, 'item')
+            ? t('library.drag.playable_by', {
+                title: dragged[0].title,
+                artist: getPlayableProp(dragged[0], 'artist_name', 'podcast_author'),
+              })
+            : tc('common.counts.items', dragged.length)
 
         data = dragged.map(song => song.id)
         break
 
       case 'album':
         dragged = <Album>dragged
-        text = `All songs in ${dragged.name}`
+        text = t('library.drag.album_songs', { album: dragged.name })
         data = dragged.id
         break
 
       case 'artist':
         dragged = <Artist>dragged
-        text = `All songs by ${dragged.name}`
+        text = t('library.drag.artist_songs', { artist: dragged.name })
         data = dragged.id
         break
 
@@ -152,13 +155,13 @@ export const useDraggable = (type: DraggableType) => {
       case 'browser-media':
         dragged = arrayify(dragged as MaybeArray<Song | Folder>)
         data = mediaBrowser.extractMediaReferences(dragged)
-        text = pluralize(dragged, 'item')
+        text = tc('common.counts.items', dragged.length)
         break
 
       case 'genre':
         dragged = <Genre>dragged
         data = dragged.id
-        text = dragged.name || 'No Genre'
+        text = dragged.name || t('library.genres.none')
         break
 
       default:

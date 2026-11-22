@@ -10,7 +10,7 @@
       :aria-valuemax="durationSeconds"
       :aria-valuenow="positionSeconds"
       :aria-valuetext="positionText"
-      aria-label="Seek"
+      :aria-label="t('player.seek')"
       aria-valuemin="0"
       class="hit-area"
       role="slider"
@@ -56,6 +56,7 @@
 
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
+import { t } from '@/i18n'
 import { playback } from '@/services/playbackManager'
 import { crossfadeService } from '@/services/crossfadeService'
 import { secondsToHis } from '@/utils/formatters'
@@ -78,7 +79,12 @@ const TOTAL_TIP_CLEARANCE_PX = 100
 const nearsTotalTip = (percent: number) =>
   (hoveredTrackRect.value!.width * (100 - percent)) / 100 < TOTAL_TIP_CLEARANCE_PX
 
-const positionText = computed(() => `${secondsToHis(positionSeconds.value)} of ${secondsToHis(durationSeconds.value)}`)
+const positionText = computed(() =>
+  t('player.position_of_duration', {
+    position: secondsToHis(positionSeconds.value),
+    duration: secondsToHis(durationSeconds.value),
+  }),
+)
 
 const getActiveMedia = (): HTMLMediaElement | null => {
   if (crossfadeService.active && crossfadeService.state) {

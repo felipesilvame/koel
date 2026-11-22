@@ -1,6 +1,6 @@
 <template>
   <SearchResultBlock>
-    <template #header>Artists</template>
+    <template #header>{{ t('library.search.artists') }}</template>
 
     <Carousel>
       <template v-if="searching">
@@ -9,7 +9,7 @@
       <template v-else-if="artists.length">
         <ArtistCard v-for="artist in artists" :key="artist.id" :artist />
       </template>
-      <p v-else class="text-k-fg-50">None found.</p>
+      <p v-else class="text-k-fg-50">{{ t('library.search.none_found') }}</p>
     </Carousel>
   </SearchResultBlock>
 </template>
@@ -21,6 +21,7 @@ import ArtistCard from '@/components/artist/ArtistCard.vue'
 import ArtistCardSkeleton from '@/components/ui/album-artist/ArtistAlbumCardSkeleton.vue'
 import Carousel from '@/components/ui/Carousel.vue'
 import SearchResultBlock from '@/components/screens/search/SearchResultBlock.vue'
+import { t } from '@/i18n'
 
 const props = withDefaults(defineProps<{ artists?: Artist[]; searching?: boolean }>(), {
   artists: () => [],

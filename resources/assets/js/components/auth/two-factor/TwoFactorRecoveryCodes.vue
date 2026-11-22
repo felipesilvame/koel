@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-4">
-    <AlertBox> Save these recovery codes somewhere safe. You won't see them again. </AlertBox>
+    <AlertBox>{{ t('auth.two_factor.recovery_codes.save_warning') }}</AlertBox>
 
     <div class="group relative max-w-md">
       <ul
@@ -12,7 +12,7 @@
 
       <button
         type="button"
-        aria-label="Copy recovery codes"
+        :aria-label="t('auth.two_factor.recovery_codes.copy')"
         class="absolute top-2 right-2 p-2 rounded-md hover:bg-k-fg-10 cursor-pointer opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
         @click.prevent="copy"
       >
@@ -20,12 +20,13 @@
       </button>
     </div>
 
-    <Btn type="button" @click.prevent="$emit('dismiss')">I've saved them</Btn>
+    <Btn type="button" @click.prevent="$emit('dismiss')">{{ t('auth.two_factor.recovery_codes.saved') }}</Btn>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { CopyIcon } from 'lucide-vue-next'
+import { t } from '@/i18n'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { copyText } from '@/utils/helpers'
 
@@ -39,6 +40,6 @@ const { toastSuccess } = useMessageToaster()
 
 const copy = async () => {
   await copyText(props.codes.join('\n'))
-  toastSuccess('Recovery codes copied.')
+  toastSuccess(t('auth.two_factor.recovery_codes.copied'))
 }
 </script>

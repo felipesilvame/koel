@@ -1,32 +1,38 @@
 <template>
   <form name="edit-album" class="md:w-[560px]" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>Edit Album</h1>
+      <h1>{{ t('library.albums.edit') }}</h1>
     </header>
 
     <main class="flex flex-col">
       <AlbumOrArtistEditTabs v-model:description="data.description">
         <FormRow>
-          <template #label>Name</template>
-          <TextInput v-model="data.name" v-koel-focus name="name" placeholder="Album name" required />
+          <template #label>{{ t('library.columns.name') }}</template>
+          <TextInput
+            v-model="data.name"
+            v-koel-focus
+            name="name"
+            :placeholder="t('library.albums.name_placeholder')"
+            required
+          />
         </FormRow>
         <div class="grid grid-cols-2 gap-2">
           <FormRow>
-            <template #label>Artist</template>
+            <template #label>{{ t('library.fields.artist') }}</template>
             <TextInput v-model="album.artist_name" name="artist" disabled />
           </FormRow>
           <FormRow>
-            <template #label>Release year</template>
+            <template #label>{{ t('library.albums.release_year') }}</template>
             <TextInput v-model="data.year" type="number" name="year" min="1000" />
           </FormRow>
         </div>
-        <ArtworkField v-model="data.cover">Pick or paste a cover (optional)</ArtworkField>
+        <ArtworkField v-model="data.cover">{{ t('library.albums.cover_field') }}</ArtworkField>
       </AlbumOrArtistEditTabs>
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('common.actions.save') }}</Btn>
+      <Btn variant="neutral" @click.prevent="maybeClose">{{ t('common.actions.cancel') }}</Btn>
     </footer>
   </form>
 </template>
@@ -34,6 +40,7 @@
 <script setup lang="ts">
 import { pick } from 'lodash-es'
 
+import { t } from '@/i18n'
 import type { AlbumUpdateData } from '@/stores/albumStore'
 import { albumStore } from '@/stores/albumStore'
 import { useAlbumOrArtistEditForm } from '@/composables/useAlbumOrArtistEditForm'
@@ -58,11 +65,11 @@ const { data, loading, handleSubmit, maybeClose } = useAlbumOrArtistEditForm<Alb
   artworkField: 'cover',
   fetchOnlineDescription: async () => (await encyclopediaService.fetchForAlbum(album))?.wiki?.full ?? '',
   onSubmit: async data => await albumStore.update(album, data),
-  mergeConfirmation: 'An album with the same name already exists. Merge them?',
+  mergeConfirmation: t('library.albums.merge_confirmation'),
   onMerge: async data => {
     eventBus.emit('ALBUM_MERGED', album, await albumStore.update(album, { ...data, merge: true }))
   },
-  successMessage: 'Album updated.',
+  successMessage: t('library.albums.updated'),
   onSuccess: close,
   onClose: close,
 })

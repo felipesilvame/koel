@@ -5,7 +5,7 @@
     @submit.prevent="$emit('submit')"
   >
     <div class="text-center mb-8 -mt-44">
-      <img alt="Logo" class="inline-block" :src="logo" width="156" />
+      <img :alt="t('common.logo')" class="inline-block" :src="logo" width="156" />
     </div>
 
     <slot />
@@ -13,6 +13,7 @@
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { useBranding } from '@/composables/useBranding'
 
 withDefaults(defineProps<{ failed?: boolean }>(), { failed: false })

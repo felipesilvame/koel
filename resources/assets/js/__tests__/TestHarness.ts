@@ -17,6 +17,7 @@ import { noop } from '@/utils/helpers'
 import { deepMerge, setPropIfNotExists } from '@/__tests__/utils'
 import { eventBus } from '@/utils/eventBus'
 import { cache } from '@/services/cache'
+import { i18n } from '@/i18n'
 
 class TestHarness {
   public router: Router
@@ -134,6 +135,7 @@ class TestHarness {
             components: {
               Icon: this.stub('Icon'),
             },
+            plugins: [i18n],
           },
         },
         this.supplyRequiredProvides(options),

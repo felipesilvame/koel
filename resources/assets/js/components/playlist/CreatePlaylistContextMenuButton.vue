@@ -5,12 +5,13 @@
     @click.stop.prevent="requestContextMenu"
   >
     <Icon :icon="faCirclePlus" />
-    <span class="sr-only">Create a new playlist or folder</span>
+    <span class="sr-only">{{ t('playlists.create_menu_button') }}</span>
   </button>
 </template>
 
 <script lang="ts" setup>
 import { faCirclePlus } from '@fortawesome/free-solid-svg-icons'
+import { t } from '@/i18n'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { defineAsyncComponent } from '@/utils/helpers'
 

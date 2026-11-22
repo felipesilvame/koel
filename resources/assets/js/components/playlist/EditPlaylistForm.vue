@@ -1,7 +1,7 @@
 <template>
   <form name="edit-playlist" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>Edit Playlist</h1>
+      <h1>{{ t('playlists.edit') }}</h1>
     </header>
 
     <main class="flex flex-col">
@@ -16,8 +16,8 @@
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('common.actions.save') }}</Btn>
+      <Btn variant="neutral" @click.prevent="maybeClose">{{ t('common.actions.cancel') }}</Btn>
     </footer>
   </form>
 </template>
@@ -26,6 +26,7 @@
 import { pick } from 'lodash-es'
 import { toRaw } from 'vue'
 
+import { t } from '@/i18n'
 import type { UpdatePlaylistData } from '@/stores/playlistStore'
 import { playlistStore } from '@/stores/playlistStore'
 import { useForm } from '@/composables/useForm'
@@ -43,8 +44,8 @@ const close = () => emit('close')
 const { data, loading, handleSubmit, maybeClose } = useForm<UpdatePlaylistData>({
   initialValues: { ...pick(playlist, 'name', 'folder_id', 'description', 'cover'), folder_name: null },
   toast: {
-    loading: 'Saving playlist…',
-    success: 'Playlist updated.',
+    loading: t('playlists.saving'),
+    success: t('playlists.updated'),
   },
   onSubmit: async data => {
     const formData = structuredClone(toRaw(data))

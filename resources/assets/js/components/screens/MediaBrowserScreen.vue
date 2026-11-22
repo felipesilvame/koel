@@ -2,14 +2,14 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :disabled="loading">
-        Media Browser
+        {{ t('nav.screens.media_browser') }}
 
         <template #meta>
           <div class="flex items-center gap-2 mt-2">
             <Breadcrumbs ref="breadcrumbs" :current="currentFolder" :ancestors class="flex-1" />
             <Btn size="small" variant="ghost" @click.prevent="refresh">
               <Icon :icon="faRotateRight" />
-              <span class="sr-only">Reload</span>
+              <span class="sr-only">{{ t('common.actions.reload') }}</span>
             </Btn>
           </div>
         </template>
@@ -17,7 +17,7 @@
     </template>
 
     <ScreenEmptyState v-if="libraryEmpty">
-      No files found.
+      {{ t('library.media_browser.no_files') }}
       <EmptyLibraryHint />
     </ScreenEmptyState>
 
@@ -32,13 +32,18 @@
         @open-parent-folder="openParentFolder"
       />
 
-      <MediaListViewSkeleton v-if="shouldShowSkeleton" role="status" aria-busy="true" aria-label="Loading" />
+      <MediaListViewSkeleton
+        v-if="shouldShowSkeleton"
+        role="status"
+        aria-busy="true"
+        :aria-label="t('common.loading')"
+      />
 
       <ScreenEmptyState v-if="noContent">
         <template #icon>
           <Icon :icon="faFolderOpen" class="text-k-fg" />
         </template>
-        This folder is empty.
+        {{ t('library.media_browser.empty_folder') }}
       </ScreenEmptyState>
     </div>
   </ScreenBase>
@@ -48,6 +53,7 @@
 import { faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import { faFolderOpen } from '@fortawesome/free-regular-svg-icons'
 import { computed, nextTick, ref } from 'vue'
+import { t } from '@/i18n'
 import { commonStore } from '@/stores/commonStore'
 import { useRouter } from '@/composables/useRouter'
 import { mediaBrowser } from '@/services/mediaBrowser'

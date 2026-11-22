@@ -6,14 +6,15 @@
       :disabled="loading"
       class="rounded-r-none!"
       name="license"
-      placeholder="Enter your license key"
+      :placeholder="t('settings.plus.license_placeholder')"
       required
     />
-    <Btn :disabled="loading" class="rounded-l-none!" type="submit">Activate</Btn>
+    <Btn :disabled="loading" class="rounded-l-none!" type="submit">{{ t('settings.plus.activate') }}</Btn>
   </form>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { plusService } from '@/services/plusService'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { forceReloadWindow } from '@/utils/helpers'
@@ -29,11 +30,11 @@ const { data, loading, handleSubmit } = useForm<{ licenseKey: string }>({
     licenseKey: '',
   },
   toast: {
-    loading: 'Activating…',
+    loading: t('settings.plus.activating'),
   },
   onSubmit: async ({ licenseKey }) => await plusService.activateLicense(licenseKey),
   onSuccess: async () => {
-    await showSuccessDialog('Thanks for purchasing Koel Plus! Koel will now refresh to activate the changes.')
+    await showSuccessDialog(t('settings.plus.thanks'))
     forceReloadWindow()
   },
 })

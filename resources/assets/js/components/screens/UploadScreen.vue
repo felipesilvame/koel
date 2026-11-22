@@ -1,7 +1,7 @@
 <template>
   <ScreenBase>
     <template #header>
-      <ScreenHeader layout="collapsed"> Upload Media </ScreenHeader>
+      <ScreenHeader layout="collapsed">{{ t('nav.screens.upload') }}</ScreenHeader>
     </template>
 
     <div
@@ -22,7 +22,7 @@
             data-testid="upload-stop-all-btn"
             @click="stopAll"
           >
-            Stop All
+            {{ t('library.upload.stop_all') }}
           </Btn>
         </UploadSummary>
 
@@ -62,9 +62,11 @@
           </VirtualScroller>
 
           <footer v-if="currentFilter === 'errored' && filterCounts.errored" class="flex justify-end gap-1.5">
-            <Btn size="small" variant="success" data-testid="upload-retry-all-btn" @click="retryAll">Retry All</Btn>
+            <Btn size="small" variant="success" data-testid="upload-retry-all-btn" @click="retryAll">{{
+              t('library.upload.retry_all')
+            }}</Btn>
             <Btn size="small" variant="neutral" data-testid="upload-remove-all-btn" @click="removeFailedEntries">
-              Remove Failed
+              {{ t('library.upload.remove_failed') }}
             </Btn>
           </footer>
         </div>
@@ -75,11 +77,11 @@
           <Icon :icon="faUpload" />
         </template>
 
-        {{ canDropFolders ? 'Drop files or folders to upload' : 'Drop files to upload' }}
+        {{ canDropFolders ? t('library.upload.drop_files_or_folders') : t('library.upload.drop_files') }}
 
         <span class="secondary block">
           <a class="block relative text-k-fg-70! hover:text-k-fg!" role="button">
-            or click here to select songs
+            {{ t('library.upload.click_to_select') }}
             <input
               :accept="acceptAttribute"
               class="absolute opacity-0 w-full h-full z-2 cursor-pointer left-0 top-0"
@@ -97,7 +99,7 @@
       <template #icon>
         <Icon :icon="faWarning" />
       </template>
-      No media path set.
+      {{ t('library.upload.no_media_path') }}
     </ScreenEmptyState>
   </ScreenBase>
 </template>
@@ -106,6 +108,8 @@
 import { faUpload, faWarning } from '@fortawesome/free-solid-svg-icons'
 import { computed, defineAsyncComponent, ref, toRef, onMounted, watch } from 'vue'
 
+import { t } from '@/i18n'
+import type { MessageKey } from '@/i18n/types'
 import { isDirectoryReadingSupported as canDropFolders } from '@/utils/supports'
 import { acceptedExtensions } from '@/utils/mediaHelper'
 import { uploadService } from '@/services/uploadService'
@@ -128,12 +132,12 @@ const UploadItem = defineAsyncComponent(() => import('@/components/ui/upload/Upl
 type FileFilter = 'in-progress' | 'done' | 'skipped' | 'errored'
 type UploadFilter = FileFilter | 'duplicated'
 
-const FILTER_LABELS: Record<UploadFilter, string> = {
-  'in-progress': 'In Progress',
-  done: 'Done',
-  skipped: 'Skipped',
-  errored: 'Errored',
-  duplicated: 'Duplicated',
+const FILTER_LABELS: Record<UploadFilter, MessageKey> = {
+  'in-progress': 'library.upload.filters.in_progress',
+  done: 'library.upload.filters.done',
+  skipped: 'library.upload.filters.skipped',
+  errored: 'library.upload.filters.errored',
+  duplicated: 'library.upload.filters.duplicated',
 }
 
 const FILTER_STATUSES: Record<FileFilter, UploadStatus[]> = {
@@ -165,7 +169,7 @@ const visibleFiles = computed(() =>
 const filterOptions = computed(() =>
   (Object.keys(FILTER_LABELS) as UploadFilter[]).map(filter => ({
     value: filter,
-    label: FILTER_LABELS[filter],
+    label: t(FILTER_LABELS[filter]),
     testId: `upload-filter-${filter}`,
   })),
 )
@@ -217,7 +221,7 @@ const removeFailedEntries = () => uploadService.removeFailed()
 const { showConfirmDialog } = useDialogBox()
 
 const stopAll = async () => {
-  if (await showConfirmDialog('Stop all uploads?')) {
+  if (await showConfirmDialog(t('library.upload.confirm_stop_all'))) {
     uploadService.stopAll()
   }
 }

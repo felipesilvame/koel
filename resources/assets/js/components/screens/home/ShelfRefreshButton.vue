@@ -1,12 +1,13 @@
 <template>
   <Btn size="small" variant="ghost" rounded :disabled="refreshing" @click.prevent="refreshShelf">
     <Icon :icon="faRotateRight" :class="{ 'animate-spin': refreshing }" />
-    <span class="sr-only">Refresh</span>
+    <span class="sr-only">{{ t('library.list_controls.refresh') }}</span>
   </Btn>
 </template>
 
 <script lang="ts" setup>
 import { faRotateRight } from '@fortawesome/free-solid-svg-icons'
+import { t } from '@/i18n'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 
 import Btn from '@/components/ui/form/Btn.vue'

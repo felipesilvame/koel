@@ -1,18 +1,19 @@
 <template>
   <template v-if="isCurrentScreen('Queue')">
     <Separator />
-    <MenuItem @click="removeFromQueue">Remove from Queue</MenuItem>
+    <MenuItem @click="removeFromQueue">{{ t('library.context.remove_from_queue') }}</MenuItem>
     <Separator />
   </template>
 
   <template v-if="isCurrentScreen('Favorites')">
     <Separator />
-    <MenuItem @click="removeFromFavorites">Remove from Favorites</MenuItem>
+    <MenuItem @click="removeFromFavorites">{{ t('library.context.remove_from_favorites') }}</MenuItem>
   </template>
 </template>
 
 <script lang="ts" setup>
 import { toRefs } from 'vue'
+import { t } from '@/i18n'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { usePlayableMenuMethods } from '@/composables/usePlayableMenuMethods'
 import { useRouter } from '@/composables/useRouter'

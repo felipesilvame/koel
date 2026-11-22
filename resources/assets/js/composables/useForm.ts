@@ -1,6 +1,7 @@
 import type { Reactive } from 'vue'
-import { reactive, ref, toRaw } from 'vue'
+import { reactive, ref, toRaw, toValue } from 'vue'
 import { isEqual } from 'lodash-es'
+import { t } from '@/i18n'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { getHttpErrorMessage, useErrorHandler } from '@/composables/useErrorHandler'
 import { useMessageToaster } from '@/composables/useMessageToaster'
@@ -17,7 +18,7 @@ interface UseFormConfig<T extends Record<string, any>> {
   validator?: (data: Reactive<T>) => MaybePromise<boolean>
   isPristine?: (originalData: T, currentData: Reactive<T>) => MaybePromise<boolean>
   toast?: {
-    loading: string
+    loading: string | (() => string)
     success?: string | ((result: any) => string)
   }
   onClose?: () => void
@@ -37,7 +38,7 @@ export const useForm = <T extends Record<string, any>>(config: UseFormConfig<T>)
   const confirmDiscard = config.onClose ? useDialogBox().showConfirmDialog : undefined
 
   const maybeClose = async () => {
-    if ((await isPristine()) || (await confirmDiscard?.(config.discardConfirmation ?? 'Discard all changes?'))) {
+    if ((await isPristine()) || (await confirmDiscard?.(config.discardConfirmation ?? t('common.discard_changes')))) {
       config.onClose?.()
     }
   }
@@ -86,7 +87,7 @@ export const useForm = <T extends Record<string, any>>(config: UseFormConfig<T>)
     }
 
     loading.value = true
-    const toastId = config.toast ? toastLoading(config.toast.loading) : null
+    const toastId = config.toast ? toastLoading(toValue(config.toast.loading)) : null
 
     try {
       const result = await config.onSubmit(data)

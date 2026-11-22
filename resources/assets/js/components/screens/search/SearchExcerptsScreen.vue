@@ -2,10 +2,12 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader layout="collapsed">
-        <span v-if="q"
-          >Searching for <span class="font-thin">{{ q }}</span></span
-        >
-        <span v-else>Search</span>
+        <i18n-t v-if="q" keypath="library.search.searching_for" scope="global" tag="span">
+          <template #query>
+            <span class="font-thin">{{ q }}</span>
+          </template>
+        </i18n-t>
+        <span v-else>{{ t('nav.screens.search') }}</span>
       </ScreenHeader>
     </template>
 
@@ -36,8 +38,8 @@
       <template #icon>
         <Icon :icon="faSearch" />
       </template>
-      Find songs, artists, and albums,
-      <span class="secondary block">all in one place.</span>
+      {{ t('library.search.prompt') }}
+      <span class="secondary block">{{ t('library.search.prompt_secondary') }}</span>
     </ScreenEmptyState>
   </ScreenBase>
 </template>
@@ -46,6 +48,7 @@
 import { faSearch } from '@fortawesome/free-solid-svg-icons'
 import { intersectionBy } from 'lodash-es'
 import { ref, toRef } from 'vue'
+import { t } from '@/i18n'
 import { eventBus } from '@/utils/eventBus'
 import { searchStore } from '@/stores/searchStore'
 import { commonStore } from '@/stores/commonStore'

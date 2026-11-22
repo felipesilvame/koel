@@ -1,25 +1,25 @@
 <template>
-  <MenuItem v-if="allowEdit" @click="openEditForm">Edit…</MenuItem>
-  <MenuItem v-if="downloadable" @click="download">Download</MenuItem>
+  <MenuItem v-if="allowEdit" @click="openEditForm">{{ t('common.actions.edit_ellipsis') }}</MenuItem>
+  <MenuItem v-if="downloadable" @click="download">{{ t('common.actions.download') }}</MenuItem>
   <MenuItem v-if="canToggleOffline" @click="toggleOffline">
-    {{ allCached ? 'Remove Offline Versions' : 'Make Available Offline' }}
+    {{ allCached ? t('library.offline.remove') : t('library.offline.make_available') }}
   </MenuItem>
 
   <template v-if="canBeRemovedFromPlaylist">
     <Separator />
-    <MenuItem @click="removePlayablesFromPlaylist">Remove from Playlist</MenuItem>
+    <MenuItem @click="removePlayablesFromPlaylist">{{ t('library.context.remove_from_playlist') }}</MenuItem>
   </template>
 
   <template v-if="allowEdit">
     <Separator />
-    <MenuItem @click="deleteFromFilesystem">Delete from Filesystem</MenuItem>
+    <MenuItem @click="deleteFromFilesystem">{{ t('library.context.delete_from_filesystem') }}</MenuItem>
   </template>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t, tc } from '@/i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
-import { pluralize } from '@/utils/formatters'
 import { eventBus } from '@/utils/eventBus'
 import { logger } from '@/utils/logger'
 import { getPlayableCollectionContentType } from '@/utils/typeGuards'
@@ -95,15 +95,15 @@ const removePlayablesFromPlaylist = () =>
 
 const deleteFromFilesystem = () =>
   trigger(async () => {
-    if (!(await showConfirmDialog('Delete selected playable(s) from the filesystem? This action is NOT reversible!'))) {
+    if (!(await showConfirmDialog(t('library.context.confirm_delete_from_filesystem')))) {
       return
     }
 
     const deleting = playableStore.deleteSongsFromFilesystem(props.playables as Song[])
 
     toastPromise(deleting, {
-      loading: 'Deleting…',
-      success: `Deleted ${pluralize(props.playables, 'song')} from the filesystem.`,
+      loading: t('common.deleting'),
+      success: tc('library.context.deleted_from_filesystem', props.playables.length),
       error: getHttpErrorMessage,
     })
 

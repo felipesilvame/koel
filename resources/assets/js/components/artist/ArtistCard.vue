@@ -17,7 +17,7 @@
       </a>
     </template>
     <template #meta>
-      <LinkButton @click.prevent="shuffle"> Shuffle </LinkButton>
+      <LinkButton @click.prevent="shuffle">{{ t('common.actions.shuffle') }}</LinkButton>
       <MoreActionsButton @click="requestContextMenu" />
     </template>
   </BaseCard>
@@ -25,6 +25,7 @@
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { artistStore } from '@/stores/artistStore'
 import { playableStore } from '@/stores/playableStore'
@@ -55,7 +56,7 @@ const showing = computed(() => artistStore.isStandard(artist.value))
 const shuffle = () =>
   playCollection(() => playableStore.fetchSongsForArtist(artist.value), {
     shuffle: true,
-    emptyMessage: 'The artist has no songs.',
+    emptyMessage: t('library.artists.empty'),
   })
 
 const toggleFavorite = () => artistStore.toggleFavorite(artist.value)

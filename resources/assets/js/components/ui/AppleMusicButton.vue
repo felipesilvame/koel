@@ -20,12 +20,13 @@
         stroke-width="1"
       />
     </svg>
-    <span class="sr-only">Preview and buy this song on Apple Music</span>
+    <span class="sr-only">{{ t('player.apple_music') }}</span>
   </a>
 </template>
 
 <script lang="ts" setup>
 import { toRefs } from 'vue'
+import { t } from '@/i18n'
 
 const props = defineProps<{ url: string }>()
 const { url } = toRefs(props)

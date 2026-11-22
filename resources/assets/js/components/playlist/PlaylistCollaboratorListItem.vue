@@ -9,15 +9,17 @@
       {{ collaborator.name }}
       <span v-if="collaborator.id === currentUser.id" v-koel-tooltip class="text-k-highlight ml-1">
         <Icon :icon="faCircleCheck" />
-        <span class="sr-only">This is you!</span>
+        <span class="sr-only">{{ t('playlists.collaboration.you') }}</span>
       </span>
     </span>
     <span class="role text-right flex-[0_0_104px] uppercase">
-      <span v-if="role === 'owner'" class="owner">Owner</span>
-      <span v-else class="contributor">Contributor</span>
+      <span v-if="role === 'owner'" class="owner">{{ t('playlists.collaboration.owner') }}</span>
+      <span v-else class="contributor">{{ t('playlists.collaboration.contributor') }}</span>
     </span>
     <span v-if="manageable" class="actions flex-[0_0_72px] text-right">
-      <Btn size="small" variant="destructive" v-if="removable" @click.prevent="emit('remove')">Remove</Btn>
+      <Btn size="small" variant="destructive" v-if="removable" @click.prevent="emit('remove')">{{
+        t('common.actions.remove')
+      }}</Btn>
     </span>
   </li>
 </template>
@@ -25,6 +27,7 @@
 <script lang="ts" setup>
 import { faCircleCheck } from '@fortawesome/free-solid-svg-icons'
 import { toRefs } from 'vue'
+import { t } from '@/i18n'
 import { useAuthorization } from '@/composables/useAuthorization'
 
 import Btn from '@/components/ui/form/Btn.vue'

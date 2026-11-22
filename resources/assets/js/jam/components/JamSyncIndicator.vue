@@ -14,6 +14,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { useRouter } from '@/composables/useRouter'
 import { useJamSyncStatus } from '@/jam/composables/useJamSyncStatus'
 import { jamPlayer } from '@/jam/services/jamPlayer'
@@ -29,27 +30,39 @@ const { status } = useJamSyncStatus()
 const label = computed(() => {
   switch (status.value) {
     case 'detached':
-      return 'Not live · Sync'
+      return t('features.jam.sync.detached')
     case 'blocked':
-      return 'Tap to listen'
+      return t('features.jam.sync.blocked')
     case 'offline':
-      return 'Jam · no live link'
+      return t('features.jam.sync.offline')
     case 'syncing':
-      return 'Jam · syncing'
+      return t('features.jam.sync.syncing')
     default:
-      return jamStore.state.roundTripMs === null ? 'Jam' : `Jam · ${jamStore.state.roundTripMs} ms`
+      return jamStore.state.roundTripMs === null
+        ? 'Jam'
+        : t('features.jam.sync.round_trip', { ms: jamStore.state.roundTripMs })
   }
 })
 
 const description = computed(() => {
   if (status.value === 'detached') {
-    return 'You are listening on your own. Click to sync with the Jam again.'
+    return t('features.jam.sync.detached_description')
   }
 
-  const roundTrip = jamStore.state.roundTripMs === null ? 'unknown' : `${jamStore.state.roundTripMs} ms`
-  const drift = jamStore.state.driftMs === null ? 'n/a' : `${jamStore.state.driftMs} ms`
+  const roundTrip =
+    jamStore.state.roundTripMs === null
+      ? t('features.jam.sync.unknown')
+      : t('features.jam.sync.milliseconds', { ms: jamStore.state.roundTripMs })
+  const drift =
+    jamStore.state.driftMs === null
+      ? t('features.jam.sync.not_available')
+      : t('features.jam.sync.milliseconds', { ms: jamStore.state.driftMs })
 
-  return `Jam sync: ${status.value}. Round trip ${roundTrip}, drift ${drift}.`
+  return t('features.jam.sync.description', {
+    status: t(`features.jam.sync.statuses.${status.value}`),
+    roundTrip,
+    drift,
+  })
 })
 
 const onClick = async () => {

@@ -1,7 +1,7 @@
 <template>
   <span
     role="radiogroup"
-    :aria-label="`Rating: ${currentRating} of 5 stars`"
+    :aria-label="t('common.rating.current', { rating: currentRating })"
     class="inline-flex items-center gap-0.5"
     @mouseleave="hover = 0"
   >
@@ -32,6 +32,7 @@ import type { Reactive } from 'vue'
 import { faStar } from '@fortawesome/free-solid-svg-icons'
 import { faStar as faEmptyStar } from '@fortawesome/free-regular-svg-icons'
 import { computed, ref, useId } from 'vue'
+import { t } from '@/i18n'
 import { albumStore } from '@/stores/albumStore'
 import { artistStore } from '@/stores/artistStore'
 import { playableStore } from '@/stores/playableStore'
@@ -53,7 +54,8 @@ const groupName = `rating-${useId()}`
 
 const currentRating = computed(() => props.rateable?.rating ?? props.rating ?? 0)
 
-const labelFor = (star: number) => (currentRating.value === star ? 'Remove rating' : `Rate ${star} of 5`)
+const labelFor = (star: number) =>
+  currentRating.value === star ? t('common.rating.remove') : t('common.rating.rate', { stars: star })
 
 const persist = (entity: Rateable, value: number) => {
   if (entity.type === 'songs') {

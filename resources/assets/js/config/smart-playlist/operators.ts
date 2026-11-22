@@ -1,59 +1,83 @@
+import { t } from '@/i18n'
+
 export const is: SmartPlaylistOperator = {
   operator: 'is',
-  label: 'is',
+  get label() {
+    return t('playlists.rules.operators.is')
+  },
 }
 
 export const isNot: SmartPlaylistOperator = {
   operator: 'isNot',
-  label: 'is not',
+  get label() {
+    return t('playlists.rules.operators.is_not')
+  },
 }
 
 export const contains: SmartPlaylistOperator = {
   operator: 'contains',
-  label: 'contains',
+  get label() {
+    return t('playlists.rules.operators.contains')
+  },
 }
 
 export const notContain: SmartPlaylistOperator = {
   operator: 'notContain',
-  label: 'does not contain',
+  get label() {
+    return t('playlists.rules.operators.does_not_contain')
+  },
 }
 
 export const isBetween: SmartPlaylistOperator = {
   operator: 'isBetween',
-  label: 'is between',
+  get label() {
+    return t('playlists.rules.operators.is_between')
+  },
   inputs: 2,
 }
 
 export const isGreaterThan: SmartPlaylistOperator = {
   operator: 'isGreaterThan',
-  label: 'is greater than',
+  get label() {
+    return t('playlists.rules.operators.is_greater_than')
+  },
 }
 
 export const isLessThan: SmartPlaylistOperator = {
   operator: 'isLessThan',
-  label: 'is less than',
+  get label() {
+    return t('playlists.rules.operators.is_less_than')
+  },
 }
 
 export const beginsWith: SmartPlaylistOperator = {
   operator: 'beginsWith',
-  label: 'begins with',
+  get label() {
+    return t('playlists.rules.operators.begins_with')
+  },
 }
 
 export const endsWith: SmartPlaylistOperator = {
   operator: 'endsWith',
-  label: 'ends with',
+  get label() {
+    return t('playlists.rules.operators.ends_with')
+  },
 }
 
 export const inLast: SmartPlaylistOperator = {
   operator: 'inLast',
-  label: 'in the last',
+  get label() {
+    return t('playlists.rules.operators.in_last')
+  },
   type: 'number', // overriding
   unit: 'days',
 }
 
 export const notInLast: SmartPlaylistOperator = {
   operator: 'notInLast',
-  label: 'not in the last',
+  get label() {
+    return t('playlists.rules.operators.not_in_last')
+  },
   type: 'number', // overriding
   unit: 'days',
 }

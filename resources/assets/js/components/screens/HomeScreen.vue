@@ -13,7 +13,7 @@
             @click="openReorderModal"
           >
             <ListChevronsUpDownIcon class="w-5 h-5" />
-            <span class="sr-only">Reorder home blocks</span>
+            <span class="sr-only">{{ t('library.home.reorder') }}</span>
           </button>
         </template>
       </ScreenHeader>
@@ -23,7 +23,7 @@
       <template #icon>
         <Icon :icon="faVolumeOff" />
       </template>
-      No songs found.
+      {{ t('library.home.no_songs') }}
       <EmptyLibraryHint />
     </ScreenEmptyState>
 
@@ -47,6 +47,8 @@ import { ListChevronsUpDownIcon } from 'lucide-vue-next'
 import { sample } from 'lodash-es'
 import type { Component } from 'vue'
 import { computed, defineAsyncComponent, ref } from 'vue'
+import { t } from '@/i18n'
+import type { MessageKey } from '@/i18n/types'
 import { eventBus } from '@/utils/eventBus'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
@@ -79,80 +81,112 @@ export interface HomeBlock {
 
 const blocks = computed(() =>
   applyFilters<HomeBlock[]>(Filter.HOME_BLOCKS, [
-    { id: 'recently-played-songs', label: 'Recently Played', component: RecentlyPlayedPlayables },
+    {
+      id: 'recently-played-songs',
+      label: t('library.home.blocks.recently_played'),
+      component: RecentlyPlayedPlayables,
+    },
     {
       id: 'recently-added-albums',
-      label: 'Latest Albums',
+      label: t('library.home.blocks.latest_albums'),
       component: AlbumArtistShelf,
-      props: { header: 'Latest Albums', stateKey: 'recentlyAddedAlbums', emptyText: 'No albums added yet.' },
+      props: {
+        header: t('library.home.blocks.latest_albums'),
+        stateKey: 'recentlyAddedAlbums',
+        emptyText: t('library.home.blocks.latest_albums_empty'),
+      },
     },
-    { id: 'similar-songs', label: 'You Might Also Like', component: SimilarSongs },
+    { id: 'similar-songs', label: t('library.home.blocks.similar_songs'), component: SimilarSongs },
     {
       id: 'most-played-albums',
-      label: 'Top Albums',
+      label: t('library.home.blocks.top_albums'),
       component: AlbumArtistShelf,
-      props: { header: 'Top Albums', stateKey: 'mostPlayedAlbums', emptyText: 'No albums found.' },
+      props: {
+        header: t('library.home.blocks.top_albums'),
+        stateKey: 'mostPlayedAlbums',
+        emptyText: t('library.albums.none'),
+      },
     },
     {
       id: 'most-played-songs',
-      label: 'Most Played',
+      label: t('library.home.blocks.most_played'),
       component: PlayableShelf,
-      props: { header: 'Most Played', stateKey: 'mostPlayedSongs', emptyText: 'Nothing played as of late.' },
+      props: {
+        header: t('library.home.blocks.most_played'),
+        stateKey: 'mostPlayedSongs',
+        emptyText: t('library.home.blocks.most_played_empty'),
+      },
     },
     {
       id: 'most-played-artists',
-      label: 'Top Artists',
+      label: t('library.home.blocks.top_artists'),
       component: AlbumArtistShelf,
-      props: { header: 'Top Artists', stateKey: 'mostPlayedArtists', emptyText: 'No artists found.' },
+      props: {
+        header: t('library.home.blocks.top_artists'),
+        stateKey: 'mostPlayedArtists',
+        emptyText: t('library.artists.none'),
+      },
     },
     {
       id: 'recently-added-songs',
-      label: 'New Songs',
+      label: t('library.home.blocks.new_songs'),
       component: PlayableShelf,
-      props: { header: 'New Songs', stateKey: 'recentlyAddedSongs', emptyText: 'No songs available.' },
+      props: {
+        header: t('library.home.blocks.new_songs'),
+        stateKey: 'recentlyAddedSongs',
+        emptyText: t('playlists.no_songs'),
+      },
     },
     {
       id: 'recently-added-artists',
-      label: 'New Artists',
+      label: t('library.home.blocks.new_artists'),
       component: AlbumArtistShelf,
-      props: { header: 'New Artists', stateKey: 'recentlyAddedArtists', emptyText: 'No new artists.' },
+      props: {
+        header: t('library.home.blocks.new_artists'),
+        stateKey: 'recentlyAddedArtists',
+        emptyText: t('library.home.blocks.new_artists_empty'),
+      },
     },
     {
       id: 'least-played-songs',
-      label: 'Hidden Gems',
+      label: t('library.home.blocks.hidden_gems'),
       component: PlayableShelf,
-      props: { header: 'Hidden Gems', stateKey: 'leastPlayedSongs', emptyText: 'No songs to rediscover.' },
+      props: {
+        header: t('library.home.blocks.hidden_gems'),
+        stateKey: 'leastPlayedSongs',
+        emptyText: t('library.home.blocks.hidden_gems_empty'),
+      },
     },
     {
       id: 'random-songs',
-      label: 'Random Songs',
+      label: t('library.home.blocks.random_songs'),
       component: PlayableShelf,
       props: {
-        header: 'Random Songs',
+        header: t('library.home.blocks.random_songs'),
         stateKey: 'randomSongs',
-        emptyText: 'No songs available.',
+        emptyText: t('playlists.no_songs'),
         refresh: () => overviewStore.refreshRandomSongs(),
       },
     },
     {
       id: 'random-albums',
-      label: 'Random Albums',
+      label: t('library.home.blocks.random_albums'),
       component: AlbumArtistShelf,
       props: {
-        header: 'Random Albums',
+        header: t('library.home.blocks.random_albums'),
         stateKey: 'randomAlbums',
-        emptyText: 'No albums yet.',
+        emptyText: t('library.home.blocks.no_albums_yet'),
         refresh: () => overviewStore.refreshRandomAlbums(),
       },
     },
     {
       id: 'random-artists',
-      label: 'Random Artists',
+      label: t('library.home.blocks.random_artists'),
       component: AlbumArtistShelf,
       props: {
-        header: 'Random Artists',
+        header: t('library.home.blocks.random_artists'),
         stateKey: 'randomArtists',
-        emptyText: 'No artists yet.',
+        emptyText: t('library.home.blocks.no_artists_yet'),
         refresh: () => overviewStore.refreshRandomArtists(),
       },
     },
@@ -161,19 +195,19 @@ const blocks = computed(() =>
 
 const { openModal } = useModal()
 
-const greetings = [
-  'Oh hai!',
-  'Hey, %s!',
-  'Howdy, %s!',
-  'Yo!',
-  'How’s it going, %s?',
-  'Sup, %s?',
-  'How’s life, %s?',
-  'How’s your day, %s?',
-  'How have you been, %s?',
+const greetings: MessageKey[] = [
+  'library.home.greetings.oh_hai',
+  'library.home.greetings.hey',
+  'library.home.greetings.howdy',
+  'library.home.greetings.yo',
+  'library.home.greetings.hows_it_going',
+  'library.home.greetings.sup',
+  'library.home.greetings.hows_life',
+  'library.home.greetings.hows_your_day',
+  'library.home.greetings.how_have_you_been',
 ]
 
-const greeting = computed(() => (userStore.current ? sample(greetings)!.replace('%s', userStore.current.name) : ''))
+const greeting = computed(() => (userStore.current ? t(sample(greetings)!, { name: userStore.current.name }) : ''))
 const libraryEmpty = computed(() => commonStore.state.song_length === 0)
 
 const loading = ref(false)

@@ -1,7 +1,9 @@
 <template>
   <SideSheetButton v-koel-tooltip.left @click.prevent="openAboutKoelModal">
     <Icon :icon="faInfoCircle" />
-    <span class="sr-only">{{ shouldNotifyNewVersion ? 'New version available!' : `About ${appName}` }}</span>
+    <span class="sr-only">{{
+      shouldNotifyNewVersion ? t('nav.profile_menu.new_version') : t('nav.profile_menu.about', { app: appName })
+    }}</span>
     <span
       v-if="shouldNotifyNewVersion"
       class="absolute w-[10px] aspect-square right-px top-px rounded-full bg-k-highlight"
@@ -12,6 +14,7 @@
 
 <script lang="ts" setup>
 import { faInfoCircle } from '@fortawesome/free-solid-svg-icons'
+import { t } from '@/i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useNewVersionNotification } from '@/composables/useNewVersionNotification'
 import { useBranding } from '@/composables/useBranding'

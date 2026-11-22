@@ -14,13 +14,13 @@
     >
       <a
         :href="url('genres.show', { id: genre.id })"
-        :title="genre.name || 'No Genre'"
+        :title="genre.name || t('library.genres.none')"
         class="flex flex-col justify-end h-full p-4 bg-k-fg-3"
       >
         <span class="text-2xl truncate font-normal text-k-fg-90" :class="genre.name || 'italic'">
-          {{ genre.name || 'No Genre' }}
+          {{ genre.name || t('library.genres.none') }}
         </span>
-        <span class="text-k-fg-70 text-lg">{{ pluralize(genre.song_count, 'song') }}</span>
+        <span class="text-k-fg-70 text-lg">{{ tc('common.counts.songs', genre.song_count) }}</span>
       </a>
     </WithGradientBorder>
   </li>
@@ -28,7 +28,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { pluralize, textToHsl } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
+import { textToHsl } from '@/utils/formatters'
 import { useRouter } from '@/composables/useRouter'
 import { useDraggable } from '@/composables/useDragAndDrop'
 import { useContextMenu } from '@/composables/useContextMenu'

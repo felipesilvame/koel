@@ -6,6 +6,7 @@
 import { RocketIcon } from 'lucide-vue-next'
 import { onBeforeUnmount, onMounted } from 'vue'
 import { useEventListener } from '@vueuse/core'
+import { t } from '@/i18n'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { forceReloadWindow } from '@/utils/helpers'
 import { isNewerVersionDeployed } from '@/utils/deployment'
@@ -22,9 +23,9 @@ const showNotice = () => {
   shown = true
 
   toastInfo({
-    content: 'Koel has been updated.',
+    content: t('common.app_updated'),
     icon: RocketIcon,
-    actions: [{ label: 'Reload', handler: forceReloadWindow, primary: true }],
+    actions: [{ label: t('common.actions.reload'), handler: forceReloadWindow, primary: true }],
     onDismiss: () => (shown = false),
   })
 }

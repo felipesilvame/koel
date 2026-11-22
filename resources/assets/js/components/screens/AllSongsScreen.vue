@@ -2,14 +2,14 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :disabled="loading" :layout="songs.length ? 'expanded' : 'collapsed'">
-        All Songs
+        {{ t('nav.screens.songs') }}
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails />
         </template>
 
         <template v-if="totalSongCount" #meta>
-          <span>{{ pluralize(totalSongCount, 'song') }}</span>
+          <span>{{ tc('common.counts.songs', totalSongCount) }}</span>
           <span>{{ totalDuration }}</span>
         </template>
 
@@ -27,7 +27,13 @@
       </ScreenHeader>
     </template>
 
-    <SongListSkeleton v-if="showSkeletons" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <SongListSkeleton
+      v-if="showSkeletons"
+      class="-m-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="t('common.loading')"
+    />
     <template v-else>
       <SongList
         v-if="songs?.length > 0"
@@ -41,8 +47,10 @@
         <template #icon>
           <Icon :icon="faVolumeOff" />
         </template>
-        Your library is empty.
-        <LinkButton v-if="totalSongCount" variant="highlight" @click.prevent="refetchFromStart">Reload</LinkButton>
+        {{ t('library.songs.library_empty') }}
+        <LinkButton v-if="totalSongCount" variant="highlight" @click.prevent="refetchFromStart">{{
+          t('common.actions.reload')
+        }}</LinkButton>
       </ScreenEmptyState>
     </template>
   </ScreenBase>
@@ -51,7 +59,8 @@
 <script lang="ts" setup>
 import { faVolumeOff } from '@fortawesome/free-solid-svg-icons'
 import { computed, onMounted, ref, toRef } from 'vue'
-import { pluralize, secondsToHumanReadable } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
+import { secondsToHumanReadable } from '@/utils/formatters'
 import { commonStore } from '@/stores/commonStore'
 import { queueStore } from '@/stores/queueStore'
 import { playableStore } from '@/stores/playableStore'

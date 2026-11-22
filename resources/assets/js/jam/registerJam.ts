@@ -1,4 +1,5 @@
 import type { Component } from 'vue'
+import { t } from '@/i18n'
 import type { Route } from '@/router'
 import type { BasePlaybackService } from '@/services/BasePlaybackService'
 import { Action, Filter } from '@/config/hooks'
@@ -29,6 +30,7 @@ const JamSidePanel = defineAsyncComponent(() => import('@/jam/components/JamSide
 
 /** The preferences that mean something to someone who only listens. */
 const ANONYMOUS_GUEST_PREFERENCES = [
+  'locale',
   'show_now_playing_notification',
   'transcoding',
   'stream_lossless_when_supported',
@@ -53,7 +55,7 @@ const jamRoutes: Route[] = [
     name: 'jam.join',
     path: '/jam/join/:code?',
     screen: 'Jam',
-    title: 'Join a Jam',
+    title: () => t('features.jam.join.title'),
     constraints: {
       code: JAM_CODE_PATTERN,
     },
@@ -103,11 +105,15 @@ const registerPlaybackInterception = () => {
 const anonymousGuestMenu = (items: ContextMenuAction[]) =>
   items.map(item => {
     if (item.id === 'profile') {
-      return { ...item, label: () => 'Preferences' }
+      return { ...item, label: () => t('features.jam.guest.preferences') }
     }
 
     if (item.id === 'logout') {
-      return { id: 'leave-jam', label: () => 'Leave the Jam', action: () => anonymousGuestSession.leave() }
+      return {
+        id: 'leave-jam',
+        label: () => t('features.jam.leave.leave'),
+        action: () => anonymousGuestSession.leave(),
+      }
     }
 
     return item

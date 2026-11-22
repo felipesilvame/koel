@@ -2,14 +2,14 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :layout="playables.length === 0 ? 'collapsed' : 'expanded'">
-        Your Favorites
+        {{ t('nav.screens.favorites') }}
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails="thumbnails" />
         </template>
 
         <template v-if="playables.length" #meta>
-          <span>{{ pluralize(playables, 'item') }}</span>
+          <span>{{ tc('common.counts.items', playables.length) }}</span>
           <span>{{ duration }}</span>
         </template>
 
@@ -23,14 +23,20 @@
           >
             <Btn v-if="hasMoreActions" variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ t('common.more_actions_title') }}</span>
             </Btn>
           </PlayableListControls>
         </template>
       </ScreenHeader>
     </template>
 
-    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableListSkeleton
+      v-if="loading"
+      class="-m-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="t('common.loading')"
+    />
     <PlayableList
       v-if="playables.length"
       ref="playableList"
@@ -45,11 +51,12 @@
       <template #icon>
         <Icon :icon="faHeartBroken" />
       </template>
-      No favorites yet.
-      <span class="secondary block">
-        Click the&nbsp;
-        <Icon :icon="faHeart" />&nbsp; icon to mark a song as favorite.
-      </span>
+      {{ t('library.favorites.none') }}
+      <i18n-t keypath="library.favorites.hint" scope="global" tag="span" class="secondary block">
+        <template #icon>
+          <Icon :icon="faHeart" />
+        </template>
+      </i18n-t>
     </ScreenEmptyState>
   </ScreenBase>
 </template>
@@ -58,7 +65,7 @@
 import { faEllipsis, faHeartBroken } from '@fortawesome/free-solid-svg-icons'
 import { faHeart } from '@fortawesome/free-regular-svg-icons'
 import { computed, ref, watch } from 'vue'
-import { pluralize } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { commonStore } from '@/stores/commonStore'
 import { playableStore } from '@/stores/playableStore'

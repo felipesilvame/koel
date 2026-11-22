@@ -1,7 +1,9 @@
 <template>
   <section class="h-screen flex flex-col items-center justify-center text-xl uppercase tracking-widest opacity-70">
-    Content not available
+    {{ t('library.embed.unavailable') }}
   </section>
 </template>
 
-<script setup lang="ts"></script>
+<script lang="ts" setup>
+import { t } from '@/i18n'
+</script>

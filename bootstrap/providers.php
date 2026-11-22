@@ -1,5 +1,6 @@
 <?php
 
+use App\I18n\I18nServiceProvider;
 use App\Jam\JamServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\AuthServiceProvider;
@@ -37,4 +38,5 @@ return [
     SocialiteServiceProvider::class,
 
     JamServiceProvider::class,
+    I18nServiceProvider::class,
 ];

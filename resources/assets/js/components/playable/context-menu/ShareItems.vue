@@ -1,18 +1,18 @@
 <template>
   <MenuItem v-if="canShare">
-    Share
+    {{ t('common.actions.share') }}
     <template #subMenuItems>
       <MenuItem v-if="canBeShared" @click="copyUrl">
         <template #icon>
           <Icon :icon="faLink" fixed-width />
         </template>
-        Copy URL
+        {{ t('common.actions.copy_url') }}
       </MenuItem>
       <MenuItem v-if="allowEmbedding" @click="showEmbedModal">
         <template #icon>
           <Icon :icon="faCode" fixed-width />
         </template>
-        Embed…
+        {{ t('common.actions.embed') }}
       </MenuItem>
     </template>
   </MenuItem>
@@ -21,6 +21,7 @@
 <script lang="ts" setup>
 import { faCode, faLink } from '@fortawesome/free-solid-svg-icons'
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { copyText, defineAsyncComponent } from '@/utils/helpers'
 import { isSong } from '@/utils/typeGuards'
 import { commonStore } from '@/stores/commonStore'
@@ -49,7 +50,7 @@ const canShare = computed(() => props.playables.length === 1 && (canBeShared.val
 const copyUrl = () =>
   trigger(async () => {
     await copyText(playableStore.getShareableUrl(playable.value))
-    toastSuccess('URL copied to clipboard.')
+    toastSuccess(t('common.url_copied'))
   })
 
 const showEmbedModal = () =>

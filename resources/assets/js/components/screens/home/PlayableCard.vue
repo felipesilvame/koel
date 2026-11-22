@@ -15,11 +15,11 @@
       <span class="title flex gap-2 items-center truncate">
         <span v-if="cachingOffline" v-koel-tooltip class="opacity-50!">
           <Icon :icon="faSpinner" spin />
-          <span class="sr-only">Caching for offline playback</span>
+          <span class="sr-only">{{ t('library.offline.caching') }}</span>
         </span>
         <span v-else-if="cachingFailed" v-koel-tooltip class="text-k-danger opacity-75!">
           <Icon :icon="faExclamationTriangle" />
-          <span class="sr-only">Error: {{ cachingErrorMessage }}</span>
+          <span class="sr-only">{{ t('library.offline.error', { message: cachingErrorMessage }) }}</span>
         </span>
         <OfflineMark v-else-if="cachedOffline" />
         <span class="truncate">{{ playable.title }}</span>
@@ -45,6 +45,7 @@
 <script lang="ts" setup>
 import { faExclamationTriangle, faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { defineAsyncComponent, getPlayableProp } from '@/utils/helpers'
 import { secondsToHis } from '@/utils/formatters'
 import { isSong } from '@/utils/typeGuards'

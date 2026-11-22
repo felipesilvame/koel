@@ -21,14 +21,14 @@
     </div>
 
     <span class="absolute right-3 top-3 size-10 p-1 bg-k-fg-10 rounded-md">
-      <img :src="logo" alt="Koel's logo" />
+      <img :src="logo" :alt="t('library.embed.logo')" />
     </span>
   </header>
 </template>
 
 <script setup lang="ts">
+import { t, tc } from '@/i18n'
 import { getPlayableProp } from '@/utils/helpers'
-import { pluralize } from '@/utils/formatters'
 import { useBranding } from '@/composables/useBranding'
 
 import Thumbnail from '@/components/embed/widget/EmbedWidgetThumbnail.vue'
@@ -56,10 +56,10 @@ const setAttributes = (_heading: string, _subheading: string) => {
 switch (embed.embeddable_type) {
   case 'album':
     const album = embed.embeddable as Album
-    setAttributes(album.name, `Album by ${album.artist_name}`)
+    setAttributes(album.name, t('library.embed.album_by', { artist: album.artist_name }))
     break
   case 'artist':
-    setAttributes((embed.embeddable as Artist).name, 'Artist')
+    setAttributes((embed.embeddable as Artist).name, t('library.embed.artist'))
     break
   case 'playable':
     const playable = embed.embeddable as Playable
@@ -70,10 +70,13 @@ switch (embed.embeddable_type) {
     break
   case 'playlist':
     const playlist = embed.embeddable as Playlist
-    setAttributes(playlist.name, playlist.description || 'Playlist')
+    setAttributes(playlist.name, playlist.description || t('library.embed.playlist'))
     break
   case 'favorites':
-    setAttributes(`${(embed.embeddable as UserFavorites).owner_name}'s Favorites`, pluralize(embed.playables, 'item'))
+    setAttributes(
+      t('library.embed.favorites_of', { owner: (embed.embeddable as UserFavorites).owner_name }),
+      tc('common.counts.items', embed.playables.length),
+    )
     break
 }
 </script>

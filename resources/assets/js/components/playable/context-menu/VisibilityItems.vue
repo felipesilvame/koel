@@ -9,7 +9,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
-import { pluralize } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
 import { getPlayableCollectionContentType } from '@/utils/typeGuards'
 import { playableStore } from '@/stores/playableStore'
 import { useContextMenu } from '@/composables/useContextMenu'
@@ -31,8 +31,8 @@ const onlySongs = computed(() => getPlayableCollectionContentType(props.playable
 const makePublic = () =>
   trigger(() =>
     toastPromise(playableStore.publicizeSongs(songs.value), {
-      loading: 'Unmarking as private…',
-      success: `Unmarked ${pluralize(songs.value, 'song')} as private.`,
+      loading: t('library.visibility.unmarking'),
+      success: tc('library.visibility.unmarked', songs.value.length),
       error: getHttpErrorMessage,
     }),
   )
@@ -40,15 +40,15 @@ const makePublic = () =>
 const makePrivate = () =>
   trigger(() =>
     toastPromise(playableStore.privatizeSongs(songs.value), {
-      loading: 'Marking as private…',
-      success: `Marked ${pluralize(songs.value, 'song')} as private.`,
+      loading: t('library.visibility.marking'),
+      success: tc('library.visibility.marked', songs.value.length),
       warning: privatizedIds => {
         if (!privatizedIds.length) {
-          return 'Songs cannot be marked as private if they’re part of a collaborative playlist.'
+          return t('library.visibility.none_private')
         }
 
         if (privatizedIds.length < songs.value.length) {
-          return 'Some songs cannot be marked as private as they’re part of a collaborative playlist.'
+          return t('library.visibility.some_private')
         }
       },
       error: getHttpErrorMessage,
@@ -64,13 +64,13 @@ const visibilityActions = computed(() => {
 
   if (visibilities.length === 2) {
     return [
-      { label: 'Unmark as Private', handler: makePublic },
-      { label: 'Mark as Private', handler: makePrivate },
+      { label: t('library.visibility.unmark_private'), handler: makePublic },
+      { label: t('library.visibility.mark_private'), handler: makePrivate },
     ]
   }
 
   return visibilities[0] === 'public'
-    ? [{ label: 'Mark as Private', handler: makePrivate }]
-    : [{ label: 'Unmark as Private', handler: makePublic }]
+    ? [{ label: t('library.visibility.mark_private'), handler: makePrivate }]
+    : [{ label: t('library.visibility.unmark_private'), handler: makePublic }]
 })
 </script>

@@ -1,0 +1,113 @@
+{
+  "shortcuts": {
+    "title": "Keyboard Shortcuts",
+    "groups": {
+      "playback": "Playback",
+      "view": "View",
+      "sound": "Sound",
+      "go_to": "Go to",
+      "lists": "Song Lists",
+      "lists_and_media_browser": "Song Lists and Media Browser"
+    },
+    "keys": {
+      "space": "Space",
+      "shift": "Shift",
+      "enter": "Enter",
+      "backspace": "Backspace"
+    },
+    "play_pause": "Play or pause",
+    "next_previous": "Next/Previous song",
+    "seek": "Forward/Backward 10 seconds",
+    "jump": "Jump to 0–90%",
+    "repeat_mode": "Change repeat mode",
+    "favorite": "Toggle favorite the current song",
+    "visualizer": "Toggle visualizer",
+    "fullscreen": "Toggle fullscreen",
+    "volume": "Volume up/down",
+    "mute": "Mute or unmute",
+    "equalizer": "Open equalizer",
+    "search": "Search",
+    "queue": "Toggle Queue",
+    "home": "Home",
+    "settings": "Settings",
+    "ai": "Toggle AI Assistant",
+    "this_list": "This list",
+    "list_navigate": "Navigate up or down",
+    "list_extend": "Extend the selection",
+    "list_open": "Play, queue or open the selection",
+    "list_select_all": "Select all",
+    "list_parent_folder": "Parent folder"
+  },
+  "screens": {
+    "home": "Home",
+    "not_found": "Not Found",
+    "queue": "Current Queue",
+    "songs": "All Songs",
+    "albums": "Albums",
+    "artists": "Artists",
+    "favorites": "Your Favorites",
+    "recently_played": "Recently Played",
+    "statistics": "Statistics",
+    "offline": "Available Offline",
+    "search": "Search",
+    "upload": "Upload Media",
+    "settings": "Settings",
+    "youtube": "YouTube",
+    "visualizer": "Visualizer",
+    "genres": "Genres",
+    "podcasts": "Podcasts",
+    "radio_stations": "Radio Stations",
+    "ai": "AI Assistant",
+    "media_browser": "Media Browser"
+  },
+  "skip_to_content": "Skip to content",
+  "sidebar": {
+    "your_library": "Your Library",
+    "all_songs": "All Songs",
+    "albums": "Albums",
+    "artists": "Artists",
+    "genres": "Genres",
+    "podcasts": "Podcasts",
+    "radio": "Radio",
+    "statistics": "Statistics",
+    "offline": "Available Offline",
+    "media_browser": "Media Browser",
+    "manage": "Manage",
+    "settings": "Settings",
+    "upload": "Upload",
+    "playlists": "Playlists"
+  },
+  "drag": {
+    "move_into_folder": "Move {item} to {folder}",
+    "move_to_root": "Move {folder} to root",
+    "move_out_of_folder": "Move {playlist} out of {folder}"
+  },
+  "side_sheet": {
+    "ai": "AI Assistant (/)",
+    "log_out": "Log out",
+    "lyrics": "Lyrics",
+    "artist_info": "Artist information",
+    "album_info": "Album information",
+    "youtube": "Related YouTube videos"
+  },
+  "profile_menu": {
+    "settings": "Settings",
+    "log_out": "Log Out",
+    "new_version": "New version available!",
+    "about": "About {app}"
+  },
+  "about": {
+    "edition": "{edition} Edition",
+    "community": "Community",
+    "licensed_to": "Licensed to {name} <{email}>",
+    "license_key": "License key: {key}",
+    "new_version": "A new version of {app} is available ({version})!",
+    "made_by": "Made with ❤️ by {author} and quite a few awesome {contributors}.",
+    "contributors": "contributors",
+    "support": "Loving Koel? Please consider supporting its development via {github} and/or {opencollective}.",
+    "music_by": "Music by"
+  },
+  "support_bar": {
+    "stop_bugging": "Don't bug me again"
+  }
+}

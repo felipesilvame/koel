@@ -20,6 +20,7 @@
 
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useMessageToaster } from '@/composables/useMessageToaster'
@@ -52,7 +53,7 @@ jamNotifier.use(toastInfo)
  * The footer is there from the start, because following the Jam needs its audio element.
  */
 onMounted(async () => {
-  showOverlay({ message: 'Tuning in to the Jam…' })
+  showOverlay({ message: t('features.jam.guest.tuning_in') })
 
   try {
     await anonymousGuestSession.start()

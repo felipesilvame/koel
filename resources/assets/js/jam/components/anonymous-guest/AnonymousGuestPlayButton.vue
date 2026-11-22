@@ -12,6 +12,7 @@
 <script lang="ts" setup>
 import { faPause, faPlay } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref } from 'vue'
+import { t } from '@/i18n'
 import { requireInjection } from '@/utils/helpers'
 import { isRadioStation } from '@/utils/typeGuards'
 import { CurrentStreamableKey } from '@/config/symbols'
@@ -27,10 +28,10 @@ const isRadio = computed(() => Boolean(streamable.value && isRadioStation(stream
 
 const label = computed(() => {
   if (!playing.value) {
-    return 'Listen to the Jam live'
+    return t('features.jam.guest.listen_live')
   }
 
-  return isRadio.value ? 'Turn the radio off' : 'Pause and listen on your own'
+  return isRadio.value ? t('features.jam.guest.stop_radio') : t('features.jam.guest.pause')
 })
 
 /**

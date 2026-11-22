@@ -15,9 +15,9 @@
 
         <template v-if="filteredPlayables.length || playlist.is_collaborative" #meta>
           <CollaboratorsBadge v-if="collaborators.length" :collaborators />
-          <span>{{ pluralize(filteredPlayables, 'item') }}</span>
+          <span>{{ tc('common.counts.items', filteredPlayables.length) }}</span>
           <span v-if="showsFirstSmartPlaylistMatchesOnly" data-testid="smart-playlist-limit-notice">
-            First {{ SMART_PLAYLIST_MATCH_LIMIT }} matches
+            {{ t('playlists.first_matches', { count: SMART_PLAYLIST_MATCH_LIMIT }) }}
           </span>
           <span>{{ duration }}</span>
         </template>
@@ -31,15 +31,21 @@
           >
             <Btn variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ t('common.more_actions_title') }}</span>
             </Btn>
           </PlayableListControls>
         </template>
       </ScreenHeader>
-      <ScreenHeaderSkeleton v-else role="status" aria-busy="true" aria-label="Loading" />
+      <ScreenHeaderSkeleton v-else role="status" aria-busy="true" :aria-label="t('common.loading')" />
     </template>
 
-    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableListSkeleton
+      v-if="loading"
+      class="-m-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="t('common.loading')"
+    />
     <template v-else>
       <PlayableList
         v-if="filteredPlayables.length"
@@ -57,15 +63,18 @@
         </template>
 
         <template v-if="playlist?.is_smart">
-          <p>
-            No songs match the playlist's
-            <LinkButton class="inline" variant="highlight" @click.prevent="editPlaylist">criteria</LinkButton>.
-          </p>
+          <i18n-t keypath="playlists.smart_empty" scope="global" tag="p">
+            <template #criteria>
+              <LinkButton class="inline" variant="highlight" @click.prevent="editPlaylist">{{
+                t('playlists.criteria')
+              }}</LinkButton>
+            </template>
+          </i18n-t>
         </template>
         <template v-else>
-          The playlist is currently empty.
+          {{ t('playlists.currently_empty') }}
           <span class="block secondary">
-            Drag content into its name in the sidebar or use the &quot;Add To…&quot; button to fill it up.
+            {{ t('playlists.fill_hint') }}
           </span>
         </template>
       </ScreenEmptyState>
@@ -77,8 +86,8 @@
 import { faFile } from '@fortawesome/free-regular-svg-icons'
 import { faEllipsis } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref, watch } from 'vue'
+import { t, tc } from '@/i18n'
 import { eventBus } from '@/utils/eventBus'
-import { pluralize } from '@/utils/formatters'
 import { playlistStore } from '@/stores/playlistStore'
 import { playableStore } from '@/stores/playableStore'
 import { playlistCollaborationService } from '@/services/playlistCollaborationService'

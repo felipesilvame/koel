@@ -1,5 +1,6 @@
 import type { ZipWriter } from '@zip.js/zip.js'
 import { reactive } from 'vue'
+import { t } from '@/i18n'
 import { authService } from '@/services/authService'
 
 export class ZipTooLargeError extends Error {}
@@ -208,7 +209,7 @@ export const zipDownloadService = {
       }
 
       this.state.status = 'failed'
-      this.state.error = error instanceof Error ? error.message : 'The download could not be prepared.'
+      this.state.error = error instanceof Error ? error.message : t('library.download.failed')
     } finally {
       this.abortController = null
     }

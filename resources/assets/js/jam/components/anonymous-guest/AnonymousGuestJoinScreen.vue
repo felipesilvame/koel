@@ -3,13 +3,14 @@
     <AnonymousGuestJoinForm :key="code" :code :name="lastJoinDetails?.name" />
 
     <button class="text-[.95rem] text-k-fg-70 hover:text-k-fg" type="button" @click.prevent="logInInstead">
-      Have an account? Log in
+      {{ t('features.jam.guest.log_in_instead') }}
     </button>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { authService } from '@/services/authService'
 import { useRouter } from '@/composables/useRouter'
 import { anonymousGuestStore } from '@/jam/stores/anonymousGuestStore'

@@ -6,19 +6,20 @@
 
     <template v-else-if="events.length">
       <p v-if="!nearby" class="mb-4 text-k-fg-70" data-testid="events-elsewhere">
-        No events near you. Showing events elsewhere.
+        {{ t('library.artists.events.elsewhere') }}
       </p>
       <ul class="space-y-4">
         <ArtistEventItem v-for="event in events" :key="event.id" :event />
       </ul>
     </template>
 
-    <p v-else data-testid="no-events">No upcoming events.</p>
+    <p v-else data-testid="no-events">{{ t('library.artists.events.none') }}</p>
   </section>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { artistStore } from '@/stores/artistStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { defineAsyncComponent } from '@/utils/helpers'

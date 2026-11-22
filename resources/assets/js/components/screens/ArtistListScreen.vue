@@ -2,7 +2,7 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader layout="collapsed" :disabled="loading">
-        Artists
+        {{ t('nav.screens.artists') }}
         <template #controls>
           <div class="flex gap-2">
             <FavoritesOnlyToggle :active="preferences.artists_favorites_only" @toggle="toggleFavoritesOnly" />
@@ -14,14 +14,14 @@
               @sort="sort"
             />
 
-            <ListFilter :icon="faSearch" label="Search" />
+            <ListFilter :icon="faSearch" :label="t('common.actions.search')" />
 
             <ViewModeSwitch v-model="preferences.artists_view_mode" secondary="table" />
             <button
               v-koel-tooltip
               :disabled="loading"
               class="px-3.5 py-2 border rounded-md border-k-fg-10 disabled:opacity-50"
-              title="Reload"
+              :title="t('common.actions.reload')"
               type="button"
               @click.prevent="reload"
             >
@@ -36,7 +36,7 @@
       <template #icon>
         <Icon :icon="faMicrophoneSlash" />
       </template>
-      No artists found.
+      {{ t('library.artists.none') }}
       <EmptyLibraryHint />
     </ScreenEmptyState>
 
@@ -44,14 +44,14 @@
       <template #icon>
         <Icon :icon="faMicrophoneSlash" />
       </template>
-      No favorite artists.
+      {{ t('library.artists.no_favorites') }}
     </ScreenEmptyState>
 
     <ScreenEmptyState v-else-if="filtering && !searching && !shownArtists.length">
       <template #icon>
         <Icon :icon="faMicrophoneSlash" />
       </template>
-      No matching artists.
+      {{ t('library.artists.no_matches') }}
     </ScreenEmptyState>
 
     <template v-else>
@@ -60,7 +60,7 @@
         class="-m-6 flex flex-col"
         role="status"
         aria-busy="true"
-        aria-label="Loading"
+        :aria-label="t('common.loading')"
       >
         <ArtistTableRowSkeleton v-for="i in 12" :key="i" />
       </div>
@@ -70,7 +70,7 @@
         :style="{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }"
         role="status"
         aria-busy="true"
-        aria-label="Loading"
+        :aria-label="t('common.loading')"
       >
         <ArtistCardSkeleton v-for="i in 10" :key="i" />
       </div>
@@ -100,6 +100,7 @@
 <script lang="ts" setup>
 import { faMicrophoneSlash, faSearch, faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import { computed, onMounted, ref, toRef } from 'vue'
+import { t } from '@/i18n'
 import { artistStore } from '@/stores/artistStore'
 import { commonStore } from '@/stores/commonStore'
 import { preferenceStore as preferences } from '@/stores/preferenceStore'

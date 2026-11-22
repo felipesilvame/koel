@@ -7,7 +7,7 @@
       name="transcode_on_mobile"
     />
     <span>
-      Convert and play media at
+      {{ t('settings.preferences.transcode_before') }}
       <select
         v-model="preferences.transcode_quality"
         :disabled="!preferences.transcode_on_mobile"
@@ -17,12 +17,13 @@
           {{ quality }}
         </option>
       </select>
-      kbps on mobile
+      {{ t('settings.preferences.transcode_after') }}
     </span>
   </div>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { preferenceStore as preferences } from '@/stores/preferenceStore'
 
 import CheckBox from '@/components/ui/form/CheckBox.vue'

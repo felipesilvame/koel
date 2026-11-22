@@ -1,7 +1,7 @@
 <template>
   <div class="add-to w-full max-w-[256px] min-w-[200px] p-3 space-y-3" data-testid="add-to-menu" tabindex="0">
     <section class="existing-playlists">
-      <p class="mb-2 text-[0.9rem]">Add {{ pluralize(playables, 'item') }} to</p>
+      <p class="mb-2 text-[0.9rem]">{{ tc('library.add_to.title', playables.length) }}</p>
 
       <ul class="scroll-mask-y relative max-h-48 overflow-y-scroll space-y-1.5">
         <template v-if="config.queue">
@@ -15,7 +15,7 @@
               @click="queueAfterCurrent"
               @keydown.enter.space.prevent="queueAfterCurrent"
             >
-              After Current
+              {{ t('library.add_to.after_current') }}
             </li>
             <li
               class="bottom-queue"
@@ -25,7 +25,7 @@
               @click="queueToBottom"
               @keydown.enter.space.prevent="queueToBottom"
             >
-              Bottom of Queue
+              {{ t('library.add_to.bottom_of_queue') }}
             </li>
             <li
               class="top-queue"
@@ -35,7 +35,7 @@
               @click="queueToTop"
               @keydown.enter.space.prevent="queueToTop"
             >
-              Top of Queue
+              {{ t('library.add_to.top_of_queue') }}
             </li>
           </template>
           <li
@@ -46,7 +46,7 @@
             @click="queueToBottom"
             @keydown.enter.space.prevent="queueToBottom"
           >
-            Queue
+            {{ t('library.add_to.queue') }}
           </li>
         </template>
 
@@ -59,7 +59,7 @@
           @click="addToFavorites"
           @keydown.enter.space.prevent="addToFavorites"
         >
-          Favorites
+          {{ t('library.add_to.favorites') }}
         </li>
 
         <li
@@ -78,14 +78,14 @@
     </section>
 
     <Btn variant="ghost" class="w-full! border! border-solid! border-white/20!" @click.prevent="addToNewPlaylist">
-      New Playlist…
+      {{ t('library.add_to.new_playlist') }}
     </Btn>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRef, toRefs, watch } from 'vue'
-import { pluralize } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
 import { playlistStore } from '@/stores/playlistStore'
 import { queueStore } from '@/stores/queueStore'
 import { usePlayableMenuMethods } from '@/composables/usePlayableMenuMethods'

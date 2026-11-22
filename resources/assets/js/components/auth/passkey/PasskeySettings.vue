@@ -1,8 +1,8 @@
 <template>
   <SettingGroup>
-    <template #title>Passkeys</template>
+    <template #title>{{ t('auth.passkey.title') }}</template>
     <template #subtitle>
-      Log in with your fingerprint, face, screen lock, or a security key instead of a password.
+      {{ t('auth.passkey.description') }}
     </template>
 
     <div class="flex flex-col gap-4">
@@ -11,15 +11,18 @@
       </ul>
 
       <div v-if="supported">
-        <Btn type="button" variant="ghost" bordered @click.prevent="openAddPasskeyForm">Add a Passkey</Btn>
+        <Btn type="button" variant="ghost" bordered @click.prevent="openAddPasskeyForm">{{
+          t('auth.passkey.add')
+        }}</Btn>
       </div>
-      <p v-else class="text-k-fg-70" data-testid="passkeys-unsupported">This browser doesn't support passkeys.</p>
+      <p v-else class="text-k-fg-70" data-testid="passkeys-unsupported">{{ t('auth.passkey.unsupported') }}</p>
     </div>
   </SettingGroup>
 </template>
 
 <script lang="ts" setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { isPasskeySupported, passkeyService } from '@/services/passkeyService'
 import { eventBus } from '@/utils/eventBus'
 import { defineAsyncComponent } from '@/utils/helpers'

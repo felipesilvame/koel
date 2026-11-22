@@ -2,9 +2,9 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader layout="collapsed">
-        Preferences
+        {{ t('features.jam.guest.preferences') }}
         <template #meta>
-          <span>Saved on this device only</span>
+          <span>{{ t('features.jam.guest.saved_on_device') }}</span>
         </template>
       </ScreenHeader>
     </template>
@@ -14,17 +14,17 @@
         <UserAvatar :user="currentUser" class="w-16" />
         <div>
           <h2 class="text-xl text-k-fg">{{ currentUser.name }}</h2>
-          <p class="text-k-fg-70">Listening as a guest, without an account</p>
+          <p class="text-k-fg-70">{{ t('features.jam.guest.without_account') }}</p>
         </div>
       </section>
 
       <SettingGroup>
-        <template #title>Playback</template>
+        <template #title>{{ t('features.jam.guest.playback') }}</template>
         <PreferencesForm />
       </SettingGroup>
 
       <SettingGroup>
-        <template #title>Theme</template>
+        <template #title>{{ t('features.jam.guest.theme') }}</template>
         <ThemeList :themes="builtInThemes" />
       </SettingGroup>
     </div>
@@ -33,6 +33,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { themeStore } from '@/stores/themeStore'
 import { useAuthorization } from '@/composables/useAuthorization'
 

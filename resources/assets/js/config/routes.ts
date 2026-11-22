@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import type { Route } from '@/router'
 import { cache } from '@/services/cache'
 import { canUploadFromThisDevice } from '@/utils/uploadAccess'
@@ -10,13 +11,13 @@ export const routes = [
     name: 'home',
     path: '/home',
     screen: 'Home',
-    title: 'Home',
+    title: () => t('nav.screens.home'),
   },
   {
     name: '404',
     path: '/404',
     screen: '404',
-    title: 'Not Found',
+    title: () => t('nav.screens.not_found'),
     meta: {
       public: true,
     },
@@ -25,67 +26,67 @@ export const routes = [
     name: 'queue',
     path: '/queue',
     screen: 'Queue',
-    title: 'Current Queue',
+    title: () => t('nav.screens.queue'),
   },
   {
     name: 'songs.index',
     path: '/songs',
     screen: 'Songs',
-    title: 'All Songs',
+    title: () => t('nav.screens.songs'),
   },
   {
     name: 'albums.index',
     path: '/albums',
     screen: 'Albums',
-    title: 'Albums',
+    title: () => t('nav.screens.albums'),
   },
   {
     name: 'artists.index',
     path: '/artists',
     screen: 'Artists',
-    title: 'Artists',
+    title: () => t('nav.screens.artists'),
   },
   {
     name: 'favorites',
     path: '/favorites',
     screen: 'Favorites',
-    title: 'Your Favorites',
+    title: () => t('nav.screens.favorites'),
   },
   {
     name: 'recently-played',
     path: '/recently-played',
     screen: 'RecentlyPlayed',
-    title: 'Recently Played',
+    title: () => t('nav.screens.recently_played'),
   },
   {
     name: 'statistics',
     path: '/statistics',
     screen: 'Statistics',
-    title: 'Statistics',
+    title: () => t('nav.screens.statistics'),
   },
   {
     name: 'offline-songs',
     path: '/offline-songs',
     screen: 'OfflineSongs',
-    title: 'Available Offline',
+    title: () => t('nav.screens.offline'),
   },
   {
     name: 'search',
     path: '/search',
     screen: 'Search.Excerpt',
-    title: 'Search',
+    title: () => t('nav.screens.search'),
   },
   {
     name: 'search.playables',
     path: '/search/songs',
     screen: 'Search.Playables',
-    title: 'Search',
+    title: () => t('nav.screens.search'),
   },
   {
     name: 'upload',
     path: '/upload',
     screen: 'Upload',
-    title: 'Upload Media',
+    title: () => t('nav.screens.upload'),
     meta: {
       guard: canUploadFromThisDevice,
     },
@@ -94,7 +95,7 @@ export const routes = [
     name: 'settings',
     path: '/settings/:section?',
     screen: 'Settings',
-    title: 'Settings',
+    title: () => t('nav.screens.settings'),
   },
   {
     name: 'users.index',
@@ -108,7 +109,7 @@ export const routes = [
     name: 'youtube',
     path: '/youtube',
     screen: 'YouTube',
-    title: 'YouTube',
+    title: () => t('nav.screens.youtube'),
   },
   {
     name: 'profile',
@@ -122,7 +123,7 @@ export const routes = [
     name: 'visualizer',
     path: 'visualizer',
     screen: 'Visualizer',
-    title: 'Visualizer',
+    title: () => t('nav.screens.visualizer'),
   },
   {
     name: 'albums.show',
@@ -162,7 +163,7 @@ export const routes = [
     name: 'genres.index',
     path: '/genres',
     screen: 'Genres',
-    title: 'Genres',
+    title: () => t('nav.screens.genres'),
   },
   {
     name: 'genres.show',
@@ -173,7 +174,7 @@ export const routes = [
     name: 'podcasts.index',
     path: '/podcasts',
     screen: 'Podcasts',
-    title: 'Podcasts',
+    title: () => t('nav.screens.podcasts'),
   },
   {
     name: 'podcasts.show',
@@ -192,19 +193,19 @@ export const routes = [
     name: 'radio-stations.index',
     path: '/radio/stations',
     screen: 'Radio.Stations',
-    title: 'Radio Stations',
+    title: () => t('nav.screens.radio_stations'),
   },
   {
     name: 'visualizer',
     path: '/visualizer',
     screen: 'Visualizer',
-    title: 'Visualizer',
+    title: () => t('nav.screens.visualizer'),
   },
   {
     name: 'songs.queue',
     path: '/songs/:id',
     screen: 'Queue',
-    title: 'Current Queue',
+    title: () => t('nav.screens.queue'),
     constraints: {
       id: UUID_REGEX,
     },
@@ -253,13 +254,13 @@ export const routes = [
     name: 'ai',
     path: '/ai',
     screen: 'AI',
-    title: 'AI Assistant',
+    title: () => t('nav.screens.ai'),
   },
   {
     name: 'media-browser',
     path: '/browse/:folder?',
     screen: 'MediaBrowser',
-    title: 'Media Browser',
+    title: () => t('nav.screens.media_browser'),
     constraints: {
       folder: UUID_REGEX,
     },

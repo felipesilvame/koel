@@ -4,7 +4,13 @@
     <template #actions>
       <ShelfRefreshButton v-if="refresh && playables.length" v-model:refreshing="refreshing" :refresh />
     </template>
-    <PlayableCardGridSkeleton v-if="loading" class="-mx-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableCardGridSkeleton
+      v-if="loading"
+      class="-mx-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="t('common.loading')"
+    />
     <template v-else>
       <PlayableCardGrid v-if="playables.length" :aria-busy="refreshing" class="-mx-6" :playables />
       <p v-else>{{ emptyText }}</p>
@@ -14,6 +20,7 @@
 
 <script lang="ts" setup>
 import { computed, ref, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { overviewStore } from '@/stores/overviewStore'
 
 import ShelfSection from '@/components/ui/ShelfSection.vue'

@@ -1,10 +1,10 @@
 import { computed, ref, toRaw, watch } from 'vue'
+import { t, tc } from '@/i18n'
 import { playableStore } from '@/stores/playableStore'
 import { offlineManifest } from '@/services/offlineManifest'
 import type { OfflineManifestEntry } from '@/services/offlineManifest'
 import { http } from '@/services/http'
 import { useMessageToaster } from '@/composables/useMessageToaster'
-import { pluralize } from '@/utils/formatters'
 import { eventBus } from '@/utils/eventBus'
 import { logger } from '@/utils/logger'
 import { isSong } from '@/utils/typeGuards'
@@ -166,7 +166,7 @@ const setupMessageListener = () => {
       case 'CACHE_AUDIO_ERROR': {
         const { songId, error } = data
         cachingProgress.value.delete(songId)
-        cachingErrors.value.set(songId, error || 'Unknown error')
+        cachingErrors.value.set(songId, error || t('common.errors.unknown_short'))
         logger.error(`Failed to cache song ${songId}: ${error}`)
         break
       }
@@ -285,7 +285,7 @@ export const useOfflinePlayback = () => {
       sourceUrl = await playableStore.resolveSourceUrl(playable)
     } catch (error: unknown) {
       cachingProgress.value.delete(playable.id)
-      cachingErrors.value.set(playable.id, error instanceof Error ? error.message : 'Unknown error')
+      cachingErrors.value.set(playable.id, error instanceof Error ? error.message : t('common.errors.unknown_short'))
       return
     }
 
@@ -378,11 +378,11 @@ export const useOfflinePlayback = () => {
       toastPromise(
         waitUntil(() => songs.every(song => !isCached(song))),
         {
-          loading: 'Removing offline versions…',
+          loading: t('library.offline.removing'),
           success: collectionLabel
-            ? `Removed offline versions for ${collectionLabel}.`
-            : `Removed offline versions of ${pluralize(songs, 'song')}.`,
-          error: 'Couldn’t remove offline versions.',
+            ? t('library.offline.removed_collection', { collection: collectionLabel })
+            : tc('library.offline.removed_songs', songs.length),
+          error: t('library.offline.remove_failed'),
         },
       )
 
@@ -402,14 +402,13 @@ export const useOfflinePlayback = () => {
 
     toastPromise(caching, {
       loading: {
-        content: 'Making songs available offline…',
+        content: t('library.offline.saving'),
         icon: ProgressRing,
         iconProps: { value: progress, class: 'size-4' },
       },
-      success: `Made ${pluralize(songIds, 'song')} available offline.`,
-      warning: failedCount =>
-        failedCount ? `${pluralize(failedCount, 'song')} couldn’t be made available offline.` : undefined,
-      error: 'Couldn’t make songs available offline.',
+      success: tc('library.offline.saved', songIds.length),
+      warning: failedCount => (failedCount ? tc('library.offline.partially_failed', failedCount) : undefined),
+      error: t('library.offline.save_failed'),
     })
   }
 

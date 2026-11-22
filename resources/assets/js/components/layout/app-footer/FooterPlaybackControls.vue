@@ -17,7 +17,7 @@
         @click.prevent="playPrev"
       >
         <Icon :icon="faStepBackward" />
-        <span class="sr-only">Play previous in queue</span>
+        <span class="sr-only">{{ t('player.previous') }}</span>
       </FooterBtn>
 
       <PlayButton />
@@ -28,7 +28,7 @@
         @click.prevent="playNext"
       >
         <Icon :icon="faStepForward" />
-        <span class="sr-only">Play next in queue</span>
+        <span class="sr-only">{{ t('player.next') }}</span>
       </FooterBtn>
 
       <RepeatModeSwitch :class="isRadio && 'pointer-events-none opacity-30 cursor-not-allowed'" class="text-base" />
@@ -39,6 +39,7 @@
 <script lang="ts" setup>
 import { faStepBackward, faStepForward } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref } from 'vue'
+import { t } from '@/i18n'
 import { requireInjection } from '@/utils/helpers'
 import { CurrentStreamableKey } from '@/config/symbols'
 import { playableStore } from '@/stores/playableStore'

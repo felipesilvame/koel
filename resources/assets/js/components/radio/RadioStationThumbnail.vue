@@ -4,7 +4,11 @@
     data-testid="radio-station-card-thumbnail"
     @click.prevent="emit('clicked')"
   >
-    <span class="sr-only">{{ station.playback_state === 'Playing' ? 'Pause' : 'Play' }} {{ station.name }}</span>
+    <span class="sr-only">{{
+      station.playback_state === 'Playing'
+        ? t('library.radio.pause_station', { station: station.name })
+        : t('library.radio.play_station', { station: station.name })
+    }}</span>
     <img alt="" :src="station.logo || defaultCover" class="cover-art w-full h-full object-cover" loading="lazy" />
     <span class="overlay absolute top-0 left-0 w-full h-full group-hover:bg-black/40 no-hover:bg-black/40 z-10" />
     <PlayIcon :playing="station.playback_state === 'Playing'" />
@@ -13,6 +17,7 @@
 
 <script setup lang="ts">
 import { toRefs } from 'vue'
+import { t } from '@/i18n'
 import { useBranding } from '@/composables/useBranding'
 
 import PlayIcon from '@/components/ui/PlayIcon.vue'

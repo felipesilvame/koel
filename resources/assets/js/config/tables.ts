@@ -1,3 +1,5 @@
+import { t } from '@/i18n'
+
 export interface TableHeaderMenuItem<Column extends string, Field extends string> {
   column: Column
   label: string
@@ -17,12 +19,48 @@ export const albumTableColumnConfig = {
 }
 
 export const albumTableMenuItems: readonly TableHeaderMenuItem<AlbumTableColumnName, AlbumListSortField>[] = [
-  { column: 'name', label: 'Name', field: 'name' },
-  { column: 'artist', label: 'Artist', field: 'artist_name' },
-  { column: 'time', label: 'Time', field: 'length' },
-  { column: 'year', label: 'Year', field: 'year' },
-  { column: 'rating', label: 'Rating', field: 'rating' },
-  { column: 'favorite', label: 'Favorite', field: 'favorite' },
+  {
+    column: 'name',
+    get label() {
+      return t('library.columns.name')
+    },
+    field: 'name',
+  },
+  {
+    column: 'artist',
+    get label() {
+      return t('library.columns.artist')
+    },
+    field: 'artist_name',
+  },
+  {
+    column: 'time',
+    get label() {
+      return t('library.columns.time')
+    },
+    field: 'length',
+  },
+  {
+    column: 'year',
+    get label() {
+      return t('library.columns.year')
+    },
+    field: 'year',
+  },
+  {
+    column: 'rating',
+    get label() {
+      return t('library.columns.rating')
+    },
+    field: 'rating',
+  },
+  {
+    column: 'favorite',
+    get label() {
+      return t('library.columns.favorite')
+    },
+    field: 'favorite',
+  },
 ]
 
 export const artistTableColumnConfig = {
@@ -38,9 +76,27 @@ export const artistTableColumnConfig = {
 }
 
 export const artistTableMenuItems: readonly TableHeaderMenuItem<ArtistTableColumnName, ArtistListSortField>[] = [
-  { column: 'name', label: 'Name', field: 'name' },
-  { column: 'rating', label: 'Rating', field: 'rating' },
-  { column: 'favorite', label: 'Favorite', field: 'favorite' },
+  {
+    column: 'name',
+    get label() {
+      return t('library.columns.name')
+    },
+    field: 'name',
+  },
+  {
+    column: 'rating',
+    get label() {
+      return t('library.columns.rating')
+    },
+    field: 'rating',
+  },
+  {
+    column: 'favorite',
+    get label() {
+      return t('library.columns.favorite')
+    },
+    field: 'favorite',
+  },
 ]
 
 export const radioStationTableColumnConfig = {
@@ -59,10 +115,33 @@ export const radioStationTableMenuItems: readonly TableHeaderMenuItem<
   RadioStationTableColumnName,
   RadioStationListSortField
 >[] = [
-  { column: 'name', label: 'Name', field: 'name' },
-  { column: 'description', label: 'Description' },
-  { column: 'created_at', label: 'Date Added', field: 'created_at' },
-  { column: 'favorite', label: 'Favorite', field: 'favorite' },
+  {
+    column: 'name',
+    get label() {
+      return t('library.columns.name')
+    },
+    field: 'name',
+  },
+  {
+    column: 'description',
+    get label() {
+      return t('library.columns.description')
+    },
+  },
+  {
+    column: 'created_at',
+    get label() {
+      return t('library.columns.date_added')
+    },
+    field: 'created_at',
+  },
+  {
+    column: 'favorite',
+    get label() {
+      return t('library.columns.favorite')
+    },
+    field: 'favorite',
+  },
 ]
 
 export const playableListColumnConfig = {

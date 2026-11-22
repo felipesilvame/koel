@@ -17,9 +17,9 @@
       <BtnGroup class="ml-auto" uppercase>
         <Btn variant="success" @click="showAddUserForm">
           <Icon :icon="faPlus" />
-          Add
+          {{ t('common.actions.add') }}
         </Btn>
-        <Btn variant="highlight" v-if="canInvite" @click="showInviteUserForm">Invite</Btn>
+        <Btn variant="highlight" v-if="canInvite" @click="showInviteUserForm">{{ t('common.actions.invite') }}</Btn>
       </BtnGroup>
     </div>
 
@@ -34,6 +34,7 @@
 <script lang="ts" setup>
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { computed, onMounted, ref, toRef, watch } from 'vue'
+import { t } from '@/i18n'
 import { userStore } from '@/stores/userStore'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useAuthorization } from '@/composables/useAuthorization'
@@ -72,8 +73,8 @@ const usersByFilter = computed<Record<UserFilter, User[]>>(() => ({
 }))
 
 const filterOptions: { value: UserFilter; label: string; testId: string }[] = [
-  { value: 'active', label: 'Active', testId: 'user-filter-active' },
-  { value: 'invited', label: 'Invited', testId: 'user-filter-invited' },
+  { value: 'active', label: t('settings.users.filters.active'), testId: 'user-filter-active' },
+  { value: 'invited', label: t('settings.users.filters.invited'), testId: 'user-filter-invited' },
 ]
 
 watch(prospects, () => {

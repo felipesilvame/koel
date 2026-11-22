@@ -56,7 +56,7 @@
           class="px-6 py-8"
           role="status"
           aria-busy="true"
-          aria-label="Loading"
+          :aria-label="t('common.loading')"
         />
       </SideSheetPanelLazyWrapper>
 
@@ -73,7 +73,7 @@
           class="px-6 py-8"
           role="status"
           aria-busy="true"
-          aria-label="Loading"
+          :aria-label="t('common.loading')"
         />
       </SideSheetPanelLazyWrapper>
 
@@ -107,6 +107,7 @@ import isMobile from 'ismobilejs'
 import { faBars } from '@fortawesome/free-solid-svg-icons'
 import { computed, onMounted, ref, toRef, watch } from 'vue'
 import type { Component } from 'vue'
+import { t } from '@/i18n'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
 import { albumStore } from '@/stores/albumStore'

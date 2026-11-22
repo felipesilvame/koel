@@ -6,7 +6,7 @@
     >
       <span class="mr-2">{{ currentLabel }}</span>
       <Icon :icon="order === 'asc' ? faArrowUp : faArrowDown" />
-      <span class="sr-only">{{ currentOrder === 'asc' ? 'ascending' : 'descending' }}</span>
+      <span class="sr-only">{{ currentOrder === 'asc' ? t('common.ascending') : t('common.descending') }}</span>
     </button>
     <Popover ref="popover" :anchor="button" placement="bottom-end" class="context-menu normal-case tracking-normal">
       <menu>
@@ -33,6 +33,7 @@ import { faArrowDown, faArrowUp } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref, toRefs } from 'vue'
 
 import Popover from '@/components/ui/Popover.vue'
+import { t } from '@/i18n'
 
 const props = defineProps<{
   items: BasicListSorterDropDownItem<T>[]

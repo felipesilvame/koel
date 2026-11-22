@@ -13,7 +13,7 @@
       <div v-if="selectedVisualizer" class="absolute bottom-8 left-8 px-6 py-4 bg-black/30 rounded-md">
         <h3 class="text-lg mb-2">{{ selectedVisualizer.name }}</h3>
         <p v-if="selectedVisualizer.credits">
-          by {{ selectedVisualizer.credits.author }}
+          {{ t('player.visualizer.by', { author: selectedVisualizer.credits.author }) }}
           <a :href="selectedVisualizer.credits.url" class="ml-2" target="_blank">
             <Icon :icon="faUpRightFromSquare" />
           </a>
@@ -22,18 +22,18 @@
 
       <div class="absolute bottom-8 right-8 flex gap-2">
         <SelectBox v-model="selectedId" class="bg-black/20! text-white! block border border-white/30 rounded-md">
-          <option disabled value="-1">Pick a visualizer</option>
+          <option disabled value="-1">{{ t('player.visualizer.pick') }}</option>
           <option v-for="v in visualizers" :key="v.id" :value="v.id">{{ v.name }}</option>
         </SelectBox>
         <template v-if="selectedVisualizer?.importsMilkdropPresets">
           <SelectBox
             v-model="presetChoice"
-            aria-label="Preset"
+            :aria-label="t('player.visualizer.preset')"
             class="bg-black/20! text-white! block border border-white/30 rounded-md max-w-64"
           >
-            <option :value="RANDOM_PRESET">Random</option>
+            <option :value="RANDOM_PRESET">{{ t('player.visualizer.random') }}</option>
             <option v-for="name in presetState.names" :key="name" :value="name">{{ name }}</option>
-            <option :value="MANAGE_PRESETS">Manage presets…</option>
+            <option :value="MANAGE_PRESETS">{{ t('player.visualizer.manage_presets') }}</option>
           </SelectBox>
         </template>
       </div>
@@ -48,6 +48,7 @@ import { faUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useFullscreen } from '@vueuse/core'
 import { useThrottleFn } from '@vueuse/core'
+import { t } from '@/i18n'
 import { logger } from '@/utils/logger'
 import { preferenceStore as preferences } from '@/stores/preferenceStore'
 import { visualizerStore } from '@/stores/visualizerStore'

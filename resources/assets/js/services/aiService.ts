@@ -1,5 +1,6 @@
 import { differenceBy } from 'lodash-es'
 import { reactive, type Reactive } from 'vue'
+import { tc } from '@/i18n'
 import { cache } from '@/services/cache'
 import { http } from '@/services/http'
 import { albumStore } from '@/stores/albumStore'
@@ -73,9 +74,7 @@ export const aiService = {
 
     if (response.action === 'play_songs' && response.data.songs) {
       const count = response.data.songs.length
-      const fallback = response.data.queue
-        ? `Added ${count} song${count === 1 ? '' : 's'} to the queue.`
-        : `Playing ${count} song${count === 1 ? '' : 's'}.`
+      const fallback = response.data.queue ? tc('ai.queued_songs', count) : tc('ai.playing_songs', count)
 
       return {
         message: message || fallback,

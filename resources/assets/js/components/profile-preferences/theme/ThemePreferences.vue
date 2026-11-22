@@ -1,20 +1,21 @@
 <template>
   <div class="space-y-8">
     <SettingGroup>
-      <template v-if="isPlus" #title>Built-in Themes</template>
+      <template v-if="isPlus" #title>{{ t('settings.themes.built_in') }}</template>
       <ThemeList :themes="builtInThemes" data-testid="built-in-themes" />
     </SettingGroup>
 
     <SettingGroup v-if="isPlus">
-      <template #title>Custom Themes</template>
+      <template #title>{{ t('settings.themes.custom') }}</template>
       <ThemeList v-if="customThemes.length" :themes="customThemes" class="mb-4" data-testid="custom-themes" />
-      <Btn variant="ghost" bordered @click="requestCreateThemeForm">New Theme</Btn>
+      <Btn variant="ghost" bordered @click="requestCreateThemeForm">{{ t('settings.themes.new') }}</Btn>
     </SettingGroup>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { computed, onMounted, toRef } from 'vue'
+import { t } from '@/i18n'
 import { themeStore } from '@/stores/themeStore'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useKoelPlus } from '@/composables/useKoelPlus'

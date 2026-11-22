@@ -17,7 +17,7 @@
       <aside class="hidden md:block md:flex-[0_0_14rem] relative self-stretch">
         <img
           :src="podcast.image"
-          alt="Podcast image"
+          :alt="t('library.podcasts.image')"
           class="cover-art absolute inset-0 w-full h-full object-cover"
           loading="lazy"
           decoding="async"
@@ -37,7 +37,7 @@
             <template v-if="lastPlayedAt">
               •
               <span class="last-played text-k-fg-50">
-                Last played
+                {{ t('library.podcasts.last_played') }}
                 <time :datetime="podcast.last_played_at" :title="podcast.last_played_at">{{ lastPlayedAt }}</time>
               </span>
             </template>
@@ -52,7 +52,9 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import DOMPurify from 'dompurify'
-import { formatTimeAgo, useIntersectionObserver } from '@vueuse/core'
+import { useIntersectionObserver } from '@vueuse/core'
+import { t } from '@/i18n'
+import { formatTimeAgo } from '@/i18n/formatters'
 import { textToHsl } from '@/utils/formatters'
 import { useRouter } from '@/composables/useRouter'
 import WithGradientBorder from '@/components/ui/WithGradientBorder.vue'

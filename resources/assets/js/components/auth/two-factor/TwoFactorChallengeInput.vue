@@ -11,7 +11,7 @@
         type="button"
         @click.prevent="switchMode('recovery')"
       >
-        Use a recovery code
+        {{ t('auth.two_factor.challenge.use_recovery_code') }}
       </button>
     </template>
 
@@ -35,7 +35,7 @@
         type="button"
         @click.prevent="switchMode('totp')"
       >
-        Use authenticator code instead
+        {{ t('auth.two_factor.challenge.use_totp') }}
       </button>
     </template>
   </div>
@@ -46,6 +46,7 @@ import { computed, ref, useTemplateRef } from 'vue'
 
 import OneTimeCodeInput from '@/components/auth/two-factor/OneTimeCodeInput.vue'
 import TextInput from '@/components/ui/form/TextInput.vue'
+import { t } from '@/i18n'
 
 type Mode = 'totp' | 'recovery'
 

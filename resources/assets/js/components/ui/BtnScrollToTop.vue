@@ -7,7 +7,7 @@
       type="button"
       @click="scrollToTop"
     >
-      <Icon :icon="faCircleUp" />&nbsp; Top
+      <Icon :icon="faCircleUp" />&nbsp; {{ t('common.scroll_to_top') }}
     </button>
   </Transition>
 </template>
@@ -15,6 +15,7 @@
 <script lang="ts" setup>
 import { faCircleUp } from '@fortawesome/free-solid-svg-icons'
 import { onMounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { $ } from '@/utils/$'
 
 const el = ref<HTMLElement>()

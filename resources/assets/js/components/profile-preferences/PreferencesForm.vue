@@ -10,6 +10,7 @@
 import isMobile from 'ismobilejs'
 import type { Component } from 'vue'
 import { computed, toRef } from 'vue'
+import { t } from '@/i18n'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
 import { commonStore } from '@/stores/commonStore'
@@ -38,34 +39,28 @@ const canUpload = canUploadFromThisDevice()
 const isGuest = computed(() => currentUser.value.role === 'guest')
 const showTranscodingOption = toRef(commonStore.state, 'supports_transcoding')
 
-const includePublicMediaLabel = computed(() => {
-  const types = ['songs', 'albums', 'artists']
-
-  if (commonStore.state.uses_radio) {
-    types.push('radio stations')
-  }
-
-  types[types.length - 1] = `and ${types[types.length - 1]}`
-
-  return `Show other users' public ${types.join(', ')} in your library (reload required)`
-})
+const includePublicMediaLabel = computed(() =>
+  commonStore.state.uses_radio
+    ? t('settings.preferences.include_public_media_with_radio')
+    : t('settings.preferences.include_public_media'),
+)
 
 const continuousPlaybackLabel = computed(() => {
-  const types = ['playlist', 'album', 'artist', 'genre']
+  const { uses_podcasts: usesPodcasts, uses_media_browser: usesMediaBrowser } = commonStore.state
 
-  if (commonStore.state.uses_podcasts) {
-    types.push('podcast')
+  if (usesPodcasts && usesMediaBrowser) {
+    return t('settings.preferences.continuous_playback_with_podcasts_and_folders')
   }
 
-  if (commonStore.state.uses_media_browser) {
-    types.push('folder')
+  if (usesPodcasts) {
+    return t('settings.preferences.continuous_playback_with_podcasts')
   }
 
-  types[types.length - 1] = `or ${types[types.length - 1]}`
+  if (usesMediaBrowser) {
+    return t('settings.preferences.continuous_playback_with_folders')
+  }
 
-  const playable = commonStore.state.uses_podcasts ? 'a song or episode' : 'a song'
-
-  return `Playing ${playable} triggers continuous playback of the entire ${types.join(', ')}`
+  return t('settings.preferences.continuous_playback')
 })
 
 const toggleRow = (preference: string, label: string, name?: string): PreferenceRow => ({
@@ -77,21 +72,25 @@ const toggleRow = (preference: string, label: string, name?: string): Preference
 const rows = computed(() =>
   applyFilters<PreferenceRow[]>(Filter.PREFERENCE_ROWS, [
     ...(isPlus.value && currentUserCan.uploadSongs()
-      ? [toggleRow('make_uploads_public', 'Make uploaded songs public by default')]
+      ? [toggleRow('make_uploads_public', t('settings.preferences.make_uploads_public'))]
       : []),
-    ...(canUpload ? [toggleRow('detect_duplicate_uploads', 'Detect and flag duplicate file uploads')] : []),
+    ...(canUpload ? [toggleRow('detect_duplicate_uploads', t('settings.preferences.detect_duplicate_uploads'))] : []),
     ...(isPlus.value && !isGuest.value ? [toggleRow('include_public_media', includePublicMediaLabel.value)] : []),
     toggleRow('continuous_playback', continuousPlaybackLabel.value),
-    ...(onMobile ? [toggleRow('show_now_playing_notification', 'Show "Now Playing" notification', 'notify')] : []),
-    ...(!onMobile ? [toggleRow('confirm_before_closing', 'Confirm before closing Koel', 'confirm_closing')] : []),
+    ...(onMobile
+      ? [toggleRow('show_now_playing_notification', t('settings.preferences.show_now_playing_notification'), 'notify')]
+      : []),
+    ...(!onMobile
+      ? [toggleRow('confirm_before_closing', t('settings.preferences.confirm_before_closing'), 'confirm_closing')]
+      : []),
     ...(showTranscodingOption.value ? [{ id: 'transcoding', component: TranscodingPreferenceRow }] : []),
-    toggleRow('stream_lossless_when_supported', 'Stream lossless files as-is if supported'),
-    toggleRow('show_album_art_overlay', "Show a translucent, blurred overlay of the current album's art"),
-    toggleRow('artist_albums_newest_first', "Show an artist's albums from newest to oldest"),
+    toggleRow('stream_lossless_when_supported', t('settings.preferences.stream_lossless')),
+    toggleRow('show_album_art_overlay', t('settings.preferences.show_album_art_overlay')),
+    toggleRow('artist_albums_newest_first', t('settings.preferences.artist_albums_newest_first')),
     ...(isPlus.value
       ? [
-          toggleRow('normalize_volume', 'Play songs at about the same volume'),
-          toggleRow('show_waveform', 'Show waveform during playback'),
+          toggleRow('normalize_volume', t('settings.preferences.normalize_volume')),
+          toggleRow('show_waveform', t('settings.preferences.show_waveform')),
         ]
       : []),
     { id: 'crossfade', component: CrossfadePreferenceRow },

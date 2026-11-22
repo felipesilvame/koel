@@ -1,22 +1,24 @@
 <template>
   <ul>
-    <MenuItem @click="play">Play All</MenuItem>
-    <MenuItem @click="shuffle">Shuffle All</MenuItem>
+    <MenuItem @click="play">{{ t('common.actions.play_all') }}</MenuItem>
+    <MenuItem @click="shuffle">{{ t('common.actions.shuffle_all') }}</MenuItem>
     <Separator />
     <template v-if="!isOnArtistScreen">
-      <MenuItem @click="viewDetails">View Details</MenuItem>
+      <MenuItem @click="viewDetails">{{ t('common.actions.view_details') }}</MenuItem>
       <Separator />
     </template>
-    <MenuItem @click="toggleFavorite">{{ artist.favorite ? 'Undo Favorite' : 'Favorite' }}</MenuItem>
+    <MenuItem @click="toggleFavorite">{{
+      artist.favorite ? t('common.actions.unfavorite') : t('common.actions.favorite')
+    }}</MenuItem>
     <ContextMenuRatingItem :rateable="artist" />
-    <MenuItem v-if="allowEdit" @click="requestEditForm">Edit…</MenuItem>
+    <MenuItem v-if="allowEdit" @click="requestEditForm">{{ t('common.actions.edit_ellipsis') }}</MenuItem>
     <template v-if="isStandardArtist && allowDownload">
       <Separator />
-      <MenuItem @click="download">Download</MenuItem>
+      <MenuItem @click="download">{{ t('common.actions.download') }}</MenuItem>
     </template>
     <template v-if="allowEmbedding">
       <Separator />
-      <MenuItem @click="showEmbedModal">Embed…</MenuItem>
+      <MenuItem @click="showEmbedModal">{{ t('common.actions.embed') }}</MenuItem>
     </template>
     <ContextMenuMusicBrainzItem entity-type="artist" :mbid="artist.mbid" />
   </ul>
@@ -24,6 +26,7 @@
 
 <script lang="ts" setup>
 import { computed, toRef, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { artistStore } from '@/stores/artistStore'
 import { commonStore } from '@/stores/commonStore'
 import { playableStore } from '@/stores/playableStore'
@@ -64,7 +67,7 @@ const playSongs = (shuffle: boolean) =>
   trigger(() =>
     playCollection(() => playableStore.fetchSongsForArtist(artist.value), {
       shuffle,
-      emptyMessage: 'The artist has no songs.',
+      emptyMessage: t('library.artists.empty'),
     }),
   )
 

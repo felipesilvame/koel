@@ -40,7 +40,7 @@ class JamSessionService
             'uuid' => Uuid::generate(),
             'code' => $this->generateUnusedCode(),
             'host_id' => $host->id,
-            'name' => $settings->name ?? sprintf("%s's Jam", $host->name),
+            'name' => $settings->name ?? __('jam.default_name', ['host' => $host->name]),
             'allow_guest_queue' => $settings->allowGuestQueue ?? true,
             'allow_guest_control' => $settings->allowGuestControl ?? false,
             'allow_anonymous_guests' => $settings->allowAnonymousGuests ?? true,
@@ -95,7 +95,7 @@ class JamSessionService
         }
 
         throw_if($newHost->is($user) || !$session->hasParticipant($newHost), ValidationException::withMessages([
-            'new_host_id' => 'The new host must be another participant.',
+            'new_host_id' => __('jam.new_host_must_participate'),
         ]));
 
         $session->update(['host_id' => $newHost->id]);
@@ -106,7 +106,7 @@ class JamSessionService
     {
         throw_if(
             $session->isHostedBy($participant),
-            ValidationException::withMessages(['participant' => 'The host can only leave the session.']),
+            ValidationException::withMessages(['participant' => __('jam.host_can_only_leave')]),
         );
 
         $this->removeFromSession($session, $participant);

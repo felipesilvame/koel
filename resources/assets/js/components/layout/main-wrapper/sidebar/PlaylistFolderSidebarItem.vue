@@ -30,6 +30,7 @@
 import { faFolder, faFolderOpen } from '@fortawesome/free-solid-svg-icons'
 import isMobile from 'ismobilejs'
 import { computed, inject, onBeforeUnmount, onMounted, ref, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { playlistFolderStore } from '@/stores/playlistFolderStore'
 import { playlistStore } from '@/stores/playlistStore'
@@ -142,10 +143,14 @@ const onDragOver = (event: DragEvent) => {
   folderDropTargetId.value = folder.value.id
 
   if (draggedFolder) {
-    setDragText(`Move ${draggedFolder.name} to ${folder.value.name}`)
+    setDragText(t('nav.drag.move_into_folder', { item: draggedFolder.name, folder: folder.value.name }))
   } else if (draggedPlaylist.value) {
     const playlist = draggedPlaylist.value
-    setDragText(playlist.folder_id === folder.value.id ? '' : `Move ${playlist.name} to ${folder.value.name}`)
+    setDragText(
+      playlist.folder_id === folder.value.id
+        ? ''
+        : t('nav.drag.move_into_folder', { item: playlist.name, folder: folder.value.name }),
+    )
   }
 }
 

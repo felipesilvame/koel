@@ -15,7 +15,7 @@
     >
       <img
         :src="episode.episode_image"
-        alt="Episode thumbnail"
+        :alt="t('library.podcasts.episode_thumbnail')"
         class="w-[128px] aspect-square object-cover"
         loading="lazy"
         decoding="async"
@@ -27,7 +27,7 @@
         <Icon v-if="isPlaying" :icon="faPause" class="text-white" size="2xl" />
         <Icon v-else :icon="faPlay" class="ml-1 text-white" size="2xl" />
       </span>
-      <span class="sr-only">Play/Pause</span>
+      <span class="sr-only">{{ t('library.podcasts.play_pause') }}</span>
     </button>
     <div class="flex-1">
       <time
@@ -47,7 +47,7 @@
       <div class="description mt-3 line-clamp-3 text-k-fg-70" v-html="description" />
     </div>
     <div class="md:flex-[0_0_122px] text-sm flex md:flex-col items-center justify-center w-full">
-      <span class="block md:mb-2 text-k-fg-70">{{ timeLeft ? timeLeft : 'Played' }}</span>
+      <span class="block md:mb-2 text-k-fg-70">{{ timeLeft ? timeLeft : t('library.podcasts.played') }}</span>
       <div class="px-4 flex-1 md:grow-0 md:w-full">
         <EpisodeProgress v-if="shouldShowProgress" :episode="episode" :position="currentPosition" />
       </div>
@@ -81,9 +81,10 @@ const getSanitizedDescription = (episode: Episode) => {
 import { orderBy } from 'lodash-es'
 import { faBookmark, faPause, faPlay } from '@fortawesome/free-solid-svg-icons'
 import { computed, toRefs } from 'vue'
+import { t, currentLocale } from '@/i18n'
+import { formatTimeAgo } from '@/i18n/formatters'
 import { secondsToHumanReadable } from '@/utils/formatters'
 import { useDraggable } from '@/composables/useDragAndDrop'
-import { formatTimeAgo } from '@vueuse/core'
 import { playableStore as episodeStore } from '@/stores/playableStore'
 import { queueStore } from '@/stores/queueStore'
 import { preferenceStore as preferences } from '@/stores/preferenceStore'
@@ -110,7 +111,7 @@ const publicationDateForHumans = computed(() => {
     return formatTimeAgo(publishedAt)
   }
 
-  return publishedAt.toLocaleDateString(undefined, {
+  return publishedAt.toLocaleDateString(currentLocale(), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -124,7 +125,7 @@ const timeLeft = computed(() => {
     return secondsToHumanReadable(episode.value.length)
   }
   const secondsLeft = episode.value.length - currentPosition.value
-  return secondsLeft === 0 ? 0 : `${secondsToHumanReadable(secondsLeft)} left`
+  return secondsLeft === 0 ? 0 : t('library.podcasts.time_left', { time: secondsToHumanReadable(secondsLeft) })
 })
 
 const shouldShowProgress = computed(() => timeLeft.value !== 0 && episode.value.length && currentPosition.value)

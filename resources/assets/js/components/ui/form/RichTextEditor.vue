@@ -35,17 +35,17 @@
           v-model="linkUrl"
           class="flex-1 h-8 py-0! px-2.5!"
           name="link-url"
-          placeholder="https://…"
+          :placeholder="t('common.editor.link_url_placeholder')"
           type="url"
           @keydown.enter.prevent="applyLink"
         />
         <Btn bordered class="h-8 px-1.5! py-0!" type="button" variant="ghost" @click="applyLink">
           <CheckIcon :size="14" />
-          <span class="sr-only">Apply</span>
+          <span class="sr-only">{{ t('common.actions.apply') }}</span>
         </Btn>
         <Btn v-if="editingExistingLink" class="h-8 px-1.5! py-0!" type="button" variant="ghost" @click="removeLink">
           <UnlinkIcon :size="14" />
-          <span class="sr-only">Remove link</span>
+          <span class="sr-only">{{ t('common.editor.remove_link') }}</span>
         </Btn>
       </div>
     </div>
@@ -73,6 +73,7 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import Btn from '@/components/ui/form/Btn.vue'
 import TextInput from '@/components/ui/form/TextInput.vue'
+import { t } from '@/i18n'
 
 const props = defineProps<{ label: string }>()
 const html = defineModel<string>({ default: '' })
@@ -191,46 +192,56 @@ const removeLink = () => {
 }
 
 const actions = [
-  { label: 'Bold', icon: BoldIcon, isActive: () => isActive('bold'), run: () => chain().toggleBold().run() },
-  { label: 'Italic', icon: ItalicIcon, isActive: () => isActive('italic'), run: () => chain().toggleItalic().run() },
   {
-    label: 'Underline',
+    label: t('common.editor.bold'),
+    icon: BoldIcon,
+    isActive: () => isActive('bold'),
+    run: () => chain().toggleBold().run(),
+  },
+  {
+    label: t('common.editor.italic'),
+    icon: ItalicIcon,
+    isActive: () => isActive('italic'),
+    run: () => chain().toggleItalic().run(),
+  },
+  {
+    label: t('common.editor.underline'),
     icon: UnderlineIcon,
     isActive: () => isActive('underline'),
     run: () => chain().toggleUnderline().run(),
   },
   {
-    label: 'Strikethrough',
+    label: t('common.editor.strikethrough'),
     icon: StrikethroughIcon,
     isActive: () => isActive('strike'),
     run: () => chain().toggleStrike().run(),
   },
   {
-    label: 'Heading',
+    label: t('common.editor.heading'),
     icon: Heading2Icon,
     isActive: () => isActive('heading', { level: 2 }),
     run: () => chain().toggleHeading({ level: 2 }).run(),
   },
   {
-    label: 'Subheading',
+    label: t('common.editor.subheading'),
     icon: Heading3Icon,
     isActive: () => isActive('heading', { level: 3 }),
     run: () => chain().toggleHeading({ level: 3 }).run(),
   },
   {
-    label: 'Bulleted list',
+    label: t('common.editor.bulleted_list'),
     icon: ListIcon,
     isActive: () => isActive('bulletList'),
     run: () => chain().toggleBulletList().run(),
   },
   {
-    label: 'Numbered list',
+    label: t('common.editor.numbered_list'),
     icon: ListOrderedIcon,
     isActive: () => isActive('orderedList'),
     run: () => chain().toggleOrderedList().run(),
   },
   {
-    label: 'Link',
+    label: t('common.editor.link'),
     icon: LinkIcon,
     isActive: () => isActive('link'),
     isDisabled: () => !canEditLink(),

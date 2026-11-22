@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+import { t, tc } from '@/i18n'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
 import { commonStore } from '@/stores/commonStore'
@@ -6,7 +7,6 @@ import { acceptsFile } from '@/utils/mediaHelper'
 import type { UploadFile } from '@/services/uploadService'
 import { uploadService } from '@/services/uploadService'
 import { getAllFileEntries } from '@/utils/directoryReader'
-import { pluralize } from '@/utils/formatters'
 import { useRouter } from '@/composables/useRouter'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { canUploadFromThisDevice } from '@/utils/uploadAccess'
@@ -33,7 +33,7 @@ export const useUpload = () => {
         file,
         id: uuid(),
         status: acceptsFile(file) ? 'Ready' : 'Skipped',
-        message: acceptsFile(file) ? undefined : 'Unsupported format',
+        message: acceptsFile(file) ? undefined : t('library.upload.unsupported_format'),
         name: file.name,
         progress: 0,
       })),
@@ -55,10 +55,10 @@ export const useUpload = () => {
     const queuedFiles = queueFilesForUpload(files)
 
     if (queuedFiles.length) {
-      toastSuccess(`Queued ${pluralize(queuedFiles, 'file')} for upload`)
+      toastSuccess(tc('library.upload.queued', queuedFiles.length))
       isCurrentScreen('Upload') || go('upload')
     } else {
-      toastWarning('No files applicable for upload')
+      toastWarning(t('library.upload.nothing_to_upload'))
     }
   }
 

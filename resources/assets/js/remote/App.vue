@@ -10,7 +10,7 @@
             <RemoteFooter :streamable="state.streamable" />
           </template>
 
-          <p v-else>No song is playing.</p>
+          <p v-else>{{ t('player.remote.nothing_playing') }}</p>
         </template>
         <Scanner v-else />
       </main>
@@ -27,6 +27,7 @@
 
 <script lang="ts" setup>
 import { computed, defineAsyncComponent, onMounted, provide, reactive, ref } from 'vue'
+import { t } from '@/i18n'
 import { authService } from '@/services/authService'
 import { socketService } from '@/services/socketService'
 import { preferenceStore } from '@/stores/preferenceStore'

@@ -5,7 +5,7 @@
         <UserAvatar v-koel-tooltip="user.name" :user class="border border-white/30" width="24" />
       </li>
     </ul>
-    <span v-if="remainderCount" class="ml-2"> +{{ remainderCount }} more </span>
+    <span v-if="remainderCount" class="ml-2">{{ t('common.counts.more', { count: remainderCount }) }}</span>
   </div>
 </template>
 
@@ -13,6 +13,7 @@
 import { computed, toRefs } from 'vue'
 
 import UserAvatar from '@/components/user/UserAvatar.vue'
+import { t } from '@/i18n'
 
 const props = defineProps<{ collaborators: PlaylistCollaborator[] }>()
 const { collaborators } = toRefs(props)

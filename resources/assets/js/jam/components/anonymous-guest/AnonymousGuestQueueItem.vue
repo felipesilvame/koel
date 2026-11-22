@@ -8,13 +8,14 @@
       <span class="block overflow-hidden text-ellipsis whitespace-nowrap text-sm text-k-fg-70">{{ byline }}</span>
     </span>
 
-    <span v-if="playingInJam" class="text-sm text-k-highlight">Now playing</span>
+    <span v-if="playingInJam" class="text-sm text-k-highlight">{{ t('features.jam.guest.now_playing') }}</span>
     <span class="text-sm text-k-fg-50 tabular-nums">{{ duration }}</span>
   </li>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { secondsToHis } from '@/utils/formatters'
 import { isSong } from '@/utils/typeGuards'
 import { useBranding } from '@/composables/useBranding'

@@ -2,14 +2,14 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :layout="playables.length === 0 ? 'collapsed' : 'expanded'">
-        Current Queue
+        {{ t('nav.screens.queue') }}
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails />
         </template>
 
         <template v-if="playables.length" #meta>
-          <span>{{ pluralize(playables, 'item') }}</span>
+          <span>{{ tc('common.counts.items', playables.length) }}</span>
           <span>{{ duration }}</span>
         </template>
 
@@ -26,7 +26,13 @@
       </ScreenHeader>
     </template>
 
-    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableListSkeleton
+      v-if="loading"
+      class="-m-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="t('common.loading')"
+    />
     <PlayableList
       v-if="playables.length"
       ref="playableList"
@@ -41,13 +47,20 @@
         <Icon :icon="faCoffee" />
       </template>
 
-      No songs queued.
-      <span v-if="libraryNotEmpty" class="block secondary">
-        How about
-        <LinkButton class="start" variant="highlight" @click.prevent="shuffleSome">
-          playing some random songs</LinkButton
-        >?
-      </span>
+      {{ t('library.queue.empty') }}
+      <i18n-t
+        v-if="libraryNotEmpty"
+        keypath="library.queue.shuffle_suggestion"
+        scope="global"
+        tag="span"
+        class="block secondary"
+      >
+        <template #link>
+          <LinkButton class="start" variant="highlight" @click.prevent="shuffleSome">
+            {{ t('library.queue.shuffle_link') }}
+          </LinkButton>
+        </template>
+      </i18n-t>
     </ScreenEmptyState>
   </ScreenBase>
 </template>
@@ -55,7 +68,7 @@
 <script lang="ts" setup>
 import { faCoffee } from '@fortawesome/free-solid-svg-icons'
 import { computed, nextTick, ref, toRef } from 'vue'
-import { pluralize } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
 import { commonStore } from '@/stores/commonStore'
 import { queueStore } from '@/stores/queueStore'
 import { playableStore } from '@/stores/playableStore'

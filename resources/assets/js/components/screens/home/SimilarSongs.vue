@@ -1,13 +1,20 @@
 <template>
   <ShelfSection v-if="loading || playables.length">
-    <template #header>You Might Also Like</template>
-    <PlayableCardGridSkeleton v-if="loading" class="-mx-6" role="status" aria-busy="true" aria-label="Loading" />
+    <template #header>{{ t('library.home.blocks.similar_songs') }}</template>
+    <PlayableCardGridSkeleton
+      v-if="loading"
+      class="-mx-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="t('common.loading')"
+    />
     <PlayableCardGrid v-else class="-mx-6" :playables />
   </ShelfSection>
 </template>
 
 <script lang="ts" setup>
 import { toRef, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { overviewStore } from '@/stores/overviewStore'
 
 import ShelfSection from '@/components/ui/ShelfSection.vue'

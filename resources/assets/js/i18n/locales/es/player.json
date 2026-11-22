@@ -1,0 +1,97 @@
+{
+  "seek": "Posición de reproducción",
+  "position_of_duration": "{position} de {duration}",
+  "toggle_visualizer": "Mostrar u ocultar el visualizador",
+  "show_equalizer": "Mostrar el ecualizador",
+  "fullscreen": {
+    "enter": "Pantalla completa",
+    "exit": "Salir de pantalla completa"
+  },
+  "scroll_to_current": "Ir a lo que se está reproduciendo",
+  "previous": "Reproducir la anterior de la cola",
+  "next": "Reproducir la siguiente de la cola",
+  "queue": {
+    "button": "Cola (Q)",
+    "added_items": "Se agregó {count} elemento a la cola. | Se agregaron {count} elementos a la cola.",
+    "nothing_to_add": "No hay elementos que se puedan poner en cola."
+  },
+  "up_next": "A continuación",
+  "apple_music": "Escuchar un adelanto y comprar esta canción en Apple Music",
+  "pause": "Pausar",
+  "play_or_resume": "Reproducir o reanudar",
+  "radio": {
+    "start": "Empezar la transmisión",
+    "stop": "Detener la transmisión"
+  },
+  "repeat_mode": "Cambiar el modo de repetición (actual: {mode})",
+  "repeat_modes": {
+    "NO_REPEAT": "Sin repetición",
+    "REPEAT_ALL": "Repetir todo",
+    "REPEAT_ONE": "Repetir una"
+  },
+  "volume": "Volumen",
+  "mute": "Silenciar",
+  "unmute": "Reactivar el sonido",
+  "equalizer": {
+    "select": "Seleccionar ecualizador",
+    "preset": "Preajuste",
+    "built_in": "Incluidos",
+    "custom": "Personalizados",
+    "preamp": "Preamplificador",
+    "preset_name": "Nombre del preajuste",
+    "discard_name": "¿Descartar el nombre del preajuste?",
+    "confirm_delete": "¿Eliminar este preajuste?",
+    "presets": {
+      "default": "Predeterminado",
+      "classical": "Clásica",
+      "club": "Club",
+      "dance": "Dance",
+      "full_bass": "Más graves",
+      "full_treble": "Más agudos",
+      "headphone": "Auriculares",
+      "large_hall": "Sala grande",
+      "live": "En vivo",
+      "pop": "Pop",
+      "reggae": "Reggae",
+      "rock": "Rock",
+      "soft_rock": "Soft rock",
+      "techno": "Techno"
+    }
+  },
+  "lyrics": {
+    "title": "Letra",
+    "zoom_out": "Reducir",
+    "zoom_in": "Ampliar",
+    "full_screen": "Mostrar la letra en pantalla completa",
+    "close": "Cerrar la letra",
+    "none_editable": "No se encontró la letra. {link} para agregarla.",
+    "add_link": "Haz clic aquí",
+    "none": "No hay letra disponible. ¿Estás escuchando a Bach?"
+  },
+  "milkdrop": {
+    "title": "Preajustes de MilkDrop",
+    "files": "Archivos de preajustes",
+    "saved_locally": "Los preajustes se guardan solo en este navegador. Puedes descargar más {link}.",
+    "here": "aquí",
+    "search": "Buscar preajustes",
+    "no_match": "Ningún preajuste coincide.",
+    "none": "Aún no hay preajustes.",
+    "showing": "Mostrando {shown} de {total}. Busca para acotar.",
+    "imported": "Se importó {count} preajuste. | Se importaron {count} preajustes.",
+    "skipped": "Se omitió {count} archivo que no es un preajuste .milk. | Se omitieron {count} archivos que no son preajustes .milk."
+  },
+  "visualizer": {
+    "by": "por {author}",
+    "pick": "Elige un visualizador",
+    "preset": "Preajuste",
+    "random": "Aleatorio",
+    "manage_presets": "Administrar preajustes…"
+  },
+  "remote": {
+    "nothing_playing": "No se está reproduciendo ninguna canción.",
+    "scanning": "Buscando una instancia activa de {app}…",
+    "not_found": "No se encontró ninguna instancia activa de {app}.",
+    "rescan": "Buscar de nuevo",
+    "cover_art": "Portada"
+  }
+}

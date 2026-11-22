@@ -52,6 +52,7 @@
 import { orderBy } from 'lodash-es'
 import { faPlay } from '@fortawesome/free-solid-svg-icons'
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { queueStore } from '@/stores/queueStore'
 import { playableStore } from '@/stores/playableStore'
 import { useRouter } from '@/composables/useRouter'
@@ -82,7 +83,9 @@ const image = computed(() =>
 )
 
 const playLabel = computed(() =>
-  forAlbum.value ? `Play all songs in the album ${entity.value.name}` : `Play all songs by ${entity.value.name}`,
+  forAlbum.value
+    ? t('library.play_album', { album: entity.value.name })
+    : t('library.play_artist', { artist: entity.value.name }),
 )
 
 const sortFields = computed(() => (forAlbum.value ? ['disc', 'track'] : ['album_id', 'disc', 'track']))
@@ -94,7 +97,7 @@ const playOrQueue = async (event: MouseEvent) => {
 
   if (event.altKey) {
     queueStore.queue(orderBy(songs, sortFields.value))
-    toastSuccess('Songs added to queue.')
+    toastSuccess(t('library.songs_queued'))
     return
   }
 

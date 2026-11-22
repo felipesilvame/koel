@@ -16,7 +16,7 @@ export interface Route {
   name?: string
   path: string
   screen: ScreenName
-  title?: string
+  title?: string | (() => string)
   constraints?: Record<string, string>
   params?: RouteParams
   meta?: {

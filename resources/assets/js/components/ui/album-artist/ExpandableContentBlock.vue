@@ -6,8 +6,12 @@
       </div>
     </div>
 
-    <LinkButton v-if="overflowing && !showingFull" class="mt-2" variant="highlight" @click.prevent="showingFull = true"
-      >More</LinkButton
+    <LinkButton
+      v-if="overflowing && !showingFull"
+      class="mt-2"
+      variant="highlight"
+      @click.prevent="showingFull = true"
+      >{{ t('common.more') }}</LinkButton
     >
   </article>
 </template>
@@ -17,6 +21,7 @@ import { useResizeObserver } from '@vueuse/core'
 import { ref } from 'vue'
 
 import LinkButton from '@/components/ui/form/LinkButton.vue'
+import { t } from '@/i18n'
 
 const content = ref<HTMLElement>()
 const slotContent = ref<HTMLElement>()

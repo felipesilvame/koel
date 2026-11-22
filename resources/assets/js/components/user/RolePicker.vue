@@ -1,6 +1,6 @@
 <template>
   <FormRow>
-    <template #label>Role</template>
+    <template #label>{{ t('settings.users.role') }}</template>
     <SelectBox v-model="value" name="role" required>
       <option v-for="{ id, label } in assignableRoles" :key="id" :value="id">{{ label }}</option>
     </SelectBox>
@@ -10,6 +10,7 @@
 
 <script setup lang="ts">
 import { computed, toRef } from 'vue'
+import { t } from '@/i18n'
 import { commonStore } from '@/stores/commonStore'
 
 import FormRow from '@/components/ui/form/FormRow.vue'

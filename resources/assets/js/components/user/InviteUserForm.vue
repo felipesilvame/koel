@@ -1,27 +1,28 @@
 <template>
   <form name="invite-user" novalidate @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>Invite Users</h1>
+      <h1>{{ t('settings.users.invite') }}</h1>
     </header>
 
     <main class="space-y-5">
       <FormRow>
-        <template #label>Emails</template>
+        <template #label>{{ t('settings.users.emails') }}</template>
         <TextArea ref="emailsEl" v-model="data.raw_emails" v-koel-focus class="h-48 min-h-32" name="emails" required />
-        <template #help>To invite multiple users, input one email per line.</template>
+        <template #help>{{ t('settings.users.emails_help') }}</template>
       </FormRow>
       <RolePicker v-model="data.role" />
     </main>
 
     <footer>
-      <Btn class="btn-add" :disabled="loading" type="submit">Invite</Btn>
-      <Btn variant="neutral" class="btn-cancel" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn class="btn-add" :disabled="loading" type="submit">{{ t('common.actions.invite') }}</Btn>
+      <Btn variant="neutral" class="btn-cancel" @click.prevent="maybeClose">{{ t('common.actions.cancel') }}</Btn>
     </footer>
   </form>
 </template>
 
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
+import { t } from '@/i18n'
 import { invitationService } from '@/services/invitationService'
 import { useForm } from '@/composables/useForm'
 
@@ -60,13 +61,13 @@ const { data, loading, handleSubmit, maybeClose } = useForm<{ raw_emails: string
     const validEmails = collectValidEmails()
 
     if (validEmails.length !== emailEntries.length) {
-      emailsEl.value!.el?.setCustomValidity('One or some of the emails you entered are invalid.')
+      emailsEl.value!.el?.setCustomValidity(t('settings.users.emails_invalid'))
       emailsEl.value!.el?.reportValidity()
       return false
     }
 
     if (validEmails.length === 0) {
-      emailsEl.value!.el?.setCustomValidity('Please enter at least one email address.')
+      emailsEl.value!.el?.setCustomValidity(t('settings.users.emails_required'))
       emailsEl.value!.el?.reportValidity()
       return false
     }
@@ -74,8 +75,8 @@ const { data, loading, handleSubmit, maybeClose } = useForm<{ raw_emails: string
     return true
   },
   toast: {
-    loading: 'Sending invitations…',
-    success: 'Invitation(s) sent.',
+    loading: t('settings.users.sending_invitations'),
+    success: t('settings.users.invitations_sent'),
   },
   onSubmit: async ({ role }) => invitationService.invite(collectValidEmails(), role),
   onSuccess: close,

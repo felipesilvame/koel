@@ -5,7 +5,7 @@
     @keydown.esc="emit('close')"
   >
     <header>
-      <h1>Embed {{ typeLabel }}</h1>
+      <h1>{{ t('library.embed.title', { type: typeLabel }) }}</h1>
     </header>
     <main>
       <EmbedOptionsPanel v-model="options" class="mb-5" />
@@ -32,12 +32,12 @@
     </main>
     <footer class="flex items-center">
       <div class="flex-1 flex gap-2">
-        <Btn type="submit" @click.prevent="copyCode">Copy Code</Btn>
-        <Btn variant="neutral" @click="emit('close')">Close</Btn>
+        <Btn type="submit" @click.prevent="copyCode">{{ t('library.embed.copy_code') }}</Btn>
+        <Btn variant="neutral" @click="emit('close')">{{ t('common.actions.close') }}</Btn>
       </div>
       <label>
         <CheckBox v-model="showCode" />
-        Show code
+        {{ t('library.embed.show_code') }}
       </label>
     </footer>
   </article>
@@ -45,6 +45,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { t } from '@/i18n'
 import { embedService } from '@/stores/embedService'
 import { themeStore } from '@/stores/themeStore'
 import { useKoelPlus } from '@/composables/useKoelPlus'
@@ -121,22 +122,22 @@ let typeLabel = ''
 
 switch (embeddable.type) {
   case 'albums':
-    typeLabel = 'Album'
+    typeLabel = t('library.embed.types.album')
     break
   case 'artists':
-    typeLabel = 'Artist'
+    typeLabel = t('library.embed.types.artist')
     break
   case 'playlists':
-    typeLabel = 'Playlist'
+    typeLabel = t('library.embed.types.playlist')
     break
   case 'songs':
-    typeLabel = 'Song'
+    typeLabel = t('library.embed.types.song')
     break
   case 'episodes':
-    typeLabel = 'Podcast Episode'
+    typeLabel = t('library.embed.types.episode')
     break
   case 'favorites':
-    typeLabel = 'Favorites'
+    typeLabel = t('library.embed.types.favorites')
     break
   default:
     throw new Error('Unknown embeddable type')
@@ -144,7 +145,7 @@ switch (embeddable.type) {
 
 const copyCode = async () => {
   await copyText(code.value)
-  toastSuccess('Code copied to clipboard.')
+  toastSuccess(t('library.embed.code_copied'))
 }
 
 const resolveEmbed = async () => {

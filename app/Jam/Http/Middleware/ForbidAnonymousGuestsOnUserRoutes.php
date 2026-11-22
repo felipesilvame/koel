@@ -30,7 +30,7 @@ class ForbidAnonymousGuestsOnUserRoutes
         abort_if(
             self::requiresAccount($request) && $this->isAnonymousGuest($request),
             Response::HTTP_FORBIDDEN,
-            'Anonymous guests can only listen to their Jam.',
+            __('jam.guests_only_listen'),
         );
 
         return $next($request);

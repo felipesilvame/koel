@@ -8,7 +8,7 @@
       <div class="bg-k-fg-5 rounded-full">
         <SideSheetButton @click.prevent="mobileShowing = false">
           <Icon :icon="faTimes" fixed-width />
-          <span class="sr-only">Close the menu</span>
+          <span class="sr-only">{{ t('features.jam.guest.close_menu') }}</span>
         </SideSheetButton>
       </div>
     </section>
@@ -20,7 +20,7 @@
 
     <SidebarSection class="pt-2">
       <template #header>
-        <SidebarSectionHeader>Listening</SidebarSectionHeader>
+        <SidebarSectionHeader>{{ t('features.jam.guest.listening') }}</SidebarSectionHeader>
       </template>
 
       <ul>
@@ -34,31 +34,31 @@
           <template #icon>
             <Icon :icon="faListOl" fixed-width />
           </template>
-          Current Queue
+          {{ t('nav.screens.queue') }}
         </SidebarItem>
         <SidebarItem v-if="usesRadio" :active="screen === 'Radio.Stations'" :href="url('radio-stations.index')">
           <template #icon>
             <RadioIcon :size="16" />
           </template>
-          Radio
+          {{ t('features.jam.guest.radio') }}
         </SidebarItem>
         <SidebarItem :active="screen === 'Visualizer'" :href="url('visualizer')">
           <template #icon>
             <Icon :icon="faBolt" fixed-width />
           </template>
-          Visualizer
+          {{ t('nav.screens.visualizer') }}
         </SidebarItem>
         <SidebarItem :active="screen === 'Settings'" :href="url('settings')">
           <template #icon>
             <SlidersHorizontalIcon :size="16" />
           </template>
-          Preferences
+          {{ t('features.jam.guest.preferences') }}
         </SidebarItem>
       </ul>
     </SidebarSection>
 
     <section class="p-6 flex-1 flex flex-col justify-end">
-      <Btn size="small" variant="neutral" @click.prevent="leave">Leave the Jam</Btn>
+      <Btn size="small" variant="neutral" @click.prevent="leave">{{ t('features.jam.leave.leave') }}</Btn>
     </section>
   </nav>
 </template>
@@ -67,6 +67,7 @@
 import { faBolt, faListOl, faTimes } from '@fortawesome/free-solid-svg-icons'
 import { RadioIcon, SlidersHorizontalIcon, UsersIcon } from 'lucide-vue-next'
 import { computed, onBeforeUnmount, ref } from 'vue'
+import { t } from '@/i18n'
 import { eventBus } from '@/utils/eventBus'
 import { commonStore } from '@/stores/commonStore'
 import { useBranding } from '@/composables/useBranding'
@@ -95,7 +96,7 @@ const screen = computed(() => toAnonymousGuestScreen(getCurrentScreen(), usesRad
 const sessionName = computed(() => jamStore.state.session?.name ?? 'Jam')
 
 const leave = async () => {
-  if (!(await showConfirmDialog('Leave the Jam?'))) {
+  if (!(await showConfirmDialog(t('features.jam.leave.confirm')))) {
     return
   }
 

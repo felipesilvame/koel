@@ -29,7 +29,8 @@ export const usePageTitle = () => {
       }
 
       const route = getCurrentRoute()
-      const screenTitle = screenTitleGetters.get(route.screen)?.() || route.title
+      const routeTitle = typeof route.title === 'function' ? route.title() : route.title
+      const screenTitle = screenTitleGetters.get(route.screen)?.() || routeTitle
 
       return screenTitle ? `${screenTitle} – ${brandName}` : brandName
     })

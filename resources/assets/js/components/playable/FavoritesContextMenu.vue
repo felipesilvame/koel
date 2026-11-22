@@ -1,16 +1,17 @@
 <template>
   <ul>
-    <MenuItem v-if="downloadable" @click="download">Download</MenuItem>
+    <MenuItem v-if="downloadable" @click="download">{{ t('common.actions.download') }}</MenuItem>
     <ContextMenuOfflineItem :playables collection-name="Favorites" />
     <template v-if="allowEmbedding">
       <Separator />
-      <MenuItem @click="showEmbedModal">Embed…</MenuItem>
+      <MenuItem @click="showEmbedModal">{{ t('common.actions.embed') }}</MenuItem>
     </template>
   </ul>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { commonStore } from '@/stores/commonStore'
 import { userStore } from '@/stores/userStore'
 import { defineAsyncComponent } from '@/utils/helpers'

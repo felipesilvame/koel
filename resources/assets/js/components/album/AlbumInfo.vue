@@ -6,7 +6,7 @@
       <AlbumThumbnail :entity="album" class="group" />
     </template>
 
-    <ParagraphSkeleton v-if="loading" role="status" aria-busy="true" aria-label="Loading" />
+    <ParagraphSkeleton v-if="loading" role="status" aria-busy="true" :aria-label="t('common.loading')" />
 
     <template v-if="!loading && info?.wiki">
       <div class="rich-text" v-html="info.wiki.full" />
@@ -15,13 +15,14 @@
     </template>
 
     <template v-if="!loading && info?.url" #footer>
-      <a :href="info.url" rel="noopener" target="_blank">Source</a>
+      <a :href="info.url" rel="noopener" target="_blank">{{ t('common.source') }}</a>
     </template>
   </AlbumArtistInfo>
 </template>
 
 <script lang="ts" setup>
 import { ref, toRefs, watch } from 'vue'
+import { t } from '@/i18n'
 import { encyclopediaService } from '@/services/encyclopediaService'
 import { useThirdPartyServices } from '@/composables/useThirdPartyServices'
 import { defineAsyncComponent, hasVisibleText } from '@/utils/helpers'

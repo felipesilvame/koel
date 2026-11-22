@@ -7,7 +7,7 @@
         :aria-controls="detailsPanelId"
         @click="currentTab = 'details'"
       >
-        Details
+        {{ t('common.details') }}
       </TabButton>
       <TabButton
         :id="descriptionTabId"
@@ -15,7 +15,7 @@
         :aria-controls="descriptionPanelId"
         @click="currentTab = 'description'"
       >
-        Description
+        {{ t('common.description') }}
       </TabButton>
     </TabList>
 
@@ -35,8 +35,8 @@
         :aria-labelledby="descriptionTabId"
         class="flex-1 flex flex-col gap-2"
       >
-        <RichTextEditor v-model="description" class="flex-1" label="Description" />
-        <p class="text-k-fg-50">Leave empty to use the online-fetched text when applicable.</p>
+        <RichTextEditor v-model="description" class="flex-1" :label="t('common.description')" />
+        <p class="text-k-fg-50">{{ t('library.online_description_hint') }}</p>
       </TabPanel>
     </TabPanelContainer>
   </Tabs>
@@ -50,6 +50,7 @@ import TabList from '@/components/ui/tabs/TabList.vue'
 import TabPanel from '@/components/ui/tabs/TabPanel.vue'
 import TabPanelContainer from '@/components/ui/tabs/TabPanelContainer.vue'
 import Tabs from '@/components/ui/tabs/Tabs.vue'
+import { t } from '@/i18n'
 
 const RichTextEditor = defineAsyncComponent(() => import('@/components/ui/form/RichTextEditor.vue'))
 

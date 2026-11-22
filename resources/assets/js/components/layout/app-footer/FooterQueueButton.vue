@@ -9,18 +9,18 @@
     @dragover.prevent
   >
     <Icon :icon="faListOl" fixed-width />
-    <span class="sr-only">Queue (Q)</span>
+    <span class="sr-only">{{ t('player.queue.button') }}</span>
   </FooterButton>
 </template>
 
 <script setup lang="ts">
 import { faListOl } from '@fortawesome/free-solid-svg-icons'
 import { ref } from 'vue'
+import { t, tc } from '@/i18n'
 import { useDroppable } from '@/composables/useDragAndDrop'
 import { useRouter } from '@/composables/useRouter'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { queueStore } from '@/stores/queueStore'
-import { pluralize } from '@/utils/formatters'
 
 import FooterButton from '@/components/layout/app-footer/FooterButton.vue'
 
@@ -55,9 +55,9 @@ const onDrop = async (event: DragEvent) => {
 
   if (items.length) {
     queueStore.queue(items)
-    toastSuccess(`Added ${pluralize(items, 'item')} to queue.`)
+    toastSuccess(tc('player.queue.added_items', items.length))
   } else {
-    toastWarning('No applicable items to queue.')
+    toastWarning(t('player.queue.nothing_to_add'))
   }
 
   return false

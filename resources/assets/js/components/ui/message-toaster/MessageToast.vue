@@ -24,7 +24,7 @@
       <Icon v-if="hoveringIcon" :icon="faXmark" class="text-[14px]" />
       <component :is="message.icon" v-else-if="message.icon" :size="18" v-bind="message.iconProps" />
       <Icon v-else :icon="typeIcon" />
-      <span class="sr-only">Dismiss</span>
+      <span class="sr-only">{{ t('common.actions.dismiss') }}</span>
     </button>
     <main class="flex-1 flex items-center gap-4">
       <component :is="message.component" v-if="message.component" v-bind="message.props" />
@@ -54,6 +54,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 import ToastActions from '@/components/ui/message-toaster/ToastActions.vue'
+import { t } from '@/i18n'
 
 const SWIPE_DISMISS_DISTANCE = 80
 

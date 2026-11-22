@@ -1,7 +1,7 @@
 <template>
   <section class="flex flex-col gap-2">
     <h3 class="text-k-fg-70 uppercase text-sm tracking-wide">
-      Listening · {{ onlineCount }} of {{ participants.length }} connected
+      {{ t('features.jam.participants.title', { online: onlineCount, total: participants.length }) }}
     </h3>
 
     <ul class="divide-y divide-k-fg-5">
@@ -18,6 +18,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import type { JamParticipant } from '@/jam/types'
 
 import JamParticipantListItem from '@/jam/components/JamParticipantListItem.vue'

@@ -7,7 +7,7 @@
         :aria-controls="detailsPanelId"
         @click="activateTab('details')"
       >
-        Details
+        {{ t('common.details') }}
       </TabButton>
       <TabButton
         :id="rulesTabId"
@@ -15,7 +15,7 @@
         :aria-controls="rulesPanelId"
         @click="activateTab('rules')"
       >
-        Rules
+        {{ t('playlists.rules.tab') }}
       </TabButton>
     </TabList>
 
@@ -47,7 +47,7 @@
           />
           <Btn size="small" variant="success" class="btn-add-group" uppercase @click.prevent="addGroup">
             <Icon :icon="faPlus" />
-            Group
+            {{ t('playlists.rules.group') }}
           </Btn>
         </div>
       </TabPanel>
@@ -58,6 +58,7 @@
 <script lang="ts" setup>
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { useId } from 'vue'
+import { t } from '@/i18n'
 import { useSmartPlaylistForm } from '@/composables/useSmartPlaylistForm'
 
 import TabButton from '@/components/ui/tabs/TabButton.vue'

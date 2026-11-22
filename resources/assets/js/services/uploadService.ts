@@ -1,4 +1,5 @@
 import { reactive } from 'vue'
+import { t } from '@/i18n'
 import { http } from '@/services/http'
 import { postWithProgress } from '@/services/http'
 import { postJson, putToStorageWithProgress } from '@/services/httpUpload'
@@ -166,7 +167,7 @@ export const uploadService = {
         : await this.uploadDirectlyToServer(file, trackProgress)
     } catch (error: unknown) {
       if (error instanceof DOMException && error.name === 'AbortError') {
-        this.tracker.update(file, { status: 'Canceled', message: 'Canceled' })
+        this.tracker.update(file, { status: 'Canceled', message: t('library.upload.canceled') })
         this.proceed()
         return
       }
@@ -198,7 +199,9 @@ export const uploadService = {
       const message =
         isObjectResponse && 'message' in responseData ? (responseData as { message?: unknown }).message : undefined
 
-      this.tracker.update(file, { message: typeof message === 'string' && message ? message : 'Server error' })
+      this.tracker.update(file, {
+        message: typeof message === 'string' && message ? message : t('common.errors.server'),
+      })
 
       this.proceed() // upload the next file
 

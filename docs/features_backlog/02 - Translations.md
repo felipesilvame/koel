@@ -1,3 +1,7 @@
+---
+description: Spec and roadmap for translating Koel's interface and letting each user choose a language, starting with Spanish.
+---
+
 # Feature Spec & Roadmap: Internationalization (i18n) & Per-User Language Settings
 
 ## 1. Objective & Scope
@@ -283,26 +287,26 @@ export async function setAppLocale(locale: SupportedLocale): Promise<void> {
 ## 5. Step-by-Step Refactoring Roadmap
 
 ### Phase 1: Foundation & Per-User Setting (Week 1)
-- [ ] **1.1 Backend Schema & API:** Create `add_locale_to_users_table` migration, update `User` `$fillable`/`$casts`, expose `locale` in `UserResource`, and accept `locale` in profile update endpoints.
-- [ ] **1.2 Backend Localization:** Register `SetUserLocale` middleware in `bootstrap/app.php` API middleware group and install Spanish Laravel language files (`lang/es/`).
-- [ ] **1.3 Frontend `vue-i18n` Setup:** Install `vue-i18n`, configure `resources/assets/js/i18n/index.ts`, register plugin in `app.ts`, and sync active locale on user login/boot.
-- [ ] **1.4 Language Selector UI:** Add the Display Language selector to the User Profile / Preferences screen (`settings.json`) and verify instant switching and persistence across reloads.
+- [x] **1.1 Backend Schema & API:** Create `add_locale_to_users_table` migration, update `User` `$fillable`/`$casts`, expose `locale` in `UserResource`, and accept `locale` in profile update endpoints.
+- [x] **1.2 Backend Localization:** Register `SetUserLocale` middleware in `bootstrap/app.php` API middleware group and install Spanish Laravel language files (`lang/es/`).
+- [x] **1.3 Frontend `vue-i18n` Setup:** Install `vue-i18n`, configure `resources/assets/js/i18n/index.ts`, register plugin in `app.ts`, and sync active locale on user login/boot.
+- [x] **1.4 Language Selector UI:** Add the Display Language selector to the User Profile / Preferences screen (`settings.json`) and verify instant switching and persistence across reloads.
 
 ### Phase 2: Core Shell, Authentication & Navigation (Week 2)
-- [ ] **2.1 Auth & Onboarding:** Refactor `LoginForm.vue`, `ResetPasswordForm.vue`, and unauthenticated error toasts (`auth.json`).
-- [ ] **2.2 Navigation & Global Chrome:** Refactor `Sidebar.vue`, `TopBar.vue`, search inputs, and global confirmation modals (`nav.json`, `common.json`).
-- [ ] **2.3 Audio Player & Queue:** Refactor `FooterPlayer.vue`, playback controls, tooltips, repeat/shuffle states, and `QueueDrawer.vue` (`player.json`).
+- [x] **2.1 Auth & Onboarding:** Refactor `LoginForm.vue`, `ResetPasswordForm.vue`, and unauthenticated error toasts (`auth.json`).
+- [x] **2.2 Navigation & Global Chrome:** Refactor `Sidebar.vue`, `TopBar.vue`, search inputs, and global confirmation modals (`nav.json`, `common.json`).
+- [x] **2.3 Audio Player & Queue:** Refactor `FooterPlayer.vue`, playback controls, tooltips, repeat/shuffle states, and `QueueDrawer.vue` (`player.json`).
 
 ### Phase 3: Library, Playlists & Admin Views (Weeks 3 – 4)
-- [ ] **3.1 Music Library Views:** Refactor `SongsView`, `AlbumsView`, `ArtistsView`, `GenresView`, context menus, and `SongList` column headers (`library.json`).
-- [ ] **3.2 Smart Playlists & Rule Builder:** Refactor `CreateSmartPlaylistForm`, `EditSmartPlaylistForm`, and rule operator labels (`is`, `contains`, `is greater than`, `is between`) (`playlists.json`).
-- [ ] **3.3 Settings, Upload & User Management:** Refactor `UploadView`, `SettingsView` (media path/scan), and Admin `UsersView` (`settings.json`).
+- [x] **3.1 Music Library Views:** Refactor `SongsView`, `AlbumsView`, `ArtistsView`, `GenresView`, context menus, and `SongList` column headers (`library.json`).
+- [x] **3.2 Smart Playlists & Rule Builder:** Refactor `CreateSmartPlaylistForm`, `EditSmartPlaylistForm`, and rule operator labels (`is`, `contains`, `is greater than`, `is between`) (`playlists.json`).
+- [x] **3.3 Settings, Upload & User Management:** Refactor `UploadView`, `SettingsView` (media path/scan), and Admin `UsersView` (`settings.json`).
 
 ### Phase 4: Custom Fork Modules (Week 5)
 - [ ] **4.1 Audio Features Integration:** Refactor acoustic metric labels, source badges (*Anna's Archive* vs. *Local Analysis*), and Smart Playlist acoustic filter names (`features.json`).
-- [ ] **4.2 Real-Time "Jam" Sessions:** Refactor `JamDrawer`, participant counters (using `vue-i18n` pluralization), invite link toasts, and sync status indicators (`features.json`).
+- [x] **4.2 Real-Time "Jam" Sessions:** Refactor `JamDrawer`, participant counters (using `vue-i18n` pluralization), invite link toasts, and sync status indicators (`features.json`).
 
 ### Phase 5: Quality Assurance, Linting & Tooling (Week 6)
-- [ ] **5.1 Type-Safety & Missing Key Audit:** Configure TypeScript schema typing in `i18n/types.ts` so `pnpm typecheck` fails if `es/` is missing any key defined in `en/`.
-- [ ] **5.2 ESLint Rule:** Enable `@intlify/vue-i18n/no-raw-text` (warn/error) to prevent future PRs or components from introducing hardcoded English strings.
+- [x] **5.1 Type-Safety & Missing Key Audit:** Configure TypeScript schema typing in `i18n/types.ts` so `pnpm typecheck` fails if `es/` is missing any key defined in `en/`.
+- [x] **5.2 ESLint Rule:** Enable `@intlify/vue-i18n/no-raw-text` (warn/error) to prevent future PRs or components from introducing hardcoded English strings.
 - [ ] **5.3 Pluralization & Layout Verification:** Audit Spanish UI strings (which are typically ~15–25% longer than English) across mobile/desktop viewports to prevent text truncation or button wrapping in `FooterPlayer` and sidebars.

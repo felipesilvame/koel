@@ -13,29 +13,29 @@
     <ButtonGroup :class="{ 'reveal-on-hover': !collapsible }" class="absolute top-4 right-4">
       <button type="button" @click="zoomOut">
         <Icon :icon="faSearchMinus" fixed-width />
-        <span class="sr-only">Zoom out</span>
+        <span class="sr-only">{{ t('player.lyrics.zoom_out') }}</span>
       </button>
       <button type="button" @click="zoomIn">
         <Icon :icon="faSearchPlus" fixed-width />
-        <span class="sr-only">Zoom in</span>
+        <span class="sr-only">{{ t('player.lyrics.zoom_in') }}</span>
       </button>
       <button v-if="expandable" type="button" @click="openLyricsOverlay">
         <Icon :icon="faUpRightAndDownLeftFromCenter" fixed-width />
-        <span class="sr-only">Show lyrics full screen</span>
+        <span class="sr-only">{{ t('player.lyrics.full_screen') }}</span>
       </button>
       <button v-if="collapsible" type="button" @click="closeLyricsOverlay">
         <Icon :icon="faDownLeftAndUpRightToCenter" fixed-width />
-        <span class="sr-only">Close lyrics</span>
+        <span class="sr-only">{{ t('player.lyrics.close') }}</span>
       </button>
     </ButtonGroup>
   </div>
   <p v-else class="px-6 py-8">
-    <template v-if="userCanUpdateLyrics">
-      No lyrics found.
-      <LinkButton @click.prevent="showEditSongForm"> Click here </LinkButton>
-      to add lyrics.
-    </template>
-    <span v-else>No lyrics available. Are you listening to Bach?</span>
+    <i18n-t v-if="userCanUpdateLyrics" keypath="player.lyrics.none_editable" scope="global">
+      <template #link>
+        <LinkButton @click.prevent="showEditSongForm">{{ t('player.lyrics.add_link') }}</LinkButton>
+      </template>
+    </i18n-t>
+    <span v-else>{{ t('player.lyrics.none') }}</span>
   </p>
 </template>
 
@@ -47,6 +47,7 @@ import {
   faUpRightAndDownLeftFromCenter,
 } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref, toRefs, watch } from 'vue'
+import { t } from '@/i18n'
 import { preferenceStore as preferences } from '@/stores/preferenceStore'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useLyrics } from '@/composables/useLyrics'

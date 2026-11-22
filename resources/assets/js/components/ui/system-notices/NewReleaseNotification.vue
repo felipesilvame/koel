@@ -5,6 +5,7 @@
 <script lang="ts" setup>
 import { RocketIcon } from 'lucide-vue-next'
 import { computed, onMounted, ref, watch } from 'vue'
+import { t } from '@/i18n'
 import { useBranding } from '@/composables/useBranding'
 import { useLocalStorage } from '@/composables/useLocalStorage'
 import { useMessageToaster } from '@/composables/useMessageToaster'
@@ -39,7 +40,7 @@ onMounted(() => {
       const version = latestVersion.value
 
       toastInfo({
-        content: `${appName} ${version} is available.`,
+        content: t('common.new_release', { app: appName, version }),
         icon: RocketIcon,
         component: NewReleaseToastContent,
         props: { appName, version, releaseUrl: latestVersionReleaseUrl.value },

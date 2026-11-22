@@ -23,7 +23,7 @@
 
     <button class="block md:hidden py-0 px-4 bg-k-fg-5 rounded-none" type="submit">
       <Icon :icon="faSearch" />
-      <span class="sr-only">Search</span>
+      <span class="sr-only">{{ t('common.actions.search') }}</span>
     </button>
 
     <span class="hidden md:flex items-center px-3 text-k-fg-30 pointer-events-none">
@@ -35,15 +35,18 @@
 <script lang="ts" setup>
 import isMobile from 'ismobilejs'
 import { faSearch } from '@fortawesome/free-solid-svg-icons'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useDebounceFn } from '@vueuse/core'
+import { t } from '@/i18n'
 import { eventBus } from '@/utils/eventBus'
 import { searchStore } from '@/stores/searchStore'
 import { useRouter } from '@/composables/useRouter'
 
 import TextInput from '@/components/ui/form/TextInput.vue'
 
-const placeholder = isMobile.any ? 'Search' : 'Press F to search'
+const placeholder = computed(() =>
+  isMobile.any ? t('common.search_placeholder') : t('common.search_placeholder_with_shortcut'),
+)
 
 const emit = defineEmits<{ (e: 'focus-change', focused: boolean): void }>()
 

@@ -17,14 +17,14 @@
         <ScreenHeaderPinned>
           <div class="artist-table-header sortable flex bg-k-fg-3 pl-5">
             <SortableColumnHeader :active="field === 'name'" :order class="name" @sort="onSort('name')">
-              Name
+              {{ t('library.columns.name') }}
             </SortableColumnHeader>
             <SortableColumnHeader
               v-if="shouldShowColumn('rating')"
               :active="field === 'rating'"
               :order
               class="rating"
-              label="Rating"
+              :label="t('library.columns.rating')"
               @sort="onSort('rating')"
             />
             <SortableColumnHeader
@@ -35,7 +35,7 @@
               @sort="onSort('favorite')"
             >
               <Icon :icon="faHeart" />
-              <span class="sr-only">Favorite</span>
+              <span class="sr-only">{{ t('library.columns.favorite') }}</span>
             </SortableColumnHeader>
             <span class="extra">
               <TableHeaderActionMenu
@@ -68,6 +68,7 @@
 <script lang="ts" setup>
 import { faHeart } from '@fortawesome/free-solid-svg-icons'
 import { ref, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useRouter } from '@/composables/useRouter'
 import type { SelectableRow } from '@/composables/useSelectableRows'

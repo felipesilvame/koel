@@ -1,12 +1,13 @@
 <template>
   <ul>
-    <MenuItem @click="onItemClicked('new-playlist')">New Playlist…</MenuItem>
-    <MenuItem @click="onItemClicked('new-smart-playlist')">New Smart Playlist…</MenuItem>
-    <MenuItem @click="onItemClicked('new-folder')">New Folder…</MenuItem>
+    <MenuItem @click="onItemClicked('new-playlist')">{{ t('playlists.new_menu') }}</MenuItem>
+    <MenuItem @click="onItemClicked('new-smart-playlist')">{{ t('playlists.new_smart_menu') }}</MenuItem>
+    <MenuItem @click="onItemClicked('new-folder')">{{ t('playlists.folders.new_menu') }}</MenuItem>
   </ul>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useModal } from '@/composables/useModal'

@@ -5,73 +5,73 @@
         <template v-if="altPressed">
           <Btn
             v-if="selectedPlayables.length < 2 && filteredPlayables.length"
-            v-koel-tooltip="'Play all. Press Alt/⌥ to change mode.'"
+            v-koel-tooltip="t('library.list_controls.play_all')"
             variant="highlight"
             class="btn-play-all"
             @click.prevent="playAll"
           >
             <Icon :icon="faPlay" fixed-width />
-            <span class="sr-only">Play</span>
-            All
+            <span class="sr-only">{{ t('common.actions.play') }}</span>
+            {{ t('library.list_controls.all') }}
           </Btn>
 
           <Btn
             v-if="selectedPlayables.length > 1"
-            v-koel-tooltip="'Play selected. Press Alt/⌥ to change mode.'"
+            v-koel-tooltip="t('library.list_controls.play_selected')"
             variant="highlight"
             class="btn-play-selected"
             @click.prevent="playSelected"
           >
             <Icon :icon="faPlay" fixed-width />
-            <span class="sr-only">Play</span>
-            Selected
+            <span class="sr-only">{{ t('common.actions.play') }}</span>
+            {{ t('library.list_controls.selected') }}
           </Btn>
         </template>
 
         <template v-else>
           <Btn
             v-if="selectedPlayables.length < 2 && filteredPlayables.length"
-            v-koel-tooltip="'Shuffle all. Press Alt/⌥ to change mode.'"
+            v-koel-tooltip="t('library.list_controls.shuffle_all')"
             variant="highlight"
             class="btn-shuffle-all"
             data-testid="btn-shuffle-all"
             @click.prevent="shuffle"
           >
             <Icon :icon="faRandom" fixed-width />
-            <span class="sr-only">Shuffle</span>
-            All
+            <span class="sr-only">{{ t('common.actions.shuffle') }}</span>
+            {{ t('library.list_controls.all') }}
           </Btn>
 
           <Btn
             v-if="selectedPlayables.length > 1"
-            v-koel-tooltip="'Shuffle selected. Press Alt/⌥ to change mode.'"
+            v-koel-tooltip="t('library.list_controls.shuffle_selected')"
             variant="highlight"
             class="btn-shuffle-selected"
             data-testid="btn-shuffle-selected"
             @click.prevent="shuffleSelected"
           >
             <Icon :icon="faRandom" fixed-width />
-            <span class="sr-only">Shuffle</span>
-            Selected
+            <span class="sr-only">{{ t('common.actions.shuffle') }}</span>
+            {{ t('library.list_controls.selected') }}
           </Btn>
         </template>
 
         <Btn variant="neutral" v-if="showAddToButton" ref="addToButton">
-          {{ showingAddToMenu ? 'Cancel' : 'Add To…' }}
+          {{ showingAddToMenu ? t('common.actions.cancel') : t('common.actions.add_to') }}
         </Btn>
       </BtnGroup>
 
       <BtnGroup v-if="config.clearQueue">
         <Btn v-koel-tooltip variant="neutral" @click.prevent="clearQueue">
           <ListXIcon :size="16" />
-          <span class="sr-only">Clear queue</span>
+          <span class="sr-only">{{ t('library.list_controls.clear_queue') }}</span>
         </Btn>
       </BtnGroup>
 
       <BtnGroup v-if="config.refresh">
         <Btn variant="neutral" v-if="config.refresh" @click.prevent="refresh">
           <Icon :icon="faRotateRight" fixed-width />
-          <span class="sr-only">Refresh</span>
+          <span class="sr-only">{{ t('library.list_controls.refresh') }}</span>
         </Btn>
       </BtnGroup>
 
@@ -99,6 +99,7 @@ import { ListXIcon } from 'lucide-vue-next'
 import { faPlay, faRandom, faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import type { Ref } from 'vue'
 import { computed, onBeforeUnmount, onMounted, ref, toRef, watch } from 'vue'
+import { t } from '@/i18n'
 import { FilteredPlayablesKey, PlayablesKey, SelectedPlayablesKey } from '@/config/symbols'
 import { requireInjection } from '@/utils/helpers'
 

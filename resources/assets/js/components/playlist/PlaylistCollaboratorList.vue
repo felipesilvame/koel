@@ -1,5 +1,5 @@
 <template>
-  <ListSkeleton v-if="loading" role="status" aria-busy="true" aria-label="Loading" />
+  <ListSkeleton v-if="loading" role="status" aria-busy="true" :aria-label="t('common.loading')" />
   <ul v-else class="w-full space-y-3">
     <ListItem
       v-for="collaborator in collaborators"
@@ -17,6 +17,7 @@
 import { sortBy } from 'lodash-es'
 import type { Ref } from 'vue'
 import { computed, onMounted, ref, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { playlistCollaborationService } from '@/services/playlistCollaborationService'
 import { eventBus } from '@/utils/eventBus'
 import { useAuthorization } from '@/composables/useAuthorization'
@@ -56,9 +57,7 @@ const fetchCollaborators = async () => {
 }
 
 const removeCollaborator = async (collaborator: PlaylistCollaborator) => {
-  const deadSure = await showConfirmDialog(
-    `Remove ${collaborator.name} as a collaborator? This will remove their contributions as well.`,
-  )
+  const deadSure = await showConfirmDialog(t('playlists.collaboration.confirm_remove', { name: collaborator.name }))
 
   if (!deadSure) {
     return

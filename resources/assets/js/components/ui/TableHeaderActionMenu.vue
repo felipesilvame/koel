@@ -2,7 +2,7 @@
   <article>
     <button ref="button" class="w-full focus:text-k-highlight">
       <Icon :icon="faSort" />
-      <span class="sr-only">Sort</span>
+      <span class="sr-only">{{ t('common.actions.sort') }}</span>
     </button>
     <Popover ref="popover" :anchor="button" placement="bottom-end" class="context-menu normal-case tracking-normal">
       <menu>
@@ -17,7 +17,7 @@
             <input
               :checked="shouldShowColumn(item.column)"
               :disabled="!isToggleable(item.column)"
-              :aria-label="`Show the ${item.label} column`"
+              :aria-label="t('common.show_column', { column: item.label })"
               class="disabled:opacity-20 disabled:cursor-not-allowed bg-k-fg group-hover:border-k-highlight-fg h-4 aspect-square rounded-sm checked:border-k-fg-70 checked:border-2 checked:bg-k-highlight"
               type="checkbox"
             />
@@ -36,6 +36,7 @@
 <script lang="ts" setup generic="Column extends string, Field extends string">
 import { faArrowDown, faArrowUp, faSort } from '@fortawesome/free-solid-svg-icons'
 import { ref } from 'vue'
+import { t } from '@/i18n'
 import type { TableColumnConfig } from '@/composables/useTableColumnVisibility'
 import { useTableColumnVisibility } from '@/composables/useTableColumnVisibility'
 import type { TableHeaderMenuItem } from '@/config/tables'

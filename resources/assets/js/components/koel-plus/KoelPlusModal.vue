@@ -9,36 +9,50 @@
 
     <main class="px-8! py-5! text-center flex flex-col gap-5">
       <div>
-        Koel Plus adds premium features on top of the default installation.<br />
-        Pay <em>once</em> and enjoy all additional features forever — including those to be built into the app in the
-        future!
+        {{ t('settings.plus.intro') }}<br />
+        <i18n-t keypath="settings.plus.pay_once" scope="global">
+          <template #once>
+            <em>{{ t('settings.plus.once') }}</em>
+          </template>
+        </i18n-t>
       </div>
 
       <div v-show="!showingActivateLicenseForm" class="space-x-3" data-testid="buttons">
         <Btn size="large" variant="destructive" :disabled="openingCheckout" @click.prevent="openPurchaseOverlay">
-          Purchase Koel Plus
+          {{ t('settings.plus.purchase') }}
         </Btn>
-        <Btn size="large" variant="success" @click.prevent="showActivateLicenseForm">I have a license key</Btn>
+        <Btn size="large" variant="success" @click.prevent="showActivateLicenseForm">{{
+          t('settings.plus.have_license')
+        }}</Btn>
       </div>
 
       <div v-if="showingActivateLicenseForm" class="flex gap-3" data-testid="activateForm">
         <ActivateLicenseForm v-if="showingActivateLicenseForm" class="flex-1" />
-        <Btn variant="neutral" class="cancel" @click.prevent="hideActivateLicenseForm">Cancel</Btn>
+        <Btn variant="neutral" class="cancel" @click.prevent="hideActivateLicenseForm">{{
+          t('common.actions.cancel')
+        }}</Btn>
       </div>
 
       <div class="text-[0.9rem] text-k-fg-70">
-        Visit <a href="https://koel.dev#plus" target="_blank">koel.dev</a> for more information.
+        <i18n-t keypath="settings.plus.more_info" scope="global">
+          <template #link>
+            <a href="https://koel.dev#plus" target="_blank">koel.dev</a>
+          </template>
+        </i18n-t>
       </div>
     </main>
 
     <footer class="w-full text-center bg-black/20">
-      <Btn variant="neutral" data-testid="close-modal-btn" rounded @click.prevent="close">Close</Btn>
+      <Btn variant="neutral" data-testid="close-modal-btn" rounded @click.prevent="close">{{
+        t('common.actions.close')
+      }}</Btn>
     </footer>
   </div>
 </template>
 
 <script lang="ts" setup>
 import { ref } from 'vue'
+import { t } from '@/i18n'
 import { useKoelPlus } from '@/composables/useKoelPlus'
 import { useDialogBox } from '@/composables/useDialogBox'
 
@@ -63,7 +77,7 @@ const openPurchaseOverlay = async () => {
     lemonSqueezy.Url.Open(checkoutUrl.value)
     close()
   } catch {
-    showErrorDialog('Failed to load the checkout. Please try again.')
+    showErrorDialog(t('settings.plus.checkout_failed'))
   } finally {
     openingCheckout.value = false
   }

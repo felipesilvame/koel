@@ -1,7 +1,7 @@
 <template>
   <ScreenBase>
     <template #header>
-      <ScreenHeader layout="collapsed">Not Found</ScreenHeader>
+      <ScreenHeader layout="collapsed">{{ t('nav.screens.not_found') }}</ScreenHeader>
     </template>
 
     <ScreenEmptyState>
@@ -9,7 +9,7 @@
         <Icon :icon="faKiwiBird" :mask="faMap" transform="shrink-12" />
       </template>
 
-      The requested content cannot be found.
+      {{ t('library.not_found') }}
     </ScreenEmptyState>
   </ScreenBase>
 </template>
@@ -20,4 +20,5 @@ import { faKiwiBird, faMap } from '@fortawesome/free-solid-svg-icons'
 import ScreenHeader from '@/components/ui/ScreenHeader.vue'
 import ScreenEmptyState from '@/components/ui/ScreenEmptyState.vue'
 import ScreenBase from '@/components/screens/ScreenBase.vue'
+import { t } from '@/i18n'
 </script>

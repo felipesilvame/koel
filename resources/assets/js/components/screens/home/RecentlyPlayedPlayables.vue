@@ -1,19 +1,26 @@
 <template>
   <ShelfSection>
-    <template #header>Recently Played</template>
+    <template #header>{{ t('library.home.blocks.recently_played') }}</template>
     <template #actions>
       <ViewAllRecentlyPlayedPlayablesButton v-if="playables.length" />
     </template>
-    <PlayableCardGridSkeleton v-if="loading" class="-mx-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableCardGridSkeleton
+      v-if="loading"
+      class="-mx-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="t('common.loading')"
+    />
     <template v-else>
       <PlayableCardGrid v-if="playables.length" class="-mx-6" :playables />
-      <p v-else>Nothing played as of late.</p>
+      <p v-else>{{ t('library.home.blocks.most_played_empty') }}</p>
     </template>
   </ShelfSection>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { recentlyPlayedStore } from '@/stores/recentlyPlayedStore'
 import { isSong } from '@/utils/typeGuards'
 

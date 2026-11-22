@@ -7,13 +7,14 @@
       <Icon :icon="faPaperclip" fixed-width />
     </span>
     <span class="text-1 pointer-events-none">
-      <slot>Select a file…</slot>
+      <slot>{{ t('common.select_file') }}</slot>
     </span>
   </label>
 </template>
 
 <script setup lang="ts">
 import { faPaperclip } from '@fortawesome/free-solid-svg-icons'
+import { t } from '@/i18n'
 
 defineOptions({ inheritAttrs: false })
 </script>

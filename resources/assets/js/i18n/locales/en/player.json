@@ -1,0 +1,97 @@
+{
+  "seek": "Seek",
+  "position_of_duration": "{position} of {duration}",
+  "toggle_visualizer": "Toggle visualizer",
+  "show_equalizer": "Show equalizer",
+  "fullscreen": {
+    "enter": "Enter fullscreen mode",
+    "exit": "Exit fullscreen mode"
+  },
+  "scroll_to_current": "Scroll to currently playing",
+  "previous": "Play previous in queue",
+  "next": "Play next in queue",
+  "queue": {
+    "button": "Queue (Q)",
+    "added_items": "Added {count} item to queue. | Added {count} items to queue.",
+    "nothing_to_add": "No applicable items to queue."
+  },
+  "up_next": "Up Next",
+  "apple_music": "Preview and buy this song on Apple Music",
+  "pause": "Pause",
+  "play_or_resume": "Play or resume",
+  "radio": {
+    "start": "Start streaming",
+    "stop": "Stop streaming"
+  },
+  "repeat_mode": "Change repeat mode (current: {mode})",
+  "repeat_modes": {
+    "NO_REPEAT": "No Repeat",
+    "REPEAT_ALL": "Repeat All",
+    "REPEAT_ONE": "Repeat One"
+  },
+  "volume": "Volume",
+  "mute": "Mute",
+  "unmute": "Unmute",
+  "equalizer": {
+    "select": "Select equalizer",
+    "preset": "Preset",
+    "built_in": "Built-in",
+    "custom": "Custom",
+    "preamp": "Preamp",
+    "preset_name": "Preset name",
+    "discard_name": "Discard preset name?",
+    "confirm_delete": "Delete this preset?",
+    "presets": {
+      "default": "Default",
+      "classical": "Classical",
+      "club": "Club",
+      "dance": "Dance",
+      "full_bass": "Full Bass",
+      "full_treble": "Full Treble",
+      "headphone": "Headphone",
+      "large_hall": "Large Hall",
+      "live": "Live",
+      "pop": "Pop",
+      "reggae": "Reggae",
+      "rock": "Rock",
+      "soft_rock": "Soft Rock",
+      "techno": "Techno"
+    }
+  },
+  "lyrics": {
+    "title": "Lyrics",
+    "zoom_out": "Zoom out",
+    "zoom_in": "Zoom in",
+    "full_screen": "Show lyrics full screen",
+    "close": "Close lyrics",
+    "none_editable": "No lyrics found. {link} to add lyrics.",
+    "add_link": "Click here",
+    "none": "No lyrics available. Are you listening to Bach?"
+  },
+  "milkdrop": {
+    "title": "MilkDrop Presets",
+    "files": "Preset files",
+    "saved_locally": "Presets are saved in this browser only. You can download more presets {link}.",
+    "here": "here",
+    "search": "Search presets",
+    "no_match": "No presets match.",
+    "none": "No presets yet.",
+    "showing": "Showing {shown} of {total}. Search to narrow down.",
+    "imported": "Imported {count} preset. | Imported {count} presets.",
+    "skipped": "Skipped {count} file that isn't a .milk preset. | Skipped {count} files that aren't .milk presets."
+  },
+  "visualizer": {
+    "by": "by {author}",
+    "pick": "Pick a visualizer",
+    "preset": "Preset",
+    "random": "Random",
+    "manage_presets": "Manage presets…"
+  },
+  "remote": {
+    "nothing_playing": "No song is playing.",
+    "scanning": "Scanning for an active {app} instance…",
+    "not_found": "No active {app} instance found.",
+    "rescan": "Rescan",
+    "cover_art": "Cover art"
+  }
+}

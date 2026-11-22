@@ -2,14 +2,14 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :layout="playables.length === 0 ? 'collapsed' : 'expanded'">
-        Recently Played
+        {{ t('nav.screens.recently_played') }}
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails="thumbnails" />
         </template>
 
         <template v-if="playables.length" #meta>
-          <span>{{ pluralize(playables, 'item') }}</span>
+          <span>{{ tc('common.counts.items', playables.length) }}</span>
           <span>{{ duration }}</span>
         </template>
 
@@ -25,7 +25,13 @@
       </ScreenHeader>
     </template>
 
-    <PlayableListSkeleton v-if="loading" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableListSkeleton
+      v-if="loading"
+      class="-m-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="t('common.loading')"
+    />
 
     <PlayableList v-if="playables.length" ref="playableList" class="-m-6" @press:enter="onPressEnter" />
 
@@ -33,8 +39,8 @@
       <template #icon>
         <Icon :icon="faClock" />
       </template>
-      Nothing played recently.
-      <span class="secondary block">Start playing to populate this playlist.</span>
+      {{ t('library.recently_played.empty') }}
+      <span class="secondary block">{{ t('library.recently_played.hint') }}</span>
     </ScreenEmptyState>
   </ScreenBase>
 </template>
@@ -42,7 +48,7 @@
 <script lang="ts" setup>
 import { faClock } from '@fortawesome/free-regular-svg-icons'
 import { ref, toRef } from 'vue'
-import { pluralize } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
 import { recentlyPlayedStore } from '@/stores/recentlyPlayedStore'
 import { useRouter } from '@/composables/useRouter'
 import { usePlayableList } from '@/composables/usePlayableList'

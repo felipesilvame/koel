@@ -4,16 +4,17 @@
       v-model="data.name"
       v-koel-focus
       name="preset-name"
-      placeholder="Preset name"
-      aria-label="Preset name"
+      :placeholder="t('player.equalizer.preset_name')"
+      :aria-label="t('player.equalizer.preset_name')"
       required
     />
-    <Btn type="submit" variant="ghost">Save</Btn>
-    <Btn type="button" variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+    <Btn type="submit" variant="ghost">{{ t('common.actions.save') }}</Btn>
+    <Btn type="button" variant="neutral" @click.prevent="maybeClose">{{ t('common.actions.cancel') }}</Btn>
   </form>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { useForm } from '@/composables/useForm'
 
 import Btn from '@/components/ui/form/Btn.vue'
@@ -29,6 +30,6 @@ const { data, handleSubmit, maybeClose } = useForm<{ name: string }>({
   validator: ({ name }) => name.trim().length > 0,
   onSubmit: async ({ name }) => emit('submit', name.trim()),
   onClose: () => emit('cancel'),
-  discardConfirmation: 'Discard preset name?',
+  discardConfirmation: t('player.equalizer.discard_name'),
 })
 </script>

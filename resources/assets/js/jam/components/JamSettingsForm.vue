@@ -1,40 +1,41 @@
 <template>
   <form class="flex flex-col gap-4" name="jam-settings" @submit.prevent="handleSubmit">
-    <h3 class="text-k-fg-70 uppercase text-sm tracking-wide">Settings</h3>
+    <h3 class="text-k-fg-70 uppercase text-sm tracking-wide">{{ t('features.jam.settings.title') }}</h3>
 
     <FormRow>
-      <template #label>Name</template>
+      <template #label>{{ t('features.jam.settings.name') }}</template>
       <TextInput v-model="data.name" maxlength="191" name="name" required />
     </FormRow>
 
     <FormRow>
       <label class="flex items-center gap-2">
         <CheckBox v-model="data.allow_guest_queue" name="allow_guest_queue" />
-        <span>Guests can add songs to the queue</span>
+        <span>{{ t('features.jam.settings.allow_guest_queue') }}</span>
       </label>
     </FormRow>
 
     <FormRow>
       <label class="flex items-center gap-2">
         <CheckBox v-model="data.allow_guest_control" name="allow_guest_control" />
-        <span>Guests can control playback too</span>
+        <span>{{ t('features.jam.settings.allow_guest_control') }}</span>
       </label>
     </FormRow>
 
     <FormRow>
       <label class="flex items-center gap-2">
         <CheckBox v-model="data.allow_anonymous_guests" name="allow_anonymous_guests" />
-        <span>People without an account can listen with the code</span>
+        <span>{{ t('features.jam.settings.allow_anonymous_guests') }}</span>
       </label>
     </FormRow>
 
     <div>
-      <Btn :disabled="loading" size="small" type="submit">Save</Btn>
+      <Btn :disabled="loading" size="small" type="submit">{{ t('common.actions.save') }}</Btn>
     </div>
   </form>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { useForm } from '@/composables/useForm'
 import { jamSession } from '@/jam/services/jamSession'
 import type { JamSession, JamSessionSettings } from '@/jam/types'
@@ -55,8 +56,8 @@ const { data, loading, handleSubmit } = useForm<Required<JamSessionSettings>>({
   },
   validator: ({ name }) => Boolean(name.trim()),
   toast: {
-    loading: 'Saving…',
-    success: 'Jam settings saved.',
+    loading: () => t('common.saving'),
+    success: () => t('features.jam.settings.saved'),
   },
   onSubmit: async settings => await jamSession.updateSettings({ ...settings, name: settings.name.trim() }),
 })

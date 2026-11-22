@@ -7,68 +7,101 @@
     @keydown.esc="maybeClose"
   >
     <header>
-      <h1>New Theme</h1>
+      <h1>{{ t('settings.themes.new') }}</h1>
     </header>
 
     <main>
       <div class="grid grid-cols-[max-content_1fr] gap-x-5 gap-y-5">
-        <label for="themeName">Name</label>
-        <TextInput id="themeName" v-model="data.name" v-koel-focus placeholder="My Fancy Theme" required />
+        <label for="themeName">{{ t('settings.themes.name') }}</label>
+        <TextInput
+          id="themeName"
+          v-model="data.name"
+          v-koel-focus
+          :placeholder="t('settings.themes.name_placeholder')"
+          required
+        />
 
-        <label>Colors</label>
+        <label>{{ t('settings.themes.colors') }}</label>
         <div>
           <div class="inline-grid grid-cols-3 gap-4 items-center">
-            <ColorPicker v-model="data.fg_color" v-koel-tooltip="'Foreground color'" aria-label="Foreground color">
+            <ColorPicker
+              v-model="data.fg_color"
+              v-koel-tooltip="t('settings.themes.foreground')"
+              :aria-label="t('settings.themes.foreground')"
+            >
               <Icon :icon="faFont" size="lg" />
             </ColorPicker>
 
-            <ColorPicker v-model="data.bg_color" v-koel-tooltip="'Background color'" aria-label="Background color">
+            <ColorPicker
+              v-model="data.bg_color"
+              v-koel-tooltip="t('settings.themes.background')"
+              :aria-label="t('settings.themes.background')"
+            >
               <Icon :icon="faFillDrip" size="lg" />
             </ColorPicker>
 
-            <ColorPicker v-model="data.highlight_color" v-koel-tooltip="'Highlight color'" aria-label="Highlight color">
+            <ColorPicker
+              v-model="data.highlight_color"
+              v-koel-tooltip="t('settings.themes.highlight')"
+              :aria-label="t('settings.themes.highlight')"
+            >
               <Icon :icon="faHighlighter" size="lg" />
             </ColorPicker>
           </div>
         </div>
 
-        <label for="themeBgImage">Background image</label>
+        <label for="themeBgImage">{{ t('settings.themes.background_image') }}</label>
         <div class="inline-flex flex-col gap-2">
           <span
             v-if="data.bg_image"
             class="w-36 aspect-video relative overflow-hidden rounded-md border border-k-fg-10"
           >
-            <img :src="data.bg_image" alt="Background image" class="inset-0 object-cover" />
+            <img :src="data.bg_image" :alt="t('settings.themes.background_image')" class="inset-0 object-cover" />
             <button
               type="button"
               class="absolute inset-0 opacity-0 hover:opacity-100 bg-black/70 active:bg-black/85 active:text-[.9rem] transition-opacity"
               @click.prevent="data.bg_image = ''"
             >
-              Remove
+              {{ t('common.actions.remove') }}
             </button>
           </span>
-          <FileInput aria-label="Background image" accept="image/*" @change="onBackgroundImageChange" />
+          <FileInput
+            :aria-label="t('settings.themes.background_image')"
+            accept="image/*"
+            @change="onBackgroundImageChange"
+          />
         </div>
 
-        <label>Font</label>
+        <label>{{ t('settings.themes.font') }}</label>
         <div class="flex gap-2">
-          <SelectBox v-model="data.font_family" aria-label="Font family" @click="onFontSelectBoxClick">
-            <option value="">Default</option>
+          <SelectBox
+            v-model="data.font_family"
+            :aria-label="t('settings.themes.font_family')"
+            @click="onFontSelectBoxClick"
+          >
+            <option value="">{{ t('settings.themes.font_default') }}</option>
             <option v-for="name in availableFonts" :key="name" :value="name">{{ name }}</option>
           </SelectBox>
-          <TextInput v-model="data.font_size" aria-label="Font size" class="w-20!" min="1" step="0.5" type="number" />
+          <TextInput
+            v-model="data.font_size"
+            :aria-label="t('settings.themes.font_size')"
+            class="w-20!"
+            min="1"
+            step="0.5"
+            type="number"
+          />
         </div>
       </div>
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="ghost" bordered @click.prevent="previewing = true">Preview</Btn>
-      <Btn variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('common.actions.save') }}</Btn>
+      <Btn variant="ghost" bordered @click.prevent="previewing = true">{{ t('common.actions.preview') }}</Btn>
+      <Btn variant="neutral" @click.prevent="maybeClose">{{ t('common.actions.cancel') }}</Btn>
     </footer>
 
     <Btn v-if="previewing" class="btn-exit-preview fixed right-4 top-3" @click.prevent="previewing = false">
-      Exit preview
+      {{ t('settings.themes.exit_preview') }}
     </Btn>
   </form>
 </template>
@@ -76,6 +109,7 @@
 <script setup lang="ts">
 import { faFillDrip, faFont, faHighlighter } from '@fortawesome/free-solid-svg-icons'
 import { computed, onMounted, ref, watch } from 'vue'
+import { t } from '@/i18n'
 import { logger } from '@/utils/logger'
 import { useImageFileInput } from '@/composables/useImageFileInput'
 import { useForm } from '@/composables/useForm'
@@ -114,8 +148,8 @@ const { data, loading, handleSubmit, maybeClose } = useForm<ThemeData>({
     bg_image: '',
   },
   toast: {
-    loading: 'Creating theme…',
-    success: 'Theme created.',
+    loading: t('settings.themes.creating'),
+    success: t('settings.themes.created'),
   },
   onSubmit: async data => await themeStore.store(data),
   onSuccess: (theme: Theme) => {

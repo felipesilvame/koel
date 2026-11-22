@@ -1,20 +1,23 @@
 <template>
   <div v-if="shown" class="bg-k-bg text-[0.9rem] px-6 py-4 flex z-10 space-x-3" data-testid="support-bar">
-    <p class="flex-1">
-      Loving Koel? Please consider supporting its development via
-      <a href="https://github.com/users/phanan/sponsorship" rel="noopener" target="_blank">GitHub Sponsors</a>
-      and/or
-      <a href="https://opencollective.com/koel" rel="noopener" target="_blank">OpenCollective</a>.
-    </p>
-    <button type="button" @click.prevent="close">Hide</button>
+    <i18n-t keypath="nav.about.support" scope="global" tag="p" class="flex-1">
+      <template #github>
+        <a href="https://github.com/users/phanan/sponsorship" rel="noopener" target="_blank">GitHub Sponsors</a>
+      </template>
+      <template #opencollective>
+        <a href="https://opencollective.com/koel" rel="noopener" target="_blank">OpenCollective</a>
+      </template>
+    </i18n-t>
+    <button type="button" @click.prevent="close">{{ t('common.actions.hide') }}</button>
     <span class="block after:content-['•'] after:block" />
-    <button type="button" @click.prevent="stopBugging">Don't bug me again</button>
+    <button type="button" @click.prevent="stopBugging">{{ t('nav.support_bar.stop_bugging') }}</button>
   </div>
 </template>
 
 <script lang="ts" setup>
 import isMobile from 'ismobilejs'
 import { ref, watch } from 'vue'
+import { t } from '@/i18n'
 import { preferenceStore } from '@/stores/preferenceStore'
 import { useKoelPlus } from '@/composables/useKoelPlus'
 

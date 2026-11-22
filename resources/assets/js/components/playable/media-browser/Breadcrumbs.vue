@@ -1,7 +1,9 @@
 <template>
   <ul class="text-base" :class="disabled && 'disabled'">
     <li v-for="(crumb, idx) in crumbs" :key="String(crumb.id ?? `ellipsis-${idx}`)" class="inline-block">
-      <a v-if="crumb.kind === 'root'" :href="url('media-browser')" class="text-k-fg-70 font-normal">Library</a>
+      <a v-if="crumb.kind === 'root'" :href="url('media-browser')" class="text-k-fg-70 font-normal">{{
+        t('library.media_browser.library')
+      }}</a>
       <a
         v-else-if="crumb.kind === 'ancestor'"
         :href="url('media-browser', { folder: crumb.id })"
@@ -16,6 +18,7 @@
 
 <script setup lang="ts">
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { useRouter } from '@/composables/useRouter'
 
 type Crumb =

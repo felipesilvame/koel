@@ -3,6 +3,9 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { t } from '@/i18n'
+
 import BasicListSorter from '@/components/ui/BasicListSorter.vue'
 
 withDefaults(
@@ -18,12 +21,12 @@ withDefaults(
 
 const emit = defineEmits<{ (e: 'sort', field: PodcastListSortField, order: SortOrder): void }>()
 
-const items: { label: string; field: PodcastListSortField }[] = [
-  { label: 'Last Played', field: 'last_played_at' },
-  { label: 'Subscribed', field: 'subscribed_at' },
-  { label: 'Title', field: 'title' },
-  { label: 'Author', field: 'author' },
-]
+const items = computed<{ label: string; field: PodcastListSortField }[]>(() => [
+  { label: t('library.sort.last_played'), field: 'last_played_at' },
+  { label: t('library.sort.subscribed'), field: 'subscribed_at' },
+  { label: t('library.columns.title'), field: 'title' },
+  { label: t('library.columns.author'), field: 'author' },
+])
 
 const sort = (field: PodcastListSortField, order: SortOrder) => emit('sort', field, order)
 </script>

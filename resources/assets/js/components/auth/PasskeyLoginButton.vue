@@ -7,7 +7,7 @@
     @click.prevent="logIn"
   >
     <FingerprintIcon :size="16" />
-    <span class="sr-only">Log in with a passkey</span>
+    <span class="sr-only">{{ t('auth.passkey.log_in') }}</span>
   </button>
 </template>
 
@@ -17,9 +17,9 @@ import {
   isPasskeyAddressRejected,
   isPasskeyPromptDismissed,
   isPasskeySupported,
-  PASSKEY_ADDRESS_REJECTED_MESSAGE,
   passkeyService,
 } from '@/services/passkeyService'
+import { t } from '@/i18n'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 
@@ -39,7 +39,7 @@ const logIn = async () => {
     }
 
     if (isPasskeyAddressRejected(error)) {
-      toastError(PASSKEY_ADDRESS_REJECTED_MESSAGE)
+      toastError(t('auth.passkey.address_rejected'))
       return
     }
 

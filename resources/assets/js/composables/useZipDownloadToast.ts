@@ -1,4 +1,6 @@
 import { computed, watch } from 'vue'
+import { t } from '@/i18n'
+import { formatNumber } from '@/i18n/formatters'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { zipDownloadService } from '@/services/zipDownloadService'
@@ -22,15 +24,18 @@ export const useZipDownloadToast = () => {
   })
 
   const progressDetails = computed(() => {
-    const items = `${state.itemsDone.toLocaleString()} of ${state.itemsTotal.toLocaleString()} items`
+    const items = t('library.download.items_progress', {
+      done: formatNumber(state.itemsDone),
+      total: formatNumber(state.itemsTotal),
+    })
 
     return state.allSizesKnown
-      ? `${items} · ${formatBytes(state.bytesDone)} of ${formatBytes(state.bytesTotal)}`
+      ? `${items} · ${t('common.progress_of', { done: formatBytes(state.bytesDone), total: formatBytes(state.bytesTotal) })}`
       : items
   })
 
   const confirmCancel = async () => {
-    if (await showConfirmDialog('Cancel the download?')) {
+    if (await showConfirmDialog(t('library.download.confirm_cancel'))) {
       zipDownloadService.cancel()
     }
   }
@@ -57,28 +62,28 @@ export const useZipDownloadToast = () => {
 
     const toastId = toastPromise(waitForArchive(), {
       loading: {
-        content: 'Preparing download…',
+        content: t('library.download.preparing'),
         icon: ProgressRing,
         iconProps: { value: progress, title: progressDetails, class: 'size-4' },
         actions: [
           {
-            label: 'Cancel',
+            label: t('common.actions.cancel'),
             handler: confirmCancel,
           },
         ],
       },
       success: {
-        content: 'Download ready.',
+        content: t('library.download.ready'),
         actions: [
           {
-            label: 'Save',
+            label: t('common.actions.save'),
             handler: () => saveArchive(toastId),
             primary: true,
           },
         ],
         onDismiss: dismissUnsavedArchive,
       },
-      warning: status => (status === 'ready' ? undefined : 'Download canceled'),
+      warning: status => (status === 'ready' ? undefined : t('library.download.canceled')),
       error: () => state.error,
     })
 

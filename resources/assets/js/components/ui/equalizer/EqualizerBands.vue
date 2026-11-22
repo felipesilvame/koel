@@ -7,7 +7,7 @@
       @commit="emit('commit')"
       @update:model-value="onPreampChange"
     >
-      Preamp
+      {{ t('player.equalizer.preamp') }}
     </EqualizerBand>
 
     <span class="text-sm h-[100px] w-[20px] flex flex-col justify-between items-center opacity-50">
@@ -37,6 +37,7 @@
 
 <script lang="ts" setup>
 import { nextTick, onBeforeUnmount, ref } from 'vue'
+import { t } from '@/i18n'
 import type { Band } from '@/services/audioService'
 import { audioService } from '@/services/audioService'
 

@@ -1,18 +1,21 @@
 <template>
   <ul>
     <MenuItem @click="togglePlayback">
-      {{ station.playback_state === 'Playing' ? 'Stop' : 'Play' }}
+      {{ station.playback_state === 'Playing' ? t('common.actions.stop') : t('common.actions.play') }}
     </MenuItem>
     <Separator />
-    <MenuItem @click="toggleFavorite">{{ station.favorite ? 'Undo Favorite' : 'Favorite' }}</MenuItem>
+    <MenuItem @click="toggleFavorite">{{
+      station.favorite ? t('common.actions.unfavorite') : t('common.actions.favorite')
+    }}</MenuItem>
     <Separator />
-    <MenuItem v-if="allowEdit" @click="requestEditForm">Edit…</MenuItem>
-    <MenuItem v-if="allowDelete" @click="maybeDelete">Delete</MenuItem>
+    <MenuItem v-if="allowEdit" @click="requestEditForm">{{ t('common.actions.edit_ellipsis') }}</MenuItem>
+    <MenuItem v-if="allowDelete" @click="maybeDelete">{{ t('common.actions.delete') }}</MenuItem>
   </ul>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useModal } from '@/composables/useModal'
@@ -54,9 +57,9 @@ const requestEditForm = () =>
 
 const maybeDelete = () =>
   trigger(async () => {
-    if (await showConfirmDialog('Delete the radio station? This action is NOT reversible!')) {
+    if (await showConfirmDialog(t('library.radio.confirm_delete'))) {
       await radioStationStore.delete(station.value)
-      toastSuccess(`Radio station deleted.`)
+      toastSuccess(t('library.radio.deleted'))
     }
   })
 </script>

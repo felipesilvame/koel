@@ -7,17 +7,17 @@
     >
       <button class="control" type="button" @click.prevent="openFileDialog">
         <Icon :icon="faUpload" />
-        <span class="sr-only">Pick a new avatar</span>
+        <span class="sr-only">{{ t('settings.avatar.pick') }}</span>
       </button>
 
       <button v-if="isChanged" class="control" type="button" @click.prevent="resetAvatar">
         <Icon :icon="faRefresh" />
-        <span class="sr-only">Reset avatar</span>
+        <span class="sr-only">{{ t('settings.avatar.reset') }}</span>
       </button>
 
       <button v-else class="control" type="button" @click.prevent="removeAvatar">
         <Icon :icon="faTimes" />
-        <span class="sr-only">Remove avatar</span>
+        <span class="sr-only">{{ t('settings.avatar.remove') }}</span>
       </button>
     </div>
 
@@ -29,6 +29,7 @@
 import { faRefresh, faTimes, faUpload } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref } from 'vue'
 import { useFileDialog } from '@vueuse/core'
+import { t } from '@/i18n'
 import { userStore } from '@/stores/userStore'
 import { useFileReader } from '@/composables/useFileReader'
 import { gravatar } from '@/utils/helpers'

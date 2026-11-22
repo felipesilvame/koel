@@ -1,10 +1,10 @@
 <template>
   <form class="flex flex-col gap-4" name="join-jam" @submit.prevent="handleSubmit">
-    <h2 class="text-xl text-k-fg">Join a Jam</h2>
-    <p class="text-k-fg-70">Got a code from a friend? Enter it to listen along.</p>
+    <h2 class="text-xl text-k-fg">{{ t('features.jam.join.title') }}</h2>
+    <p class="text-k-fg-70">{{ t('features.jam.join.intro') }}</p>
 
     <FormRow>
-      <template #label>Code</template>
+      <template #label>{{ t('features.jam.join.code') }}</template>
       <TextInput
         v-model="data.code"
         :pattern="JAM_CODE_PATTERN"
@@ -18,12 +18,13 @@
     </FormRow>
 
     <div>
-      <Btn :disabled="loading" type="submit">Join</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('features.jam.join.submit') }}</Btn>
     </div>
   </form>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { useForm } from '@/composables/useForm'
 import { jamSession } from '@/jam/services/jamSession'
 import { JAM_CODE_PATTERN } from '@/jam/utils/inviteLink'
@@ -39,8 +40,8 @@ const { data, loading, handleSubmit } = useForm<{ code: string }>({
     code: props.code.toUpperCase(),
   },
   toast: {
-    loading: 'Joining the Jam…',
-    success: 'You joined the Jam.',
+    loading: () => t('features.jam.join.joining'),
+    success: () => t('features.jam.join.joined'),
   },
   onSubmit: async ({ code }) => await jamSession.join(code.trim().toUpperCase()),
 })

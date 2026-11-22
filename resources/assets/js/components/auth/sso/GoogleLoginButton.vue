@@ -1,11 +1,12 @@
 <template>
   <button class="opacity-50 hover:opacity-100" type="button" @click.prevent="loginWithGoogle">
     <img :src="googleLogo" alt="" height="32" width="32" />
-    <span class="sr-only">Log in with Google</span>
+    <span class="sr-only">{{ t('auth.sso.google') }}</span>
   </button>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import googleLogo from '@/../img/logos/google.svg'
 import { useSsoLogin } from '@/composables/useSsoLogin'
 

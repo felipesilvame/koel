@@ -8,42 +8,45 @@
     </template>
 
     <div v-if="connected" data-testid="listenbrainz-connected">
-      <p>Your ListenBrainz account is connected. {{ appName }} will submit your listens as you play.</p>
+      <p>{{ t('settings.listenbrainz.connected', { app: appName }) }}</p>
       <div class="mt-4">
-        <Btn type="button" variant="ghost" bordered @click.prevent="disconnect">Disconnect</Btn>
+        <Btn type="button" variant="ghost" bordered @click.prevent="disconnect">{{
+          t('common.actions.disconnect')
+        }}</Btn>
       </div>
     </div>
 
     <form v-else data-testid="listenbrainz-form" @submit.prevent="handleSubmit">
-      <p>
-        Connect your ListenBrainz account to submit your listens as you play. Grab your user token from your
-        <a
-          class="text-k-highlight hover:text-k-fg"
-          href="https://listenbrainz.org/settings/"
-          rel="noopener"
-          target="_blank"
-        >
-          ListenBrainz settings
-        </a>
-        and paste it below.
-      </p>
+      <i18n-t keypath="settings.listenbrainz.connect_instructions" scope="global" tag="p">
+        <template #settings>
+          <a
+            class="text-k-highlight hover:text-k-fg"
+            href="https://listenbrainz.org/settings/"
+            rel="noopener"
+            target="_blank"
+          >
+            {{ t('settings.listenbrainz.settings_link') }}
+          </a>
+        </template>
+      </i18n-t>
       <div class="mt-4 flex items-start gap-2 lg:w-1/2">
         <div class="flex-1">
           <PasswordField
             v-model="data.token"
             autocomplete="off"
             name="token"
-            placeholder="ListenBrainz user token"
+            :placeholder="t('settings.listenbrainz.token_placeholder')"
             required
           />
         </div>
-        <Btn :disabled="loading" type="submit">Connect</Btn>
+        <Btn :disabled="loading" type="submit">{{ t('common.actions.connect') }}</Btn>
       </div>
     </form>
   </SettingGroup>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import listenBrainzLogo from '@/../img/logos/listenbrainz.svg'
 
 import { computed } from 'vue'
@@ -66,8 +69,8 @@ const connected = computed(() => Boolean(currentUser.value.preferences.listenbra
 const { data, loading, handleSubmit } = useForm<{ token: string }>({
   initialValues: { token: '' },
   toast: {
-    loading: 'Connecting…',
-    success: 'ListenBrainz account connected.',
+    loading: t('common.connecting'),
+    success: t('settings.listenbrainz.connected_toast'),
   },
   onSubmit: async ({ token }) => {
     await http.post('listenbrainz/token', { token })
@@ -79,6 +82,6 @@ const { data, loading, handleSubmit } = useForm<{ token: string }>({
 const disconnect = async () => {
   await http.delete('listenbrainz/token')
   currentUser.value.preferences.listenbrainz_token = undefined
-  toastSuccess('ListenBrainz account disconnected.')
+  toastSuccess(t('settings.listenbrainz.disconnected_toast'))
 }
 </script>

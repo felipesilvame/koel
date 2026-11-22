@@ -3,7 +3,7 @@
     <section
       v-if="isLyricsOverlayOpen && songWithLyrics"
       ref="overlay"
-      aria-label="Lyrics"
+      :aria-label="t('player.lyrics.title')"
       class="lyrics-overlay fixed inset-0 z-10 flex flex-col overflow-hidden bg-k-bg text-k-fg"
       tabindex="-1"
     >
@@ -20,6 +20,7 @@
 <script lang="ts" setup>
 import { computed, nextTick, ref, watch } from 'vue'
 import { onKeyStroke } from '@vueuse/core'
+import { t } from '@/i18n'
 import { useBranding } from '@/composables/useBranding'
 import { useLyricsOverlay } from '@/composables/useLyricsOverlay'
 import { isSong } from '@/utils/typeGuards'

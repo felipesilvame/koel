@@ -1,12 +1,13 @@
 <template>
   <template v-if="musicBrainzUrl">
     <Separator />
-    <MenuItem @click="viewOnMusicBrainz">View on MusicBrainz</MenuItem>
+    <MenuItem @click="viewOnMusicBrainz">{{ t('library.musicbrainz') }}</MenuItem>
   </template>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { useThirdPartyServices } from '@/composables/useThirdPartyServices'
 

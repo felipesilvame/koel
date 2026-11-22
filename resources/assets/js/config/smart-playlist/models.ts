@@ -1,54 +1,76 @@
+import { t } from '@/i18n'
+
 const models: SmartPlaylistModel[] = [
   {
     name: 'title',
     type: 'text',
-    label: 'Title',
+    get label() {
+      return t('playlists.rules.models.title')
+    },
   },
   {
     name: 'album.name',
     type: 'text',
-    label: 'Album',
+    get label() {
+      return t('playlists.rules.models.album')
+    },
   },
   {
     name: 'artist.name',
     type: 'text',
-    label: 'Artist',
+    get label() {
+      return t('playlists.rules.models.artist')
+    },
   },
   {
     name: 'genre',
     type: 'text',
-    label: 'Genre',
+    get label() {
+      return t('playlists.rules.models.genre')
+    },
   },
   {
     name: 'year',
     type: 'number',
-    label: 'Year',
+    get label() {
+      return t('playlists.rules.models.year')
+    },
   },
   {
     name: 'interactions.play_count',
     type: 'number',
-    label: 'Play Count',
+    get label() {
+      return t('playlists.rules.models.play_count')
+    },
   },
   {
     name: 'interactions.last_played_at',
     type: 'date',
-    label: 'Last Played',
+    get label() {
+      return t('playlists.rules.models.last_played')
+    },
   },
   {
     name: 'length',
     type: 'number',
-    label: 'Length',
+    get label() {
+      return t('playlists.rules.models.length')
+    },
     unit: 'seconds',
   },
   {
     name: 'created_at',
     type: 'date',
-    label: 'Date Added',
+    get label() {
+      return t('playlists.rules.models.date_added')
+    },
   },
   {
     name: 'updated_at',
     type: 'date',
-    label: 'Date Modified',
+    get label() {
+      return t('playlists.rules.models.date_modified')
+    },
   },
 ]
 

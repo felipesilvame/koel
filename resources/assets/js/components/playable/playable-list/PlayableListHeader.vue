@@ -10,7 +10,7 @@
       @sort="sort('track')"
     >
       <span aria-hidden="true">#</span>
-      <span class="sr-only">Track number</span>
+      <span class="sr-only">{{ t('library.columns.track_number') }}</span>
     </SortableColumnHeader>
     <SortableColumnHeader
       :active="isSortedBy('title')"
@@ -18,7 +18,7 @@
       :sortable="isSortable"
       class="title-artist"
       data-testid="header-title"
-      label="Title"
+      :label="t('library.columns.title')"
       @sort="sort('title')"
     />
     <SortableColumnHeader
@@ -38,9 +38,11 @@
         )
       "
     >
-      <template v-if="contentType === 'episodes'">Podcast</template>
-      <template v-else-if="contentType === 'songs'">Album</template>
-      <template v-else>Album <span class="opacity-50">/</span> Podcast</template>
+      <template v-if="contentType === 'episodes'">{{ t('library.columns.podcast') }}</template>
+      <template v-else-if="contentType === 'songs'">{{ t('library.columns.album') }}</template>
+      <template v-else>
+        {{ t('library.columns.album') }} <span class="opacity-50">/</span> {{ t('library.columns.podcast') }}
+      </template>
     </SortableColumnHeader>
     <template v-if="config.collaborative">
       <SortableColumnHeader
@@ -50,7 +52,7 @@
         :sortable="isSortable"
         class="collaborator"
         data-testid="header-collaborator"
-        label="User"
+        :label="t('library.columns.user')"
         @sort="sort('collaboration.user.name')"
       />
       <SortableColumnHeader
@@ -60,7 +62,7 @@
         :sortable="isSortable"
         class="added-at"
         data-testid="header-contributed-at"
-        label="Contributed"
+        :label="t('library.columns.contributed')"
         @sort="sort('collaboration.added_at')"
       />
     </template>
@@ -71,7 +73,7 @@
       :sortable="isSortable"
       class="genre"
       data-testid="header-genre"
-      label="Genre"
+      :label="t('library.columns.genre')"
       @sort="sort('genre')"
     />
     <SortableColumnHeader
@@ -81,7 +83,7 @@
       :sortable="isSortable"
       class="year"
       data-testid="header-year"
-      label="Year"
+      :label="t('library.columns.year')"
       @sort="sort('year')"
     />
     <SortableColumnHeader
@@ -91,7 +93,7 @@
       :sortable="isSortable"
       class="rating"
       data-testid="header-rating"
-      label="Rating"
+      :label="t('library.columns.rating')"
       @sort="sort('rating')"
     />
     <SortableColumnHeader
@@ -101,7 +103,7 @@
       :sortable="isSortable"
       class="time"
       data-testid="header-length"
-      label="Time"
+      :label="t('library.columns.time')"
       @sort="sort('length')"
     />
     <SortableColumnHeader
@@ -114,7 +116,7 @@
       @sort="sort('favorite')"
     >
       <Icon :icon="faHeart" />
-      <span class="sr-only">Favorite</span>
+      <span class="sr-only">{{ t('library.columns.favorite') }}</span>
     </SortableColumnHeader>
     <span v-if="shouldShowActionMenu" class="extra" data-testid="header-extra">
       <PlayableListHeaderActionMenu
@@ -135,6 +137,7 @@ import isMobile from 'ismobilejs'
 import type { Ref } from 'vue'
 import { computed } from 'vue'
 import { faHeart } from '@fortawesome/free-solid-svg-icons'
+import { t } from '@/i18n'
 import { arrayify, requireInjection } from '@/utils/helpers'
 import { PlayableListConfigKey, PlayableListSortFieldKey, PlayableListSortOrderKey } from '@/config/symbols'
 import type { getPlayableCollectionContentType } from '@/utils/typeGuards'

@@ -10,42 +10,51 @@
     </template>
 
     <div v-if="useLastfm" data-testid="lastfm-integrated">
-      <p>
-        Last.fm integration is enabled.
-        {{ appName }} will attempt to retrieve album and artist information from Last.fm.
-      </p>
-      <p v-if="connected">It appears that you have connected your Last.fm account as well – Perfect!</p>
-      <p v-else>You can also connect your Last.fm account here.</p>
-      <p>
-        Connecting {{ appName }} and your Last.fm account enables such exciting features as
-        <a
-          class="text-k-highlight hover:text-k-fg"
-          href="https://www.last.fm/about/trackmymusic"
-          rel="noopener"
-          target="_blank"
-          >scrobbling</a
-        >.
-      </p>
+      <p>{{ t('settings.lastfm.enabled', { app: appName }) }}</p>
+      <p v-if="connected">{{ t('settings.lastfm.connected') }}</p>
+      <p v-else>{{ t('settings.lastfm.can_connect') }}</p>
+      <i18n-t keypath="settings.lastfm.benefits" scope="global" tag="p">
+        <template #app>{{ appName }}</template>
+        <template #scrobbling>
+          <a
+            class="text-k-highlight hover:text-k-fg"
+            href="https://www.last.fm/about/trackmymusic"
+            rel="noopener"
+            target="_blank"
+            >{{ t('settings.lastfm.scrobbling') }}</a
+          >
+        </template>
+      </i18n-t>
       <div class="buttons mt-4 space-x-2">
-        <Btn variant="ghost" bordered @click.prevent="connect">{{ connected ? 'Reconnect' : 'Connect' }}</Btn>
-        <Btn variant="ghost" bordered v-if="connected" class="disconnect" @click.prevent="disconnect">Disconnect</Btn>
+        <Btn variant="ghost" bordered @click.prevent="connect">{{
+          connected ? t('common.actions.reconnect') : t('common.actions.connect')
+        }}</Btn>
+        <Btn variant="ghost" bordered v-if="connected" class="disconnect" @click.prevent="disconnect">{{
+          t('common.actions.disconnect')
+        }}</Btn>
       </div>
     </div>
 
     <div v-else data-testid="lastfm-not-integrated">
       <p>
-        Last.fm integration is not enabled.
-        <span v-if="currentUserCan.manageSettings()" data-testid="lastfm-admin-instruction">
-          Check
-          <a
-            class="text-k-highlight hover:text-k-fg"
-            href="https://docs.koel.dev/service-integrations#last-fm"
-            target="_blank"
-            >documentation</a
-          >
-          for integration instructions.
-        </span>
-        <span v-else data-testid="lastfm-user-instruction"> Try politely asking an administrator to enable it. </span>
+        {{ t('settings.lastfm.not_enabled') }}
+        <i18n-t
+          v-if="currentUserCan.manageSettings()"
+          keypath="settings.lastfm.admin_instruction"
+          scope="global"
+          tag="span"
+          data-testid="lastfm-admin-instruction"
+        >
+          <template #documentation>
+            <a
+              class="text-k-highlight hover:text-k-fg"
+              href="https://docs.koel.dev/service-integrations#last-fm"
+              target="_blank"
+              >{{ t('settings.lastfm.documentation') }}</a
+            >
+          </template>
+        </i18n-t>
+        <span v-else data-testid="lastfm-user-instruction">{{ t('settings.lastfm.user_instruction') }}</span>
       </p>
     </div>
   </SettingGroup>
@@ -54,6 +63,7 @@
 <script lang="ts" setup>
 import { faLastfm } from '@fortawesome/free-brands-svg-icons'
 import { computed, defineAsyncComponent } from 'vue'
+import { t } from '@/i18n'
 import { http } from '@/services/http'
 import { useAuthorization } from '@/composables/useAuthorization'
 import { useThirdPartyServices } from '@/composables/useThirdPartyServices'

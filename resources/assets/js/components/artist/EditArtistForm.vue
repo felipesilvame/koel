@@ -1,22 +1,28 @@
 <template>
   <form name="edit-artist" class="md:w-[560px]" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>Edit Artist</h1>
+      <h1>{{ t('library.artists.edit') }}</h1>
     </header>
 
     <main class="flex flex-col">
       <AlbumOrArtistEditTabs v-model:description="data.description">
         <FormRow>
-          <template #label>Name</template>
-          <TextInput v-model="data.name" v-koel-focus name="name" placeholder="Artist name" required />
+          <template #label>{{ t('library.columns.name') }}</template>
+          <TextInput
+            v-model="data.name"
+            v-koel-focus
+            name="name"
+            :placeholder="t('library.artists.name_placeholder')"
+            required
+          />
         </FormRow>
-        <ArtworkField v-model="data.image">Pick or paste an image (optional)</ArtworkField>
+        <ArtworkField v-model="data.image">{{ t('library.artists.image_field') }}</ArtworkField>
       </AlbumOrArtistEditTabs>
     </main>
 
     <footer>
-      <Btn :disabled="loading" type="submit">Save</Btn>
-      <Btn variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading" type="submit">{{ t('common.actions.save') }}</Btn>
+      <Btn variant="neutral" @click.prevent="maybeClose">{{ t('common.actions.cancel') }}</Btn>
     </footer>
   </form>
 </template>
@@ -24,6 +30,7 @@
 <script setup lang="ts">
 import { pick } from 'lodash-es'
 
+import { t } from '@/i18n'
 import type { ArtistUpdateData } from '@/stores/artistStore'
 import { artistStore } from '@/stores/artistStore'
 import { useAlbumOrArtistEditForm } from '@/composables/useAlbumOrArtistEditForm'
@@ -48,11 +55,11 @@ const { data, loading, handleSubmit, maybeClose } = useAlbumOrArtistEditForm<Art
   artworkField: 'image',
   fetchOnlineDescription: async () => (await encyclopediaService.fetchForArtist(artist))?.bio?.full ?? '',
   onSubmit: async data => await artistStore.update(artist, data),
-  mergeConfirmation: 'An artist with the same name already exists. Merge them?',
+  mergeConfirmation: t('library.artists.merge_confirmation'),
   onMerge: async data => {
     eventBus.emit('ARTIST_MERGED', artist, await artistStore.update(artist, { ...data, merge: true }))
   },
-  successMessage: 'Artist updated.',
+  successMessage: t('library.artists.updated'),
   onSuccess: close,
   onClose: close,
 })

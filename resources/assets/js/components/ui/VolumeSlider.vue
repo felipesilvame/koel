@@ -2,12 +2,12 @@
   <span id="volume" :class="level" class="hidden md:flex relative items-center gap-2">
     <FooterExtraControlBtn v-show="level === 'muted'" tabindex="0" @click="unmute">
       <Icon :icon="faVolumeMute" fixed-width />
-      <span class="sr-only">Unmute</span>
+      <span class="sr-only">{{ t('player.unmute') }}</span>
     </FooterExtraControlBtn>
 
     <FooterExtraControlBtn v-show="level !== 'muted'" tabindex="0" @click="mute">
       <Icon :icon="level === 'discreet' ? faVolumeLow : faVolumeHigh" fixed-width />
-      <span class="sr-only">Mute</span>
+      <span class="sr-only">{{ t('player.mute') }}</span>
     </FooterExtraControlBtn>
 
     <input
@@ -16,7 +16,7 @@
       max="10"
       role="slider"
       step="0.1"
-      aria-label="Volume"
+      :aria-label="t('player.volume')"
       type="range"
       @input="setVolume"
     />
@@ -27,6 +27,7 @@
 import { faVolumeHigh, faVolumeLow, faVolumeMute } from '@fortawesome/free-solid-svg-icons'
 import { computed, onMounted, ref } from 'vue'
 import { watchThrottled } from '@vueuse/core'
+import { t } from '@/i18n'
 import { socketService } from '@/services/socketService'
 import { volumeManager } from '@/services/volumeManager'
 import { preferenceStore } from '@/stores/preferenceStore'

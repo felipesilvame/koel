@@ -5,11 +5,12 @@
       class="p-0.5 border border-solid border-k-fg-10 transition duration-200 ease-in-out hover:border-k-highlight active:scale-95"
       width="40"
     />
-    <span class="sr-only">Profile and preferences</span>
+    <span class="sr-only">{{ t('common.profile_and_preferences') }}</span>
   </a>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { useAuthorization } from '@/composables/useAuthorization'
 import { useRouter } from '@/composables/useRouter'
 

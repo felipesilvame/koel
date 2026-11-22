@@ -1,7 +1,7 @@
 <template>
   <div>
     <h4 v-if="isSong(playable) && showDisc && playable.disc" class="title text-k-fg flex! gap-2 p-2 uppercase pl-5">
-      Disc {{ playable.disc }}
+      {{ t('library.disc', { disc: playable.disc }) }}
     </h4>
 
     <article
@@ -29,11 +29,11 @@
             :icon="faSpinner"
             class="opacity-50!"
             spin
-            aria-label="Caching for offline playback"
+            :aria-label="t('library.offline.caching')"
           />
           <span v-else-if="cachingFailed" v-koel-tooltip class="text-k-danger opacity-75!">
             <Icon :icon="faExclamationTriangle" />
-            <span class="sr-only">Error: {{ cachingErrorMessage }}</span>
+            <span class="sr-only">{{ t('library.offline.error', { message: cachingErrorMessage }) }}</span>
           </span>
           <OfflineMark v-else-if="cachedOffline" />
           <span class="flex-1">{{ playable.title }}</span>
@@ -69,7 +69,7 @@
       <span class="extra">
         <button class="text-k-fg-50 hover:text-k-fg p-1" @click.stop="emit('request-context-menu', $event)">
           <Icon :icon="faEllipsis" />
-          <span class="sr-only">More actions</span>
+          <span class="sr-only">{{ t('common.more_actions') }}</span>
         </button>
       </span>
     </article>
@@ -79,6 +79,7 @@
 <script lang="ts" setup>
 import { faEllipsis, faExclamationTriangle, faPodcast, faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { getPlayableProp, requireInjection } from '@/utils/helpers'
 import { isSong } from '@/utils/typeGuards'
 import { secondsToHis } from '@/utils/formatters'

@@ -1,5 +1,6 @@
 import type { KeyFilter } from '@vueuse/core'
 import { onKeyStroke } from '@vueuse/core'
+import { t } from '@/i18n'
 import type { RouteName } from '@/config/routes'
 import { eventBus } from '@/utils/eventBus'
 import { defineAsyncComponent } from '@/utils/helpers'
@@ -82,10 +83,16 @@ export const useKeyboardShortcuts = () => {
   }
 
   const shortcuts: KeyboardShortcut[] = [
-    { group: 'Playback', label: 'Play or pause', keys: ['Space'], key: ' ', run: () => playback('current')?.toggle() },
     {
       group: 'Playback',
-      label: 'Next/Previous song',
+      label: t('nav.shortcuts.play_pause'),
+      keys: [t('nav.shortcuts.keys.space')],
+      key: ' ',
+      run: () => playback('current')?.toggle(),
+    },
+    {
+      group: 'Playback',
+      label: t('nav.shortcuts.next_previous'),
       isKeyChoice: true,
       keys: ['J', 'K'],
       key: event => letterKey('j')(event) || letterKey('k')(event),
@@ -94,7 +101,7 @@ export const useKeyboardShortcuts = () => {
     },
     {
       group: 'Playback',
-      label: 'Forward/Backward 10 seconds',
+      label: t('nav.shortcuts.seek'),
       isKeyChoice: true,
       keys: ['→', '←'],
       key: ['ArrowRight', 'ArrowLeft'],
@@ -102,7 +109,7 @@ export const useKeyboardShortcuts = () => {
     },
     {
       group: 'Playback',
-      label: 'Jump to 0–90%',
+      label: t('nav.shortcuts.jump'),
       keys: ['0', '9'],
       isKeyRange: true,
       key: isDigit,
@@ -110,36 +117,36 @@ export const useKeyboardShortcuts = () => {
     },
     {
       group: 'Playback',
-      label: 'Change repeat mode',
+      label: t('nav.shortcuts.repeat_mode'),
       keys: ['R'],
       key: letterKey('r'),
       run: () => playback('current')?.rotateRepeatMode(),
     },
     {
       group: 'Playback',
-      label: 'Toggle favorite the current song',
+      label: t('nav.shortcuts.favorite'),
       keys: ['L'],
       key: letterKey('l'),
       run: toggleFavoriteOfCurrentSong,
     },
     {
       group: 'View',
-      label: 'Toggle visualizer',
+      label: t('nav.shortcuts.visualizer'),
       keys: ['V'],
       key: letterKey('v'),
       run: () => toggleScreen('Visualizer', 'visualizer'),
     },
     {
       group: 'View',
-      label: 'Toggle fullscreen',
-      keys: ['Shift', 'F'],
+      label: t('nav.shortcuts.fullscreen'),
+      keys: [t('nav.shortcuts.keys.shift'), 'F'],
       key: letterKey('f', { shift: true }),
       run: () => eventBus.emit('FULLSCREEN_TOGGLE'),
       isAvailable: isFullscreenSupported,
     },
     {
       group: 'Sound',
-      label: 'Volume up/down',
+      label: t('nav.shortcuts.volume'),
       isKeyChoice: true,
       keys: ['↑', '↓'],
       key: ['ArrowUp', 'ArrowDown'],
@@ -147,14 +154,14 @@ export const useKeyboardShortcuts = () => {
     },
     {
       group: 'Sound',
-      label: 'Mute or unmute',
+      label: t('nav.shortcuts.mute'),
       keys: ['M'],
       key: letterKey('m'),
       run: () => volumeManager.toggleMute(),
     },
     {
       group: 'Sound',
-      label: 'Open equalizer',
+      label: t('nav.shortcuts.equalizer'),
       keys: ['E'],
       key: letterKey('e'),
       run: () => openModal<'EQUALIZER'>(Equalizer),
@@ -162,23 +169,23 @@ export const useKeyboardShortcuts = () => {
     },
     {
       group: 'Go to',
-      label: 'Search',
+      label: t('nav.shortcuts.search'),
       keys: ['F'],
       key: letterKey('f'),
       run: () => eventBus.emit('FOCUS_SEARCH_FIELD'),
     },
     {
       group: 'Go to',
-      label: 'Toggle Queue',
+      label: t('nav.shortcuts.queue'),
       keys: ['Q'],
       key: letterKey('q'),
       run: () => toggleScreen('Queue', 'queue'),
     },
-    { group: 'Go to', label: 'Home', keys: ['H'], key: letterKey('h'), run: () => go(url('home')) },
-    { group: 'Go to', label: 'Settings', keys: [','], key: ',', run: () => go(url('settings')) },
+    { group: 'Go to', label: t('nav.shortcuts.home'), keys: ['H'], key: letterKey('h'), run: () => go(url('home')) },
+    { group: 'Go to', label: t('nav.shortcuts.settings'), keys: [','], key: ',', run: () => go(url('settings')) },
     {
       group: 'Go to',
-      label: 'Toggle AI Assistant',
+      label: t('nav.shortcuts.ai'),
       keys: ['/'],
       key: '/',
       run: () => toggleScreen('AI', 'ai'),
@@ -186,7 +193,7 @@ export const useKeyboardShortcuts = () => {
     },
     {
       group: 'Go to',
-      label: 'This list',
+      label: t('nav.shortcuts.this_list'),
       keys: ['?'],
       key: '?',
       run: () => openModal<'KEYBOARD_SHORTCUTS'>(KeyboardShortcutsModal),

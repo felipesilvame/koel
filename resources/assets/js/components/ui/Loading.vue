@@ -1,5 +1,5 @@
 <template>
-  <div role="status" aria-busy="true" aria-label="Loading">
+  <div role="status" aria-busy="true" :aria-label="t('common.loading')">
     <div class="w-full pointer-events-none h-0.5 fixed z-50 top-0 left-0">
       <div class="bg-k-highlight marquee absolute h-full w-1/3" />
     </div>
@@ -27,3 +27,7 @@
   }
 }
 </style>
+
+<script lang="ts" setup>
+import { t } from '@/i18n'
+</script>

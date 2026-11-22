@@ -1,7 +1,7 @@
 <template>
   <SidebarSection>
     <SidebarSectionHeader class="flex items-center">
-      <span class="flex-1">Playlists</span>
+      <span class="flex-1">{{ t('nav.sidebar.playlists') }}</span>
       <CreatePlaylistContextMenuButton />
     </SidebarSectionHeader>
 
@@ -20,6 +20,7 @@
 
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, onMounted, provide, ref, toRef } from 'vue'
+import { t } from '@/i18n'
 import { playlistFolderStore } from '@/stores/playlistFolderStore'
 import { playlistStore } from '@/stores/playlistStore'
 import { playableStore } from '@/stores/playableStore'
@@ -88,7 +89,7 @@ const onDragOver = (event: DragEvent) => {
 
   if (isFolderDrag) {
     const folder = draggedPlaylistFolder.value
-    setDragText(folder?.parent_id ? `Move ${folder.name} to root` : '')
+    setDragText(folder?.parent_id ? t('nav.drag.move_to_root', { folder: folder.name }) : '')
     return
   }
 
@@ -99,7 +100,9 @@ const onDragOver = (event: DragEvent) => {
   }
 
   const sourceFolder = playlistFolderStore.byId(playlist.folder_id)
-  setDragText(sourceFolder ? `Move ${playlist.name} out of ${sourceFolder.name}` : '')
+  setDragText(
+    sourceFolder ? t('nav.drag.move_out_of_folder', { playlist: playlist.name, folder: sourceFolder.name }) : '',
+  )
 }
 
 const onDrop = async (event: DragEvent) => {

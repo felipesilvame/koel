@@ -1,15 +1,18 @@
 <template>
   <SettingGroup>
-    <template #title>Other Sessions</template>
-    <template #subtitle>Log out of every other browser and device.</template>
+    <template #title>{{ t('auth.other_sessions.title') }}</template>
+    <template #subtitle>{{ t('auth.other_sessions.description') }}</template>
 
     <div>
-      <Btn type="button" variant="destructive" @click.prevent="logOutOtherSessions">Log Out Other Sessions</Btn>
+      <Btn type="button" variant="destructive" @click.prevent="logOutOtherSessions">{{
+        t('auth.other_sessions.log_out')
+      }}</Btn>
     </div>
   </SettingGroup>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import { authService } from '@/services/authService'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { useErrorHandler } from '@/composables/useErrorHandler'
@@ -23,13 +26,13 @@ const { toastSuccess } = useMessageToaster()
 const { handleHttpError } = useErrorHandler('dialog')
 
 const logOutOtherSessions = async () => {
-  if (!(await showConfirmDialog('Log out of all other sessions?'))) {
+  if (!(await showConfirmDialog(t('auth.other_sessions.confirm')))) {
     return
   }
 
   try {
     await authService.logOutOtherSessions()
-    toastSuccess('Logged out of other sessions.')
+    toastSuccess(t('auth.other_sessions.done'))
   } catch (error: unknown) {
     handleHttpError(error)
   }

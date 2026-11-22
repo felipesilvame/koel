@@ -4,7 +4,7 @@
       <UserAvatar :user="participant" class="w-9" />
       <span
         :class="{ online }"
-        :title="online ? 'Listening now' : 'Not connected'"
+        :title="online ? t('features.jam.participants.online') : t('features.jam.participants.offline')"
         class="presence absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-k-bg"
         data-testid="presence"
       />
@@ -12,26 +12,35 @@
 
     <span class="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
       {{ participant.name }}
-      <span v-if="isCurrentUser" class="text-k-fg-50">(you)</span>
+      <span v-if="isCurrentUser" class="text-k-fg-50">{{ t('features.jam.participants.you') }}</span>
     </span>
 
-    <span v-if="participant.role === 'host'" class="text-k-highlight text-sm">Host</span>
+    <span v-if="participant.role === 'host'" class="text-k-highlight text-sm">{{
+      t('features.jam.participants.host')
+    }}</span>
     <span
       v-else-if="participant.role === 'anonymous-guest'"
       class="text-k-fg-50 text-sm"
-      title="Listening without an account"
+      :title="t('features.jam.participants.without_account')"
     >
-      Guest
+      {{ t('features.jam.participants.guest') }}
     </span>
 
-    <Btn v-if="removable" size="small" title="Remove from the Jam" variant="ghost" @click.prevent="remove">
-      Remove
+    <Btn
+      v-if="removable"
+      size="small"
+      :title="t('features.jam.participants.remove')"
+      variant="ghost"
+      @click.prevent="remove"
+    >
+      {{ t('common.actions.remove') }}
     </Btn>
   </li>
 </template>
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { userStore } from '@/stores/userStore'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { useErrorHandler } from '@/composables/useErrorHandler'
@@ -51,13 +60,13 @@ const isCurrentUser = computed(() => props.participant.id === userStore.current.
 const removable = computed(() => props.manageable && props.participant.role !== 'host')
 
 const remove = async () => {
-  if (!(await showConfirmDialog(`Remove ${props.participant.name} from the Jam?`))) {
+  if (!(await showConfirmDialog(t('features.jam.participants.confirm_remove', { name: props.participant.name })))) {
     return
   }
 
   try {
     await jamSession.removeParticipant(props.participant)
-    toastSuccess(`${props.participant.name} was removed from the Jam.`)
+    toastSuccess(t('features.jam.participants.removed', { name: props.participant.name }))
   } catch (error: unknown) {
     useErrorHandler('dialog').handleHttpError(error)
   }

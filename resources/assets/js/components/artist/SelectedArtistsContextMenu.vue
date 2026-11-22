@@ -1,19 +1,20 @@
 <template>
   <ul>
-    <MenuItem @click="play">Play All</MenuItem>
-    <MenuItem @click="shuffle">Shuffle All</MenuItem>
+    <MenuItem @click="play">{{ t('common.actions.play_all') }}</MenuItem>
+    <MenuItem @click="shuffle">{{ t('common.actions.shuffle_all') }}</MenuItem>
     <Separator />
-    <MenuItem v-if="allFavorite" @click="undoFavorite">Undo Favorite</MenuItem>
-    <MenuItem v-else @click="favorite">Favorite</MenuItem>
+    <MenuItem v-if="allFavorite" @click="undoFavorite">{{ t('common.actions.unfavorite') }}</MenuItem>
+    <MenuItem v-else @click="favorite">{{ t('common.actions.favorite') }}</MenuItem>
     <template v-if="standardArtists.length && allowDownload">
       <Separator />
-      <MenuItem @click="download">Download</MenuItem>
+      <MenuItem @click="download">{{ t('common.actions.download') }}</MenuItem>
     </template>
   </ul>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRef, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { artistStore } from '@/stores/artistStore'
 import { commonStore } from '@/stores/commonStore'
 import { playableStore } from '@/stores/playableStore'
@@ -36,7 +37,7 @@ const playSongs = (shuffle: boolean) =>
   trigger(() =>
     playCollection(() => playableStore.fetchSongsForArtists(artists.value), {
       shuffle,
-      emptyMessage: 'The artists have no songs.',
+      emptyMessage: t('library.artists.many_empty'),
     }),
   )
 

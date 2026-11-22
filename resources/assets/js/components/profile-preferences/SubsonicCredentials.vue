@@ -1,9 +1,8 @@
 <template>
   <section>
     <p>
-      Use this key to connect Subsonic-compatible clients (Symfonium, Feishin, substreamer, etc.) to your
-      {{ appName }} library. <br />
-      Configure the client with your email as the username and this key in the API-key or password field.
+      {{ t('settings.subsonic.instructions', { app: appName }) }} <br />
+      {{ t('settings.subsonic.configure') }}
     </p>
 
     <div
@@ -15,24 +14,24 @@
         :model-value="key"
         :type="revealed ? 'text' : 'password'"
         readonly
-        aria-label="Subsonic API key"
+        :aria-label="t('settings.subsonic.key')"
         class="flex-1 rounded-none border-0 focus-visible:outline-hidden px-4 font-mono read-only:!bg-transparent read-only:!text-current"
         @focus="onFocus"
       />
       <button type="button" class="px-3 hover:bg-k-fg-5" @click.prevent="revealed = !revealed">
         <EyeOffIcon v-if="revealed" :size="16" />
         <EyeIcon v-else :size="16" />
-        <span class="sr-only">{{ revealed ? 'Hide key' : 'Reveal key' }}</span>
+        <span class="sr-only">{{ revealed ? t('settings.subsonic.hide') : t('settings.subsonic.reveal') }}</span>
       </button>
       <button type="button" class="px-3 hover:bg-k-fg-5 border-l border-k-fg-10" @click.prevent="copyKey">
         <CopyIcon :size="16" />
-        <span class="sr-only">{{ copied ? 'Copied' : 'Copy' }}</span>
+        <span class="sr-only">{{ copied ? t('common.copied') : t('common.actions.copy') }}</span>
       </button>
     </div>
 
     <div class="mt-4">
       <Btn variant="destructive" type="button" :disabled="regenerating" @click.prevent="regenerate">
-        Regenerate Key
+        {{ t('settings.subsonic.regenerate') }}
       </Btn>
     </div>
   </section>
@@ -41,6 +40,7 @@
 <script lang="ts" setup>
 import { CopyIcon, EyeIcon, EyeOffIcon } from 'lucide-vue-next'
 import { computed, defineAsyncComponent, onBeforeUnmount, ref } from 'vue'
+import { t } from '@/i18n'
 import { userStore } from '@/stores/userStore'
 import { useAuthorization } from '@/composables/useAuthorization'
 import { useBranding } from '@/composables/useBranding'
@@ -77,7 +77,7 @@ const onFocus = (event: FocusEvent) => (event.target as HTMLInputElement).select
 const copyKey = async () => {
   await copyText(key.value)
   copied.value = true
-  toastSuccess('Subsonic API key copied to clipboard.')
+  toastSuccess(t('settings.subsonic.copied'))
 
   clearCopiedResetTimer()
   copiedResetTimer = window.setTimeout(() => {
@@ -87,9 +87,7 @@ const copyKey = async () => {
 }
 
 const regenerate = async () => {
-  const confirmed = await showConfirmDialog(
-    'Regenerate Subsonic API key? Any client using the old key will stop working until reconfigured.',
-  )
+  const confirmed = await showConfirmDialog(t('settings.subsonic.confirm_regenerate'))
 
   if (!confirmed) {
     return
@@ -99,10 +97,10 @@ const regenerate = async () => {
 
   try {
     await userStore.regenerateSubsonicApiKey()
-    toastSuccess('Subsonic API key regenerated.')
+    toastSuccess(t('settings.subsonic.regenerated'))
   } catch (error: unknown) {
     logger.error(error)
-    toastWarning('Failed to regenerate Subsonic API key.')
+    toastWarning(t('settings.subsonic.regenerate_failed'))
   } finally {
     regenerating.value = false
   }

@@ -9,7 +9,9 @@
     />
     <span class="flex-1">
       <span class="flex items-center gap-3">
-        <label id="crossfade-label" for="crossfade-slider" class="shrink-0">Crossfade songs</label>
+        <label id="crossfade-label" for="crossfade-slider" class="shrink-0">{{
+          t('settings.preferences.crossfade')
+        }}</label>
         <input
           id="crossfade-slider"
           v-model.number="preferences.crossfade_duration"
@@ -21,7 +23,7 @@
           class="crossfade-slider flex-1 min-w-32 max-w-96"
         />
         <span class="text-k-fg-50 shrink-0">
-          {{ crossfadeEnabled ? `${preferences.crossfade_duration}s` : 'Off' }}
+          {{ crossfadeEnabled ? `${preferences.crossfade_duration}s` : t('settings.preferences.off') }}
         </span>
       </span>
     </span>
@@ -30,6 +32,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { preferenceStore as preferences } from '@/stores/preferenceStore'
 
 import CheckBox from '@/components/ui/form/CheckBox.vue'

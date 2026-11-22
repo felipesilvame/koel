@@ -4,12 +4,13 @@
     @click.prevent="showPlusModal"
   >
     <Icon :icon="faPlus" fixed-width />
-    Upgrade to Plus
+    {{ t('settings.plus.upgrade') }}
   </Btn>
 </template>
 
 <script lang="ts" setup>
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
+import { t } from '@/i18n'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { useModal } from '@/composables/useModal'
 

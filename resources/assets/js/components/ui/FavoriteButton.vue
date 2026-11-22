@@ -9,11 +9,12 @@
 import { faHeart } from '@fortawesome/free-solid-svg-icons'
 import { faHeart as faEmptyHeart } from '@fortawesome/free-regular-svg-icons'
 import { computed } from 'vue'
+import { t } from '@/i18n'
 
 const props = withDefaults(defineProps<{ favorite: boolean; size?: 'sm' | 'md' }>(), { size: 'sm' })
 const emit = defineEmits<{ (e: 'toggle'): void }>()
 
-const title = computed(() => (props.favorite ? 'Undo Favorite' : 'Favorite'))
+const title = computed(() => (props.favorite ? t('common.actions.unfavorite') : t('common.actions.favorite')))
 const iconSize = computed(() => (props.size === 'md' ? undefined : props.size))
 </script>
 

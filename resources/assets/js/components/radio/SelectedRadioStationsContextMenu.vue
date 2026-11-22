@@ -1,12 +1,13 @@
 <template>
   <ul>
-    <MenuItem v-if="allFavorite" @click="undoFavorite">Undo Favorite</MenuItem>
-    <MenuItem v-else @click="favorite">Favorite</MenuItem>
+    <MenuItem v-if="allFavorite" @click="undoFavorite">{{ t('common.actions.unfavorite') }}</MenuItem>
+    <MenuItem v-else @click="favorite">{{ t('common.actions.favorite') }}</MenuItem>
   </ul>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { radioStationStore } from '@/stores/radioStationStore'
 import { useContextMenu } from '@/composables/useContextMenu'
 

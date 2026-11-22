@@ -4,9 +4,13 @@
       <FormRow>
         <template #help>
           <span id="mediaPathHelp">
-            The <em>absolute</em> path to the server directory containing your media. Koel will scan this directory for
-            songs and extract any available information.<br />
-            Scanning may take a while, especially if you have a lot of songs, so be patient.
+            <i18n-t keypath="settings.media_path.help" scope="global">
+              <template #absolute>
+                <em>{{ t('settings.media_path.absolute') }}</em>
+              </template>
+            </i18n-t>
+            <br />
+            {{ t('settings.media_path.patience') }}
           </span>
         </template>
 
@@ -15,12 +19,12 @@
           aria-describedby="mediaPathHelp"
           class="md:w-2/3"
           name="media_path"
-          placeholder="/path/to/your/music"
+          :placeholder="t('settings.media_path.placeholder')"
         />
       </FormRow>
 
       <template #footer>
-        <Btn :disabled="scanning" data-testid="submit" type="submit">Save &amp; Scan</Btn>
+        <Btn :disabled="scanning" data-testid="submit" type="submit">{{ t('settings.media_path.save_and_scan') }}</Btn>
       </template>
     </SettingGroup>
   </form>
@@ -28,6 +32,7 @@
 
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
+import { t } from '@/i18n'
 import { settingStore } from '@/stores/settingStore'
 import { useRouter } from '@/composables/useRouter'
 import { useDialogBox } from '@/composables/useDialogBox'
@@ -61,8 +66,8 @@ const save = async () => {
   scanning.value = true
   const updating = settingStore.updateMediaPath(mediaPath.value!)
   toastPromise(updating, {
-    loading: 'Scanning…',
-    success: 'Settings saved.',
+    loading: t('settings.media_path.scanning'),
+    success: t('settings.media_path.saved'),
     error: getHttpErrorMessage,
   })
 
@@ -79,11 +84,7 @@ const save = async () => {
 
 const confirmThenSave = async () => {
   if (shouldWarn.value) {
-    ;(await showConfirmDialog(
-      'Changing the media path will essentially remove all existing local data – songs, artists, \
-      albums, favorites, etc. Sure you want to proceed?',
-      'Confirm',
-    )) && (await save())
+    ;(await showConfirmDialog(t('settings.media_path.confirm_change'), t('common.actions.confirm'))) && (await save())
   } else {
     await save()
   }

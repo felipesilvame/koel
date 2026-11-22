@@ -1,7 +1,7 @@
 <template>
   <form name="edit-smart-playlist" class="md:w-[560px]" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>Edit Smart Playlist</h1>
+      <h1>{{ t('playlists.edit_smart') }}</h1>
     </header>
 
     <main class="flex flex-col">
@@ -18,8 +18,8 @@
     </main>
 
     <footer>
-      <Btn :disabled="loading || !ruleGroups.length" type="submit">Save</Btn>
-      <Btn variant="neutral" class="btn-cancel" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn :disabled="loading || !ruleGroups.length" type="submit">{{ t('common.actions.save') }}</Btn>
+      <Btn variant="neutral" class="btn-cancel" @click.prevent="maybeClose">{{ t('common.actions.cancel') }}</Btn>
     </footer>
   </form>
 </template>
@@ -28,6 +28,7 @@
 import { isEqual, pick } from 'lodash-es'
 import { ref, toRaw } from 'vue'
 
+import { t } from '@/i18n'
 import type { UpdatePlaylistData } from '@/stores/playlistStore'
 import { playlistStore } from '@/stores/playlistStore'
 import { eventBus } from '@/utils/eventBus'
@@ -50,8 +51,8 @@ const { data, loading, handleSubmit, maybeClose } = useForm<UpdatePlaylistData>(
   initialValues: { ...pick(playlist, 'name', 'folder_id', 'description', 'cover'), folder_name: null },
   isPristine: (original, current) => isEqual(original, current) && isEqual(ruleGroups.value, playlist.rules),
   toast: {
-    loading: 'Saving playlist…',
-    success: () => `Playlist "${playlist.name}" updated.`,
+    loading: t('playlists.saving'),
+    success: () => t('playlists.updated_named', { name: playlist.name }),
   },
   onSubmit: async data => {
     const formData = {

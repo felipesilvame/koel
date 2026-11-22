@@ -1,23 +1,29 @@
 <template>
   <div class="grid grid-cols-2 grid-rows-[auto_1fr_auto] gap-4">
     <FormRow>
-      <template #label>Name *</template>
-      <TextInput v-model="name" v-koel-focus name="name" placeholder="Playlist name" required />
+      <template #label>{{ t('playlists.fields.name') }}</template>
+      <TextInput
+        v-model="name"
+        v-koel-focus
+        name="name"
+        :placeholder="t('playlists.fields.name_placeholder')"
+        required
+      />
     </FormRow>
     <FormRow>
-      <template #label>Folder</template>
+      <template #label>{{ t('playlists.fields.folder') }}</template>
       <FolderSelect v-model:folder-id="folderId" v-model:folder-name="folderName" />
     </FormRow>
     <FormRow class="description col-span-2">
-      <template #label>Description</template>
+      <template #label>{{ t('common.description') }}</template>
       <TextArea
         v-model="description"
         class="grow shrink-0 h-28"
         name="description"
-        placeholder="Some optional description"
+        :placeholder="t('playlists.fields.description_placeholder')"
       />
     </FormRow>
-    <ArtworkField v-model="cover">Pick or paste a cover (optional)</ArtworkField>
+    <ArtworkField v-model="cover">{{ t('playlists.fields.cover') }}</ArtworkField>
   </div>
 </template>
 
@@ -27,6 +33,7 @@ import TextInput from '@/components/ui/form/TextInput.vue'
 import FolderSelect from '@/components/ui/form/FolderSelect.vue'
 import TextArea from '@/components/ui/form/TextArea.vue'
 import ArtworkField from '@/components/ui/form/ArtworkField.vue'
+import { t } from '@/i18n'
 
 const name = defineModel<Playlist['name']>('name', { required: true })
 const folderId = defineModel<PlaylistFolder['id'] | null | undefined>('folderId', { required: true })

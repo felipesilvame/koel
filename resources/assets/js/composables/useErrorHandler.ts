@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import { getHttpErrorBody, isHttpError } from '@/services/http'
 import { logger } from '@/utils/logger'
 import { parseValidationError } from '@/utils/formatters'
@@ -11,11 +12,9 @@ export interface StatusMessageMap {
 
 type ErrorMessageDriver = 'toast' | 'dialog'
 
-const GENERIC_ERROR_MESSAGE = 'An unknown error occurred.'
-
 export const getHttpErrorMessage = (error: unknown) => {
   if (!isHttpError(error) || !error.response?.status) {
-    return GENERIC_ERROR_MESSAGE
+    return t('common.errors.unknown')
   }
 
   const data = getHttpErrorBody(error)
@@ -24,7 +23,7 @@ export const getHttpErrorMessage = (error: unknown) => {
     return parseValidationError(data as ServerValidationError)[0]
   }
 
-  return data?.message || GENERIC_ERROR_MESSAGE
+  return data?.message || t('common.errors.unknown')
 }
 
 export const useErrorHandler = (driver: ErrorMessageDriver = 'toast') => {
@@ -33,7 +32,7 @@ export const useErrorHandler = (driver: ErrorMessageDriver = 'toast') => {
 
   const showError = (message: string) => (driver === 'toast' ? toastError(message) : showErrorDialog(message))
 
-  const showGenericError = () => showError(GENERIC_ERROR_MESSAGE)
+  const showGenericError = () => showError(t('common.errors.unknown'))
 
   const handleHttpError = (error: unknown, statusMessageMap: StatusMessageMap = {}) => {
     logger.error(error)

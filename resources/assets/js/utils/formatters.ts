@@ -1,3 +1,5 @@
+import { currentLocale, t } from '@/i18n'
+
 /**
  * Convert a duration in seconds into a human-readable format i.e. "x hr y min z sec".
  * Only show hours if the duration is longer than an hour.
@@ -13,18 +15,18 @@ export const secondsToHumanReadable = (total: number) => {
   const parts: string[] = []
 
   if (hours > 0) {
-    parts.push(`${hours} hr`)
+    parts.push(t('common.duration.hours', { count: hours }))
   }
 
   if (minutes > 0) {
-    parts.push(`${minutes} min`)
+    parts.push(t('common.duration.minutes', { count: minutes }))
   }
 
   if (seconds > 0 && hours < 1) {
-    parts.push(`${seconds} sec`)
+    parts.push(t('common.duration.seconds', { count: seconds }))
   }
 
-  return parts.join(' ') || '0 sec'
+  return parts.join(' ') || t('common.duration.seconds', { count: 0 })
 }
 
 /**
@@ -103,7 +105,7 @@ export const formatBytes = (bytes: number): string => {
   const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
   const value = Number((bytes / Math.pow(1024, i)).toFixed(1))
 
-  return `${value} ${units[i]}`
+  return `${value.toLocaleString(currentLocale(), { useGrouping: false })} ${units[i]}`
 }
 
 /**

@@ -14,7 +14,9 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
-import { pluralize, secondsToHumanReadable } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
+import { formatNumber } from '@/i18n/formatters'
+import { secondsToHumanReadable } from '@/utils/formatters'
 
 import StatisticTile from '@/components/screens/statistics/StatisticTile.vue'
 
@@ -35,50 +37,50 @@ const figures = computed(() => {
 
   return [
     {
-      label: 'Plays',
+      label: t('library.statistics.summary.plays'),
       tone: 'highlight' as const,
-      value: summary.plays.toLocaleString(),
+      value: formatNumber(summary.plays),
       note: describeChange(summary.plays, previous_summary?.plays),
     },
     {
-      label: 'Listening time',
+      label: t('library.statistics.summary.listening_time'),
       tone: 'success' as const,
       value: secondsToHumanReadable(summary.listening_time),
       note: describeChange(summary.listening_time, previous_summary?.listening_time),
     },
     {
-      label: 'Songs',
+      label: t('library.statistics.summary.songs'),
       tone: 'primary' as const,
-      value: summary.song_count.toLocaleString(),
+      value: formatNumber(summary.song_count),
       note: describeChange(summary.song_count, previous_summary?.song_count),
     },
     {
-      label: 'Artists',
+      label: t('library.statistics.summary.artists'),
       tone: 'love' as const,
-      value: summary.artist_count.toLocaleString(),
+      value: formatNumber(summary.artist_count),
       note: describeChange(summary.artist_count, previous_summary?.artist_count),
     },
     {
-      label: 'Current streak',
+      label: t('library.statistics.summary.current_streak'),
       tone: 'warning' as const,
-      value: pluralize(streak.current_days, 'day'),
+      value: tc('common.counts.days', streak.current_days),
     },
     {
-      label: 'Longest streak',
+      label: t('library.statistics.summary.longest_streak'),
       tone: 'warning' as const,
-      value: pluralize(streak.longest_days, 'day'),
+      value: tc('common.counts.days', streak.longest_days),
     },
     ...(discoveries
       ? [
           {
-            label: 'New songs',
+            label: t('library.statistics.summary.new_songs'),
             tone: 'primary' as const,
-            value: discoveries.song_count.toLocaleString(),
+            value: formatNumber(discoveries.song_count),
           },
           {
-            label: 'New artists',
+            label: t('library.statistics.summary.new_artists'),
             tone: 'love' as const,
-            value: discoveries.artist_count.toLocaleString(),
+            value: formatNumber(discoveries.artist_count),
           },
         ]
       : []),

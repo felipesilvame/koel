@@ -7,27 +7,35 @@
       @submit.prevent="submit"
     >
       <header class="mb-4">
-        Welcome to Koel! To accept the invitation, fill in the form below and click that button.
+        {{ t('auth.invitation.welcome') }}
       </header>
 
       <FormRow>
-        <template #label>Your email</template>
+        <template #label>{{ t('auth.invitation.your_email') }}</template>
         <TextInput v-model="userProspect.email" disabled />
       </FormRow>
 
       <FormRow>
-        <template #label>Your name</template>
-        <TextInput v-model="name" v-koel-focus data-testid="name" placeholder="Erm… Bruce Dickinson?" required />
+        <template #label>{{ t('auth.invitation.your_name') }}</template>
+        <TextInput
+          v-model="name"
+          v-koel-focus
+          data-testid="name"
+          :placeholder="t('auth.invitation.name_placeholder')"
+          required
+        />
       </FormRow>
 
       <FormRow>
-        <template #label>Password</template>
+        <template #label>{{ t('auth.invitation.password') }}</template>
         <PasswordField v-model="password" data-testid="password" required />
-        <template #help>Min. 10 characters. Should be a mix of characters, numbers, and symbols.</template>
+        <template #help>{{ t('auth.fields.password_help') }}</template>
       </FormRow>
 
       <FormRow>
-        <Btn :disabled="loading" class="w-full" data-testid="submit" type="submit">Accept &amp; Log In</Btn>
+        <Btn :disabled="loading" class="w-full" data-testid="submit" type="submit">{{
+          t('auth.invitation.accept')
+        }}</Btn>
       </FormRow>
 
       <HookSlot :context="{ email: userProspect.email }" name="accept-invitation-form.footer" />
@@ -37,6 +45,7 @@
 
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { invitationService } from '@/services/invitationService'
 import { useErrorHandler } from '@/composables/useErrorHandler'
 import { useRouter } from '@/composables/useRouter'
@@ -73,7 +82,7 @@ onMounted(async () => {
   try {
     userProspect.value = await invitationService.getUserProspect(token)
   } catch (error: unknown) {
-    handleHttpError(error, { 404: 'Invalid or expired invite.' })
+    handleHttpError(error, { 404: t('auth.invitation.invalid') })
   }
 })
 </script>

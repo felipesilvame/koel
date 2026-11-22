@@ -1,4 +1,5 @@
 import { shuffle } from 'lodash-es'
+import { t } from '@/i18n'
 import { http, isHttpError } from '@/services/http'
 import { playback, playbackManager } from '@/services/playbackManager'
 import { playbackService as localPlayer } from '@/services/QueuePlaybackService'
@@ -24,10 +25,6 @@ import type { JamParticipant, JamPlaybackCommand, JamSession, JamSessionSettings
 /** How often to catch up over HTTP, in case a broadcast was missed or no realtime connection is configured. */
 const POLL_INTERVAL_WITHOUT_REALTIME_MS = 5_000
 const POLL_INTERVAL_WITH_REALTIME_MS = 30_000
-
-const LISTENING_ALONE_MESSAGE = 'You are listening on your own. Use the Jam button in the player to sync again.'
-const LISTENING_ALONE_AS_ANONYMOUS_GUEST_MESSAGE =
-  'You are listening on your own. Press play to sync with the Jam again.'
 
 let pollTimer: number | undefined
 let pendingQueue: Playable['id'][] | null = null
@@ -56,7 +53,7 @@ const resync = async () => {
     await applySync(await jamApi.sync(sessionId()))
   } catch (error: unknown) {
     if (isSessionGone(error)) {
-      jamNotifier.notify('You are no longer in the Jam.')
+      jamNotifier.notify(t('features.jam.notices.no_longer_in_jam'))
       await jamSession.exit()
       return
     }
@@ -166,7 +163,11 @@ const listenAlone = () => {
 
   jamStore.state.detached = true
   jamPlayer.release()
-  jamNotifier.notify(jamStore.isAnonymousGuest ? LISTENING_ALONE_AS_ANONYMOUS_GUEST_MESSAGE : LISTENING_ALONE_MESSAGE)
+  jamNotifier.notify(
+    jamStore.isAnonymousGuest
+      ? t('features.jam.notices.listening_alone_as_guest')
+      : t('features.jam.notices.listening_alone'),
+  )
 }
 
 const isListeningToRadio = () => playbackManager.currentService instanceof RadioPlaybackService
@@ -234,11 +235,11 @@ const channelHandlers: JamChannelHandlers = {
       return
     }
 
-    jamNotifier.notify('You are no longer in the Jam.')
+    jamNotifier.notify(t('features.jam.notices.no_longer_in_jam'))
     jamSession.exit()
   },
   onSessionClosed: () => {
-    jamNotifier.notify('The Jam has ended.')
+    jamNotifier.notify(t('features.jam.notices.ended'))
     jamSession.exit()
   },
   onMembers: members => (jamStore.state.onlineParticipantIds = members.map(({ id }) => id)),

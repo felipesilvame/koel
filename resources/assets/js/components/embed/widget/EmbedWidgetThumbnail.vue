@@ -1,10 +1,11 @@
 <template>
   <article class="relative aspect-square block rounded-md overflow-hidden">
-    <img :src alt="Thumbnail" class="w-full aspect-square object-cover" loading="lazy" />
+    <img :src :alt="t('common.thumbnail')" class="w-full aspect-square object-cover" loading="lazy" />
   </article>
 </template>
 
 <script setup lang="ts">
+import { t } from '@/i18n'
 import { useBranding } from '@/composables/useBranding'
 
 const props = defineProps<{ embeddable: Embeddable }>()

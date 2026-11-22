@@ -2,7 +2,7 @@
   <ScreenBase scrolls-itself>
     <template #header>
       <ScreenHeader>
-        <span class="font-thin">Settings</span>
+        <span class="font-thin">{{ t('settings.title') }}</span>
         <template v-if="currentSection">
           <span class="separator" aria-hidden="true" />
           <span class="sr-only">/</span>
@@ -51,6 +51,7 @@ import {
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import { computed, ref } from 'vue'
+import { t } from '@/i18n'
 import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
 import { commonStore } from '@/stores/commonStore'
@@ -110,15 +111,20 @@ const { currentUserCan } = usePolicies()
 
 const panelId = 'settingsPanel'
 
-const accountSections: ProfileTab[] = [
-  { id: 'profile', label: 'Profile', icon: UserIcon, component: ProfileSection },
-  { id: 'preferences', label: 'Preferences', icon: SlidersHorizontalIcon, component: PreferencesForm },
-  { id: 'themes', label: 'Themes', icon: PaletteIcon, component: ThemePreferences },
-  { id: 'integrations', label: 'Integrations', icon: PlugIcon, component: Integrations },
-  { id: 'offline', label: 'Offline', icon: CloudOffIcon, component: OfflineStorage },
-  { id: 'subsonic', label: 'Subsonic', icon: SubmarineIcon, component: SubsonicCredentials },
-  { id: 'security', label: 'Security', icon: ShieldCheckIcon, component: SecuritySection },
-  { id: 'qr', label: 'QR Login', icon: QrCodeIcon, component: QRLogin },
+const getAccountSections = (): ProfileTab[] => [
+  { id: 'profile', label: t('settings.sections.profile'), icon: UserIcon, component: ProfileSection },
+  {
+    id: 'preferences',
+    label: t('settings.sections.preferences'),
+    icon: SlidersHorizontalIcon,
+    component: PreferencesForm,
+  },
+  { id: 'themes', label: t('settings.sections.themes'), icon: PaletteIcon, component: ThemePreferences },
+  { id: 'integrations', label: t('settings.sections.integrations'), icon: PlugIcon, component: Integrations },
+  { id: 'offline', label: t('settings.sections.offline'), icon: CloudOffIcon, component: OfflineStorage },
+  { id: 'subsonic', label: t('settings.sections.subsonic'), icon: SubmarineIcon, component: SubsonicCredentials },
+  { id: 'security', label: t('settings.sections.security'), icon: ShieldCheckIcon, component: SecuritySection },
+  { id: 'qr', label: t('settings.sections.qr'), icon: QrCodeIcon, component: QRLogin },
   ...applyFilters<ProfileTab[]>(Filter.ACCOUNT_SETTINGS_TABS, []),
 ]
 
@@ -131,61 +137,76 @@ const getInstallSettingSections = (): SettingsTab[] => {
 
   return [
     ...(usesLocalStorage
-      ? [{ id: 'media-path', label: 'Media Path', icon: MusicFolderIcon, component: MediaPathSettingGroup }]
+      ? [
+          {
+            id: 'media-path',
+            label: t('settings.sections.media_path'),
+            icon: MusicFolderIcon,
+            component: MediaPathSettingGroup,
+          },
+        ]
       : []),
     ...(isPlus.value
       ? [
           {
             id: 'branding',
-            label: 'Branding',
+            label: t('settings.sections.branding'),
             icon: BadgeCheckIcon,
             component: BrandingSettingGroup,
             props: { currentBranding },
           },
-          { id: 'ai', label: 'AI', icon: SparklesIcon, component: AiSettingGroup },
+          { id: 'ai', label: t('settings.sections.ai'), icon: SparklesIcon, component: AiSettingGroup },
         ]
       : []),
-    { id: 'services', label: 'Services', icon: BlocksIcon, component: ServicesSettingGroup },
+    { id: 'services', label: t('settings.sections.services'), icon: BlocksIcon, component: ServicesSettingGroup },
   ]
 }
 
 const getServerSections = (): SettingsTab[] =>
   applyFilters<SettingsTab[]>(Filter.SERVER_SETTINGS_TABS, [
     ...(currentUserCan.manageUsers()
-      ? [{ id: 'users', label: 'Users', icon: UsersIcon, component: UsersSettingGroup }]
+      ? [{ id: 'users', label: t('settings.sections.users'), icon: UsersIcon, component: UsersSettingGroup }]
       : []),
     ...getInstallSettingSections(),
   ])
 
-const sectionsInAllGroups: SettingsSection[] = [
-  ...accountSections.map(section => ({ ...section, group: 'account' as const })),
+const sectionsInAllGroups = computed<SettingsSection[]>(() => [
+  ...getAccountSections().map(section => ({ ...section, group: 'account' as const })),
   ...getServerSections().map(section => ({ ...section, group: 'server' as const })),
-]
-
-const sectionGroups = applyFilters<SettingsSectionGroup[]>(Filter.SETTINGS_SECTION_GROUPS, [
-  { id: 'account', label: 'Account' },
-  { id: 'server', label: 'Server' },
 ])
 
-const sections = sectionGroups.flatMap(group => sectionsInAllGroups.filter(section => section.group === group.id))
+const sectionGroups = computed(() =>
+  applyFilters<SettingsSectionGroup[]>(Filter.SETTINGS_SECTION_GROUPS, [
+    { id: 'account', label: t('settings.groups.account') },
+    { id: 'server', label: t('settings.groups.server') },
+  ]),
+)
+
+const sections = computed(() =>
+  sectionGroups.value.flatMap(group => sectionsInAllGroups.value.filter(section => section.group === group.id)),
+)
 
 const { getRouteParam, go, onScreenActivated, url } = useRouter()
 
-const isAvailableSection = (id: string | undefined): id is string => sections.some(section => section.id === id)
+const isAvailableSection = (id: string | undefined): id is string => sections.value.some(section => section.id === id)
 
-const currentSectionId = ref(sections[0]?.id)
+const currentSectionId = ref(sections.value[0]?.id)
 
-const currentSection = computed(() => sections.find(section => section.id === currentSectionId.value) ?? sections[0])
+const currentSection = computed(
+  () => sections.value.find(section => section.id === currentSectionId.value) ?? sections.value[0],
+)
 
 usePageTitle().useScreenTitle('Settings', () =>
-  currentSection.value ? `Settings / ${currentSection.value.label}` : 'Settings',
+  currentSection.value
+    ? t('settings.title_with_section', { section: currentSection.value.label })
+    : t('settings.title'),
 )
 
 const openSection = (id: string) => go(url('settings', { section: id }))
 
 onScreenActivated('Settings', () => {
   const requestedSectionId = getRouteParam('section')
-  currentSectionId.value = isAvailableSection(requestedSectionId) ? requestedSectionId : sections[0]?.id
+  currentSectionId.value = isAvailableSection(requestedSectionId) ? requestedSectionId : sections.value[0]?.id
 })
 </script>
 

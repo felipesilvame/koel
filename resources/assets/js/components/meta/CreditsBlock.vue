@@ -1,6 +1,6 @@
 <template>
   <div class="scroll-mask-y max-h-36 overflow-auto" data-testid="demo-credits">
-    Music by
+    {{ t('nav.about.music_by') }}
     <ul class="inline">
       <li v-for="credit in credits" :key="credit.name" class="inline">
         <a :href="credit.url" target="_blank">{{ credit.name }}</a>
@@ -12,6 +12,7 @@
 <script lang="ts" setup>
 import { orderBy } from 'lodash-es'
 import { onMounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { http } from '@/services/http'
 
 interface DemoCredits {

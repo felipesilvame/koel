@@ -1,4 +1,5 @@
 import { computed, ref } from 'vue'
+import { t } from '@/i18n'
 import { aiService } from '@/services/aiService'
 import { queueStore } from '@/stores/queueStore'
 import { radioStationStore } from '@/stores/radioStationStore'
@@ -44,7 +45,7 @@ export const useAiChat = () => {
 
       return result
     } catch (e: unknown) {
-      addAssistantMessage('Something went wrong. Please try again.', true)
+      addAssistantMessage(t('common.errors.try_again'), true)
       throw e
     } finally {
       loading.value = false

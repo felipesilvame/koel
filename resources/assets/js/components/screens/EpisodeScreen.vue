@@ -1,9 +1,14 @@
 <template>
   <ScreenBase :background-image="episode?.episode_image">
     <template #header>
-      <ScreenHeaderSkeleton v-if="loading && !episode" role="status" aria-busy="true" aria-label="Loading" />
+      <ScreenHeaderSkeleton
+        v-if="loading && !episode"
+        role="status"
+        aria-busy="true"
+        :aria-label="t('common.loading')"
+      />
       <ScreenHeader v-if="episode">
-        <p class="text-base font-normal">Episode</p>
+        <p class="text-base font-normal">{{ t('library.podcasts.episode') }}</p>
         <h1 class="overflow-hidden" :title="episode.title">
           <MarqueeText hover-only :speed="70">{{ episode.title }}</MarqueeText>
         </h1>
@@ -18,7 +23,11 @@
         </h2>
 
         <template #thumbnail>
-          <img :src="episode.episode_image" class="aspect-square object-cover" alt="Episode thumbnail" />
+          <img
+            :src="episode.episode_image"
+            class="aspect-square object-cover"
+            :alt="t('library.podcasts.episode_thumbnail')"
+          />
         </template>
 
         <template #controls>
@@ -41,7 +50,7 @@
 
             <Btn variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ t('common.more_actions_title') }}</span>
             </Btn>
           </div>
         </template>
@@ -49,7 +58,7 @@
     </template>
 
     <div v-if="episode">
-      <h3 class="text-3xl font-semibold mb-4">Description</h3>
+      <h3 class="text-3xl font-semibold mb-4">{{ t('common.description') }}</h3>
       <div v-koel-new-tab class="description" v-html="formattedDescription" />
     </div>
   </ScreenBase>
@@ -60,6 +69,7 @@ import { faEllipsis, faExternalLink, faPause, faPlay } from '@fortawesome/free-s
 import DOMPurify from 'dompurify'
 import { orderBy } from 'lodash-es'
 import { computed, ref, watch } from 'vue'
+import { t } from '@/i18n'
 import { playableStore as episodeStore } from '@/stores/playableStore'
 import { queueStore } from '@/stores/queueStore'
 import { podcastStore } from '@/stores/podcastStore'

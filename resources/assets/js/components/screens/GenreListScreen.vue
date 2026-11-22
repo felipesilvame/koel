@@ -2,7 +2,7 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader layout="collapsed" :disabled="loading">
-        Genres
+        {{ t('nav.screens.genres') }}
 
         <template #controls>
           <div class="flex gap-2">
@@ -18,7 +18,7 @@
               v-koel-tooltip
               :disabled="loading"
               class="px-3.5 py-2 border rounded-md border-k-fg-10 disabled:opacity-50"
-              title="Reload"
+              :title="t('common.actions.reload')"
               type="button"
               @click.prevent="fetchGenres"
             >
@@ -33,7 +33,7 @@
       <template #icon>
         <GuitarIcon :size="96" />
       </template>
-      No genres found.
+      {{ t('library.genres.none_found') }}
       <EmptyLibraryHint />
     </ScreenEmptyState>
 
@@ -47,7 +47,7 @@
         class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-3"
         role="status"
         aria-busy="true"
-        aria-label="Loading"
+        :aria-label="t('common.loading')"
       >
         <GenreCardSkeleton v-for="key in 11" :key />
       </ul>
@@ -59,6 +59,7 @@
 import { faRotateRight } from '@fortawesome/free-solid-svg-icons'
 import { GuitarIcon } from 'lucide-vue-next'
 import { computed, onMounted, provide, ref } from 'vue'
+import { t } from '@/i18n'
 import { commonStore } from '@/stores/commonStore'
 import { genreStore } from '@/stores/genreStore'
 import { useErrorHandler } from '@/composables/useErrorHandler'

@@ -7,10 +7,10 @@
     <UsersIcon :size="16" />
 
     <span class="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
-      {{ session ? session.name : 'Start or join a Jam' }}
+      {{ session ? session.name : t('features.jam.sidebar.start_or_join') }}
     </span>
 
-    <span v-if="session" class="text-sm" data-testid="jam-online-count" title="Connected listeners">
+    <span v-if="session" class="text-sm" data-testid="jam-online-count" :title="t('features.jam.sidebar.online')">
       {{ onlineCount }}
     </span>
   </a>
@@ -19,6 +19,7 @@
 <script lang="ts" setup>
 import { UsersIcon } from 'lucide-vue-next'
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { useRouter } from '@/composables/useRouter'
 import { jamStore } from '@/jam/stores/jamStore'
 

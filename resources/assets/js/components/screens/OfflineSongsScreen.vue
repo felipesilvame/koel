@@ -2,14 +2,14 @@
   <ScreenBase>
     <template #header>
       <ScreenHeader :layout="playables.length === 0 ? 'collapsed' : 'expanded'">
-        Available Offline
+        {{ t('nav.screens.offline') }}
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails="thumbnails" />
         </template>
 
         <template v-if="playables.length" #meta>
-          <span>{{ pluralize(playables, 'song') }}</span>
+          <span>{{ tc('common.counts.songs', playables.length) }}</span>
           <span>{{ duration }}</span>
         </template>
 
@@ -31,8 +31,8 @@
       <template #icon>
         <Icon :icon="faCloudArrowDown" />
       </template>
-      No songs available offline.
-      <span class="secondary block"> Right-click a song and select "Make Available Offline" to cache it. </span>
+      {{ t('library.offline.none') }}
+      <span class="secondary block">{{ t('library.offline.hint') }}</span>
     </ScreenEmptyState>
   </ScreenBase>
 </template>
@@ -40,7 +40,7 @@
 <script lang="ts" setup>
 import { faCloudArrowDown } from '@fortawesome/free-solid-svg-icons'
 import { computed } from 'vue'
-import { pluralize } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
 import { playableStore } from '@/stores/playableStore'
 import { useOfflinePlayback } from '@/composables/useOfflinePlayback'
 import { usePlayableList } from '@/composables/usePlayableList'

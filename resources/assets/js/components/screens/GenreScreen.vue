@@ -3,17 +3,17 @@
     <template #header>
       <ScreenHeader v-if="genre">
         <template v-if="genre.name">
-          <span class="font-thin">Genre:</span>
+          <span class="font-thin">{{ t('library.genres.label') }}</span>
           {{ genre.name }}
         </template>
-        <span v-else class="font-thin italic">No Genre</span>
+        <span v-else class="font-thin italic">{{ t('library.genres.none') }}</span>
 
         <template #thumbnail>
           <ThumbnailStack :thumbnails />
         </template>
 
         <template v-if="genre" #meta>
-          <span>{{ pluralize(genre.song_count, 'song') }}</span>
+          <span>{{ tc('common.counts.songs', genre.song_count) }}</span>
           <span>{{ duration }}</span>
         </template>
 
@@ -21,15 +21,21 @@
           <SongListControls :config @play-all="playAll" @play-selected="playSelected">
             <Btn variant="ghost" @click="requestContextMenu">
               <Icon :icon="faEllipsis" fixed-width />
-              <span class="sr-only">More Actions</span>
+              <span class="sr-only">{{ t('common.more_actions_title') }}</span>
             </Btn>
           </SongListControls>
         </template>
       </ScreenHeader>
-      <ScreenHeaderSkeleton v-else role="status" aria-busy="true" aria-label="Loading" />
+      <ScreenHeaderSkeleton v-else role="status" aria-busy="true" :aria-label="t('common.loading')" />
     </template>
 
-    <PlayableListSkeleton v-if="showSkeletons" class="-m-6" role="status" aria-busy="true" aria-label="Loading" />
+    <PlayableListSkeleton
+      v-if="showSkeletons"
+      class="-m-6"
+      role="status"
+      aria-busy="true"
+      :aria-label="t('common.loading')"
+    />
     <SongList
       v-else
       ref="songList"
@@ -44,7 +50,7 @@
         <GuitarIcon :size="96" />
       </template>
 
-      No songs in this genre.
+      {{ t('library.genres.no_songs') }}
     </ScreenEmptyState>
   </ScreenBase>
 </template>
@@ -53,7 +59,8 @@
 import { faEllipsis } from '@fortawesome/free-solid-svg-icons'
 import { computed, onMounted, ref, watch } from 'vue'
 import { GuitarIcon } from 'lucide-vue-next'
-import { pluralize, secondsToHumanReadable } from '@/utils/formatters'
+import { t, tc } from '@/i18n'
+import { secondsToHumanReadable } from '@/utils/formatters'
 import { eventBus } from '@/utils/eventBus'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { genreStore } from '@/stores/genreStore'
@@ -101,7 +108,7 @@ const genre = ref<Genre | null>(null)
 const loading = ref(false)
 const cursor = ref<string | null>('')
 
-usePageTitle().useScreenTitle('Genre', () => (genre.value ? genre.value.name || 'No Genre' : null))
+usePageTitle().useScreenTitle('Genre', () => (genre.value ? genre.value.name || t('library.genres.none') : null))
 
 const moreSongsAvailable = computed(() => cursor.value !== null)
 const showSkeletons = computed(() => loading.value && songs.value.length === 0)
@@ -194,7 +201,7 @@ const playAll = async (random = false) => {
   }
 
   await playCollection(() => playableStore.fetchSongsByGenre(currentGenre, random), {
-    emptyMessage: 'The genre is empty.',
+    emptyMessage: t('library.genres.empty'),
   })
 }
 

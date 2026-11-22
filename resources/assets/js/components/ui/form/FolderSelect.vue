@@ -7,9 +7,9 @@
       <input
         ref="newFolderInput"
         v-model="inputName"
-        aria-label="New folder name"
+        :aria-label="t('playlists.folders.new_name')"
         class="flex-1 min-w-0 text-base px-3.5 py-2 bg-transparent text-k-fg-input border-0 focus-visible:outline-hidden"
-        placeholder="Folder name"
+        :placeholder="t('playlists.folders.name_placeholder')"
         type="text"
         @keydown.enter.prevent="confirm"
         @keydown.esc.stop.prevent="cancel"
@@ -20,7 +20,7 @@
         @click="confirm"
       >
         <Icon :icon="faCheck" fixed-width />
-        <span class="sr-only">Create</span>
+        <span class="sr-only">{{ t('common.actions.create') }}</span>
       </button>
       <button
         class="px-2.5 bg-k-fg-5 text-k-fg-60 hover:text-white border-l border-k-fg-10"
@@ -28,7 +28,7 @@
         @click="cancel"
       >
         <Icon :icon="faTimes" fixed-width />
-        <span class="sr-only">Cancel</span>
+        <span class="sr-only">{{ t('common.actions.cancel') }}</span>
       </button>
     </div>
     <SelectBox v-else v-model="selected" @update:model-value="onSelectChange">
@@ -36,8 +36,10 @@
       <option v-for="folder in folders" :key="folder.id" :value="folder.id">
         {{ playlistFolderStore.pathFor(folder) }}
       </option>
-      <option v-if="folderName" :value="PENDING_FOLDER">{{ folderName }} (new)</option>
-      <option :value="NEW_FOLDER">+ New Folder</option>
+      <option v-if="folderName" :value="PENDING_FOLDER">
+        {{ t('playlists.folders.pending', { name: folderName }) }}
+      </option>
+      <option :value="NEW_FOLDER">{{ t('playlists.folders.new') }}</option>
     </SelectBox>
   </div>
 </template>
@@ -46,6 +48,7 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { faCheck, faTimes } from '@fortawesome/free-solid-svg-icons'
 import { orderBy } from 'lodash-es'
+import { t } from '@/i18n'
 import { playlistFolderStore } from '@/stores/playlistFolderStore'
 
 import SelectBox from '@/components/ui/form/SelectBox.vue'

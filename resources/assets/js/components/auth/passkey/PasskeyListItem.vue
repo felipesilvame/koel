@@ -4,13 +4,14 @@
       <p class="truncate text-k-fg">{{ passkey.name }}</p>
       <p class="text-sm text-k-fg-50">{{ description }}</p>
     </div>
-    <Btn size="small" variant="ghost" bordered @click.prevent="remove">Remove</Btn>
+    <Btn size="small" variant="ghost" bordered @click.prevent="remove">{{ t('common.actions.remove') }}</Btn>
   </li>
 </template>
 
 <script lang="ts" setup>
-import { formatTimeAgo } from '@vueuse/core'
 import { computed } from 'vue'
+import { t } from '@/i18n'
+import { formatTimeAgo } from '@/i18n/formatters'
 import { passkeyService } from '@/services/passkeyService'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { useErrorHandler } from '@/composables/useErrorHandler'
@@ -27,20 +28,20 @@ const { handleHttpError } = useErrorHandler('dialog')
 
 const description = computed(() => {
   const lastUsed = props.passkey.last_used_at
-    ? `Last used ${formatTimeAgo(new Date(props.passkey.last_used_at))}`
-    : 'Not used yet'
+    ? t('auth.passkey.last_used', { time: formatTimeAgo(new Date(props.passkey.last_used_at)) })
+    : t('auth.passkey.never_used')
 
   return props.passkey.authenticator ? `${props.passkey.authenticator} · ${lastUsed}` : lastUsed
 })
 
 const remove = async () => {
-  if (!(await showConfirmDialog(`Remove the passkey "${props.passkey.name}"?`))) {
+  if (!(await showConfirmDialog(t('auth.passkey.confirm_remove', { name: props.passkey.name })))) {
     return
   }
 
   try {
     await passkeyService.remove(props.passkey)
-    toastSuccess('Passkey removed.')
+    toastSuccess(t('auth.passkey.removed'))
     emit('removed', props.passkey)
   } catch (error: unknown) {
     handleHttpError(error)

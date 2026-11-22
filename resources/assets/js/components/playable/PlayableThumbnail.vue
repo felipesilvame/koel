@@ -19,6 +19,7 @@
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
 import { faPause, faPlay } from '@fortawesome/free-solid-svg-icons'
+import { t } from '@/i18n'
 import { getPlayableProp } from '@/utils/helpers'
 import { useBranding } from '@/composables/useBranding'
 
@@ -33,13 +34,13 @@ const src = computed(() => getPlayableProp(playable.value, 'album_small_cover', 
 
 const actionLabel = computed(() => {
   if (playable.value.playback_state === 'Playing') {
-    return 'Pause'
+    return t('common.actions.pause')
   }
 
   if (playable.value.playback_state === 'Paused') {
-    return 'Resume'
+    return t('common.actions.resume')
   }
 
-  return 'Play'
+  return t('common.actions.play')
 })
 </script>

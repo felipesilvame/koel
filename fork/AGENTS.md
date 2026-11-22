@@ -8,7 +8,8 @@ These rules cover fork code. They sit on top of the root `AGENTS.md`: every root
 - **Goals:**
   - a custom web UI;
   - **Jam**, synchronized listening for several users at once;
-  - **Audio Features**, acoustic metrics from the Anna's Archive Spotify dump.
+  - **Audio Features**, acoustic metrics from the Anna's Archive Spotify dump;
+  - **Translations**, the interface in English and Spanish.
 - **Specs:** [requirements.md](requirements.md), [roadmap.md](roadmap.md) and [rfc-audio-features.md](rfc-audio-features.md).
 - **Server:** Ubuntu Server 26.04 LTS. `/var/www/koel` is the **live production install**. Confirm before running migrations or destructive Artisan commands, and before restarting services.
 - **Backend stack:**
@@ -24,7 +25,7 @@ These rules cover fork code. They sit on top of the root `AGENTS.md`: every root
 Merging upstream never conflicts on new files, only on edits to upstream files. So:
 
 1. **Backend modules.**
-   - Jam code lives in `app/Jam/` (`App\Jam\…`) and Audio Features code in `app/AudioFeatures/` (`App\AudioFeatures\…`).
+   - Jam code lives in `app/Jam/` (`App\Jam\…`), Audio Features code in `app/AudioFeatures/` (`App\AudioFeatures\…`), and translations code in `app/I18n/` (`App\I18n\…`).
    - Inside a module, mirror the app's own layout: `Http/Controllers`, `Http/Requests`, `Http/Resources`, `Services`, `Repositories`, `Events`, `Values`, `Policies`, `Models`, `Console/Commands`.
    - Upstream's `app/Ai/` sets the precedent for a self-contained module.
 2. **One service provider per module.**
@@ -39,7 +40,7 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
    - Following the root rule, traits live in a `Concerns` folder next to the class that uses them, for example `App\Models\Concerns\HasAudioFeatures`. The edit to `Song.php` is then a single `use` line.
    - Don't add module relations to `Song::$with`, or every song query would load them.
 6. **Frontend modules.**
-   - Put them in `resources/assets/js/jam/` and `resources/assets/js/audio-features/`.
+   - Put them in `resources/assets/js/jam/`, `resources/assets/js/audio-features/` and `resources/assets/js/i18n/`.
    - Plug them into the app through Koel's hook system, `@/hooks`: `doAction`, `applyFilters` and `addToHookSlot`. Hook names live in `@/config/hooks.ts` and in the `HookSlotNames` interface in `types.d.ts`.
    - Some hook points don't exist yet, such as playback events, the footer player and side sheet tabs. When one is needed, add a small hook to the upstream file. Keep the module's logic out of that file.
 7. **Record every edit to an upstream file** in the table below, so merges know where to look.
@@ -49,12 +50,12 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 | File | Change | Module | Status |
 | --- | --- | --- | --- |
 | `AGENTS.md` | One line that imports this file | All | Done |
-| `bootstrap/providers.php` | Register `JamServiceProvider` (AF's provider still to come) | Jam, AF | Done for Jam |
+| `bootstrap/providers.php` | Register `JamServiceProvider` and `I18nServiceProvider` (AF's provider still to come) | Jam, I18n, AF | Done for Jam and I18n |
 | `app/Models/Song.php` | `use HasAudioFeatures;` | AF | Planned |
 | `app/Enums/SmartPlaylistModel.php` | Acoustic fields | AF | Planned |
 | `resources/assets/js/config/smart-playlist/models.ts` | Acoustic fields | AF | Planned |
 | `app/Values/Scanning/ScanInformation.php`, `app/Services/Concerns/ScansAndStoresSong.php` | Read acoustic tags during scans | AF | Planned |
-| `resources/assets/js/registerHooks.ts` | Calls `registerJam()` | Jam | Done |
+| `resources/assets/js/registerHooks.ts`, `resources/assets/js/app.ts` | Calls `registerJam()`, then awaits `registerI18n()`; `app.ts` awaits `registerHooks()`, so the app starts in the device's last language | Jam, I18n | Done |
 | `resources/assets/js/config/hooks.ts` | `Action.QUEUE_CHANGED`; filters `PLAYBACK_SERVICE`, `QUEUE_PERSISTENCE_ENABLED`, `CROSSFADE_DURATION`, `TRACK_END_INTERCEPTED`, `APP_LAYOUT`, `API_ENDPOINT`, `PREFERENCE_UPDATE_INTERCEPTED` | Jam | Done |
 | `resources/assets/js/App.vue`, `resources/assets/js/types.d.ts` | `Filter.APP_LAYOUT` (with the current route) can replace the login screen with another layout, and the app only initializes from the login layout. An `app.layout` hook slot, given `{ layout }`, renders added layouts. The anonymous guest layout uses both | Jam | Done |
 | `resources/assets/js/services/http.ts` (+ spec) | `Filter.API_ENDPOINT` (with the method) can change where a request goes. For anonymous guests, the Jam answers some of Koel's endpoints under `jam/{session}/` | Jam | Done |
@@ -69,6 +70,19 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 | `side-sheet/SideSheet.vue` (+ spec), `resources/assets/js/config/hooks.ts`, `resources/assets/js/types.d.ts` | `Filter.SIDE_SHEET_TABS`: extra side sheet tabs (`SideSheetExtraTab`: name, label, icon, panel, `needsPlayingSong`), shown after the built-in ones, in the same buttons and `SideSheetPanelLazyWrapper` panels. Names are merged into `SideSheetExtraTabNames`. Extra tabs are never saved as `active_extra_panel_tab`, which the server limits to the built-in tabs. The Jam tab uses it | Jam | Done |
 | `side-sheet/SideSheet.vue` | None needed: the Audio Features tab registers through `Filter.SIDE_SHEET_TABS` with `needsPlayingSong: true` | AF | Planned |
 | `components/screens/ArtistScreen.vue` (+ spec), `profile-preferences/PreferencesForm.vue`, `stores/preferenceStore.ts`, `types.d.ts`, `__tests__/factory/userFactory.ts`, `app/Values/User/UserPreferences.php` (`@property`), `tests/Integration/Casts/UserPreferencesCastTest.php` | `artist_albums_newest_first` preference (new `ArtistAlbumsNewestFirstPreference`, on by default): the artist page lists albums by year, newest first, with undated albums last. Turned off, they keep the server's order (by name) | UI | Done |
+| `resources/views/base.blade.php` | Renders `jam/preview-meta` (title, description, Open Graph and X card tags) when a `$preview` is passed, so `/jam/join/{code}` unfurls in chat apps. The route is in `routes/jam-web.php` and reuses `IndexController` with clean URLs on | Jam | Done |
+| Every component, composable, store, service and config file under `resources/assets/js` that shows text | Hardcoded strings became `t()` / `tc()` calls, and `pluralize()` calls became `tc()`. See section 8 for how to merge these | I18n | Done |
+| `resources/assets/js/router.ts`, `composables/usePageTitle.ts`, `config/routes.ts` | `Route.title` can be a function, so titles follow the language | I18n | Done |
+| `config/tables.ts`, `config/smart-playlist/{models,operators}.ts` | Labels are getters that translate when read | I18n | Done |
+| `composables/useForm.ts` | `toast.loading` can be a function, for forms that stay mounted when the language changes | I18n | Done |
+| `components/screens/SettingsScreen.vue`, `profile-preferences/PreferencesForm.vue` | Section lists are computed, and labels that were assembled word by word are whole sentences | I18n | Done |
+| `services/passkeyService.ts` (+ specs of the passkey forms) | The `PASSKEY_*_MESSAGE` constants moved to the dictionaries | I18n | Done |
+| `services/http.ts` | Sends the app's language as `Accept-Language` | I18n | Done |
+| `resources/assets/js/remote/app.ts` | Restores the device's last language before mounting | I18n | Done |
+| `resources/assets/js/__tests__/TestHarness.ts` | Installs the `vue-i18n` plugin in rendered components | I18n | Done |
+| `app/Values/User/UserPreferences.php` | `@property` for `locale` | I18n | Done |
+| `resources/lang/es/*.php` | Complete Spanish messages, replacing the partial upstream files | I18n | Done |
+| `package.json`, `pnpm-lock.yaml`, `vite.config.ts` | `vue-i18n` and its build flags | I18n | Done |
 | `.env.example`, `docs/environment-variables.md` | New environment variables (kept in sync, per the root rule). Jam added none | AF | Planned |
 
 ## 3. Jam architecture
@@ -137,7 +151,7 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 These add to the root `AGENTS.md`; it wins on any conflict.
 
 - **PHP / Laravel**
-  - Add `declare(strict_types=1);` to every new file under `app/Jam/` and `app/AudioFeatures/`. This is a fork choice; upstream files don't use it.
+  - Add `declare(strict_types=1);` to every new file under `app/Jam/`, `app/AudioFeatures/` and `app/I18n/`. This is a fork choice; upstream files don't use it.
   - Formatting is `mago format` (`composer cs:fix`), not PSR-12 tooling.
   - Validate all API input with Form Requests that use rule builders. Shape JSON responses with API Resources.
   - Value objects follow the root shape: a `final readonly` class with a private constructor and `::make()`. Don't create separate "DTO" classes.
@@ -157,3 +171,18 @@ These add to the root `AGENTS.md`; it wins on any conflict.
 - **Restarts.**
   - After changing `ShouldBroadcast` events or queued jobs, restart Koel's Supervisor programs: `sudo supervisorctl restart koel-worker:*`, plus the Reverb program once it exists.
   - Frontend changes need `pnpm build`.
+
+## 8. Translations
+
+- **Language preference.** The user's language is the `locale` preference (`App\I18n\Values\User\Preferences\LocalePreference`), registered through `UserPreferences::register()`. It needs no migration and no edits to `User`, `UserResource` or the profile endpoints, and is saved through `PATCH me/preferences` like any other preference. Anonymous Jam guests keep theirs on the device.
+- **Server messages.** `SetUserLocale` runs first in the `api` group and follows the user's preference. Requests without a user follow `Accept-Language`, which the frontend sets to the language it shows. The server's messages are in `resources/lang`. Don't create a top-level `lang/` folder: Laravel would use it instead of `resources/lang`.
+- **Dictionaries** are in `resources/assets/js/i18n/locales/{en,es}`, one JSON file per area. English ships with the app and Spanish loads on demand. To add a language, add its folder, extend `SUPPORTED_LOCALES`, `loadMessages` and `pluralRules` in `i18n/index.ts`, and add a case to `App\I18n\Enums\SupportedLocale`.
+- **In code**, import from `@/i18n`:
+  - `t('area.key', { name })` translates. An unknown key fails the type check, and so does a key missing from Spanish.
+  - `tc('area.key', count)` translates a `one | many` message and formats `{count}`. Don't use `pluralize()`.
+  - `<i18n-t keypath="area.key" scope="global">` is for sentences with a link or an icon inside. Never build a sentence from translated pieces.
+  - Use `formatNumber()` and `formatTimeAgo()` from `@/i18n/formatters`, and pass `currentLocale()` to `Intl` and `toLocale*String()`.
+- **Translate when reading, not once.** Koel keeps many screens mounted, so a `t()` call that runs at module load or directly in `<script setup>` keeps the old language after a switch. Put it in the template, a `computed`, a getter or a function. Modals and `v-if` screens are safe, since they mount again.
+- **Escaping.** In the dictionaries, write `{'@'}` for `@` and `{'|'}` for a literal `|`.
+- **Not translated:** names stored as data (*Unknown Artist*, *Various Artists*, genres, themes, visualizers), Koel's own email templates, and error messages that upstream's PHP code hardcodes.
+- **Merging upstream.** On a conflict in a component, take upstream's version and reapply `t()`. Then run `vp test resources/assets/js/i18n`: `rawText.spec.ts` lists the new English text in templates and any new `pluralize()` call. It doesn't look at strings in scripts, such as toasts, so check those in the diff.

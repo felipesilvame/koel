@@ -1,27 +1,33 @@
 <template>
   <form name="add-passkey" class="md:w-[480px] min-w-full" @submit.prevent="handleSubmit" @keydown.esc="maybeClose">
     <header>
-      <h1>Add a Passkey</h1>
+      <h1>{{ t('auth.passkey.add') }}</h1>
     </header>
 
     <main class="space-y-5">
       <FormRow>
-        <template #label>Passkey name</template>
-        <TextInput v-model="data.name" v-koel-focus name="name" placeholder="MacBook, YubiKey…" required />
+        <template #label>{{ t('auth.passkey.name') }}</template>
+        <TextInput
+          v-model="data.name"
+          v-koel-focus
+          name="name"
+          :placeholder="t('auth.passkey.name_placeholder')"
+          required
+        />
       </FormRow>
 
       <template v-if="confirmsWithPassword">
         <FormRow>
-          <template #label>Your password</template>
+          <template #label>{{ t('auth.passkey.your_password') }}</template>
           <PasswordField v-model="data.password" name="password" required />
         </FormRow>
 
         <TwoFactorChallengeInput v-if="currentUser.two_factor" v-model="data.code">
           <template #totp-label>
-            <span class="text-k-fg">Code from your authenticator app</span>
+            <span class="text-k-fg">{{ t('auth.passkey.totp_code') }}</span>
           </template>
           <template #recovery-label>
-            <span class="text-k-fg">Recovery code</span>
+            <span class="text-k-fg">{{ t('auth.passkey.recovery_code') }}</span>
           </template>
         </TwoFactorChallengeInput>
 
@@ -31,26 +37,26 @@
           type="button"
           @click.prevent="confirmsWithPasskey = true"
         >
-          Use a passkey instead
+          {{ t('auth.passkey.use_passkey') }}
         </button>
       </template>
 
       <p v-if="confirmsWithPasskey" class="text-[.95rem] text-k-fg-70" data-testid="confirm-with-passkey-note">
-        You'll confirm it's you with one of your passkeys first.
+        {{ t('auth.passkey.confirm_with_passkey') }}
         <button
           v-if="canUsePassword"
           class="text-k-highlight hover:text-k-fg"
           type="button"
           @click.prevent="confirmsWithPasskey = false"
         >
-          Use your password instead
+          {{ t('auth.passkey.use_password') }}
         </button>
       </p>
     </main>
 
     <footer>
-      <Btn type="submit">Add</Btn>
-      <Btn type="button" variant="neutral" @click.prevent="maybeClose">Cancel</Btn>
+      <Btn type="submit">{{ t('common.actions.add') }}</Btn>
+      <Btn type="button" variant="neutral" @click.prevent="maybeClose">{{ t('common.actions.cancel') }}</Btn>
     </footer>
   </form>
 </template>
@@ -61,10 +67,9 @@ import {
   isPasskeyAddressRejected,
   isPasskeyAlreadyOnDevice,
   isPasskeyPromptDismissed,
-  PASSKEY_ADDRESS_REJECTED_MESSAGE,
-  PASSKEY_ALREADY_ON_DEVICE_MESSAGE,
   passkeyService,
 } from '@/services/passkeyService'
+import { t } from '@/i18n'
 import { userStore } from '@/stores/userStore'
 import { eventBus } from '@/utils/eventBus'
 import { useDialogBox } from '@/composables/useDialogBox'
@@ -109,7 +114,7 @@ const { data, handleSubmit, maybeClose } = useForm<{ name: string; password: str
   onSuccess: (passkey: Passkey) => {
     eventBus.emit('PASSKEY_ADDED', passkey)
     close()
-    toastSuccess('Passkey added.')
+    toastSuccess(t('auth.passkey.added'))
   },
   onError: (error: unknown) => {
     if (isPasskeyPromptDismissed(error)) {
@@ -117,18 +122,18 @@ const { data, handleSubmit, maybeClose } = useForm<{ name: string; password: str
     }
 
     if (isPasskeyAlreadyOnDevice(error)) {
-      showErrorDialog(PASSKEY_ALREADY_ON_DEVICE_MESSAGE)
+      showErrorDialog(t('auth.passkey.already_on_device'))
       return
     }
 
     if (isPasskeyAddressRejected(error)) {
-      showErrorDialog(PASSKEY_ADDRESS_REJECTED_MESSAGE)
+      showErrorDialog(t('auth.passkey.address_rejected'))
       return
     }
 
     handleHttpError(error)
   },
   onClose: close,
-  discardConfirmation: 'Discard this passkey?',
+  discardConfirmation: t('auth.passkey.discard'),
 })
 </script>

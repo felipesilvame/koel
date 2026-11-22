@@ -4,9 +4,9 @@
       <JamInvite :code="session.code" />
 
       <section class="flex flex-col gap-2">
-        <h3 class="text-k-fg-70 uppercase text-sm tracking-wide">What you can do</h3>
+        <h3 class="text-k-fg-70 uppercase text-sm tracking-wide">{{ t('features.jam.permissions.title') }}</h3>
         <p class="text-k-fg-70">{{ permissionSummary }}</p>
-        <a :href="url('queue')" class="text-k-highlight">Open the shared queue</a>
+        <a :href="url('queue')" class="text-k-highlight">{{ t('features.jam.permissions.open_queue') }}</a>
       </section>
 
       <JamParticipantList :manageable="isHost" :online-ids :participants="session.participants" />
@@ -21,6 +21,7 @@
 
 <script lang="ts" setup>
 import { computed } from 'vue'
+import { t } from '@/i18n'
 import { useRouter } from '@/composables/useRouter'
 import { useDialogBox } from '@/composables/useDialogBox'
 import { useErrorHandler } from '@/composables/useErrorHandler'
@@ -47,24 +48,24 @@ const { handleHttpError } = useErrorHandler('dialog')
 
 const permissionSummary = computed(() => {
   if (props.isAnonymousGuest) {
-    return 'You are listening along as a guest. Pause to listen on your own, and press play to catch up with the Jam again.'
+    return t('features.jam.permissions.anonymous_guest')
   }
 
   if (props.isHost) {
-    return 'You are the host: you control playback and the queue.'
+    return t('features.jam.permissions.host')
   }
 
   if (props.canControl) {
-    return 'The host lets everyone control playback and the queue.'
+    return t('features.jam.permissions.control')
   }
 
-  const listeningAlone = 'Pausing or skipping makes you listen on your own until you sync again from the player.'
+  const listeningAlone = t('features.jam.permissions.listening_alone')
 
   if (props.canAddToQueue) {
-    return `You can add songs to the queue. The host controls playback. ${listeningAlone}`
+    return `${t('features.jam.permissions.queue')} ${listeningAlone}`
   }
 
-  return `You are listening along. The host controls playback and the queue. ${listeningAlone}`
+  return `${t('features.jam.permissions.listen')} ${listeningAlone}`
 })
 
 const runOrReportError = async (action: () => Promise<void>) => {
@@ -76,7 +77,7 @@ const runOrReportError = async (action: () => Promise<void>) => {
 }
 
 const leaveConfirmation = computed(() =>
-  props.isAnonymousGuest ? 'Leave the Jam?' : 'Leave the Jam? Your own queue comes back.',
+  props.isAnonymousGuest ? t('features.jam.leave.confirm') : t('features.jam.leave.confirm_with_queue'),
 )
 
 const leave = async (newHostId?: User['id']) => {
@@ -86,7 +87,7 @@ const leave = async (newHostId?: User['id']) => {
 }
 
 const endForEveryone = async () => {
-  if (await showConfirmDialog('End the Jam for everyone?')) {
+  if (await showConfirmDialog(t('features.jam.leave.confirm_end'))) {
     await runOrReportError(() => jamSession.end())
   }
 }

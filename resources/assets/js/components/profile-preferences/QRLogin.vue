@@ -1,14 +1,17 @@
 <template>
   <article>
-    Instead of using a password, you can scan the QR code below to log in to
-    <a href="https://koel.dev/#mobile" target="_blank">Koel Player</a>
-    on your mobile device.<br />
-    The QR code refreshes every minute.
+    <i18n-t keypath="settings.qr.instructions" scope="global">
+      <template #player>
+        <a href="https://koel.dev/#mobile" target="_blank">Koel Player</a>
+      </template>
+    </i18n-t>
+    <br />
+    {{ t('settings.qr.refreshes') }}
 
     <div v-if="oneTimeToken" class="relative mt-4 block w-fit overflow-hidden rounded-md">
       <img
         :src="qrCodeUrl"
-        alt="QR Code"
+        :alt="t('settings.qr.alt')"
         class="rounded-4 transition"
         :class="{ 'blur-md': paused }"
         height="192"
@@ -20,7 +23,7 @@
         class="absolute inset-0 flex items-center justify-center text-center text-sm text-white bg-black/50 cursor-pointer"
         @click.prevent="resetOneTimeToken"
       >
-        Click for a new code
+        {{ t('settings.qr.new_code') }}
       </button>
     </div>
   </article>
@@ -29,6 +32,7 @@
 <script lang="ts" setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useQRCode } from '@vueuse/integrations/useQRCode'
+import { t } from '@/i18n'
 import { authService } from '@/services/authService'
 import { base64Encode } from '@/utils/crypto'
 

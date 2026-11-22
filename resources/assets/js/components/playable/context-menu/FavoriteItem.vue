@@ -1,13 +1,14 @@
 <template>
   <template v-if="!isCurrentScreen('Favorites')">
     <Separator />
-    <MenuItem v-if="allFavorite" @click="removeFromFavorites">Undo Favorite</MenuItem>
-    <MenuItem v-else @click="addToFavorites">Favorite</MenuItem>
+    <MenuItem v-if="allFavorite" @click="removeFromFavorites">{{ t('common.actions.unfavorite') }}</MenuItem>
+    <MenuItem v-else @click="addToFavorites">{{ t('common.actions.favorite') }}</MenuItem>
   </template>
 </template>
 
 <script lang="ts" setup>
 import { computed, toRefs } from 'vue'
+import { t } from '@/i18n'
 import { useContextMenu } from '@/composables/useContextMenu'
 import { usePlayableMenuMethods } from '@/composables/usePlayableMenuMethods'
 import { useRouter } from '@/composables/useRouter'

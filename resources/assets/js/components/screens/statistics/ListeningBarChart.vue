@@ -13,8 +13,8 @@ import { BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js
 import StyleObserver from 'style-observer'
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { Bar } from 'vue-chartjs'
+import { tc } from '@/i18n'
 import type { ListeningBar, ListeningMeasure } from '@/utils/listeningStatistics'
-import { pluralize } from '@/utils/formatters'
 import { cssColorToRgb } from '@/utils/color'
 
 Chart.register(BarElement, CategoryScale, LinearScale, Tooltip)
@@ -83,7 +83,8 @@ const chartOptions = computed<ChartOptions<'bar'>>(() => ({
     tooltip: {
       displayColors: false,
       callbacks: {
-        label: context => pluralize(Number(context.raw), props.measure === 'plays' ? 'play' : 'minute'),
+        label: context =>
+          tc(props.measure === 'plays' ? 'common.counts.plays' : 'common.counts.minutes', Number(context.raw)),
       },
     },
   },

@@ -37,6 +37,7 @@ use Webmozart\Assert\Assert;
  * @property bool $podcastsFavoritesOnly
  * @property bool $radioStationsFavoritesOnly
  * @property string $theme
+ * @property string $locale
  * @property bool $showNowPlayingNotification
  * @property bool $confirmBeforeClosing
  * @property bool $transcodeOnMobile

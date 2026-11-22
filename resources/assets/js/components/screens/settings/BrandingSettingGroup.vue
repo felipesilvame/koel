@@ -4,31 +4,32 @@
       <div class="flex flex-col gap-2">
         <section class="flex flex-col gap-3">
           <div>
-            <label class="text-k-fg" for="brandingName">App name</label>
-            <p class="text-[.95rem] text-k-fg-50">Shown in the browser tab and around the app.</p>
+            <label class="text-k-fg" for="brandingName">{{ t('settings.branding.app_name') }}</label>
+            <p class="text-[.95rem] text-k-fg-50">{{ t('settings.branding.app_name_help') }}</p>
           </div>
           <TextInput id="brandingName" v-model="data.name" name="name" placeholder="Koel" />
         </section>
 
         <BrandingImageField v-model="data.logo" :default="koelBirdLogo" name="logo">
-          <template #label>App logo</template>
-          <template #help>Favicon, app icon and logo.</template>
+          <template #label>{{ t('settings.branding.app_logo') }}</template>
+          <template #help>{{ t('settings.branding.app_logo_help') }}</template>
         </BrandingImageField>
 
         <BrandingImageField v-model="data.cover" :default="koelBirdCover" name="cover">
-          <template #label>App cover</template>
-          <template #help>For albums, artists and playlists without an image.</template>
+          <template #label>{{ t('settings.branding.app_cover') }}</template>
+          <template #help>{{ t('settings.branding.app_cover_help') }}</template>
         </BrandingImageField>
       </div>
 
       <template #footer>
-        <Btn type="submit" :disabled="loading">Save</Btn>
+        <Btn type="submit" :disabled="loading">{{ t('common.actions.save') }}</Btn>
       </template>
     </SettingGroup>
   </form>
 </template>
 
 <script setup lang="ts">
+import { t } from '@/i18n'
 import { useForm } from '@/composables/useForm'
 import { useBranding } from '@/composables/useBranding'
 import { settingStore } from '@/stores/settingStore'
@@ -48,7 +49,7 @@ const { koelBirdCover, koelBirdLogo, isKoelBirdCover, isKoelBirdLogo } = useBran
 const { data, loading, handleSubmit } = useForm<Branding>({
   initialValues: { ...props.currentBranding },
   toast: {
-    loading: 'Saving branding…',
+    loading: t('settings.branding.saving'),
   },
   onSubmit: async data => {
     const submittedData: Partial<Branding> = { ...data }
@@ -64,7 +65,7 @@ const { data, loading, handleSubmit } = useForm<Branding>({
     await settingStore.updateBranding(submittedData)
   },
   onSuccess: async () => {
-    if (await showConfirmDialog('Settings saved. Reload to apply the changes?')) {
+    if (await showConfirmDialog(t('settings.branding.saved_reload'))) {
       forceReloadWindow()
     }
   },

@@ -10,20 +10,20 @@
     <main class="flex flex-col justify-between relative flex-1 gap-1">
       <h3 class="font-medium flex gap-2 items-center text-k-fg">
         <span v-if="user.name" class="name">{{ user.name }}</span>
-        <span v-else class="name font-light">Anonymous</span>
+        <span v-else class="name font-light">{{ t('settings.users.anonymous') }}</span>
         <span v-if="isCurrentUser" v-koel-tooltip class="you text-k-highlight">
           <Icon :icon="faCircleCheck" />
-          <span class="sr-only">This is you!</span>
+          <span class="sr-only">{{ t('settings.users.you') }}</span>
         </span>
         <span v-if="hasAdminPrivileges" v-koel-tooltip class="is-admin text-k-primary">
           <Icon :icon="faShield" />
-          <span class="sr-only">User has admin privileges</span>
+          <span class="sr-only">{{ t('settings.users.admin') }}</span>
         </span>
         <img
           v-if="user.sso_provider === 'Google'"
-          v-koel-tooltip="'Google SSO'"
+          v-koel-tooltip="t('settings.users.google_sso')"
           :src="googleLogo"
-          alt="Google SSO"
+          :alt="t('settings.users.google_sso')"
           height="14"
           width="14"
         />
@@ -32,16 +32,19 @@
       <p>{{ user.email }}</p>
     </main>
 
-    <Btn size="small" variant="highlight" v-if="isCurrentUser" :href="url('settings')" tag="a">Your Profile</Btn>
+    <Btn size="small" variant="highlight" v-if="isCurrentUser" :href="url('settings')" tag="a">{{
+      t('settings.users.your_profile')
+    }}</Btn>
 
     <Btn variant="ghost" v-else @click="requestContextMenu">
       <Icon :icon="faEllipsis" fixed-width />
-      <span class="sr-only">More Actions</span>
+      <span class="sr-only">{{ t('settings.users.more_actions') }}</span>
     </Btn>
   </article>
 </template>
 
 <script lang="ts" setup>
+import { t } from '@/i18n'
 import googleLogo from '@/../img/logos/google.svg'
 import { faCircleCheck, faEllipsis, faShield } from '@fortawesome/free-solid-svg-icons'
 import { computed, toRefs } from 'vue'

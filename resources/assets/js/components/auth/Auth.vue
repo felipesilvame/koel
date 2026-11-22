@@ -26,6 +26,7 @@
 
 <script lang="ts" setup>
 import { onMounted, ref } from 'vue'
+import { t } from '@/i18n'
 import { authService } from '@/services/authService'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { defineAsyncComponent } from '@/utils/helpers'
@@ -49,7 +50,7 @@ const twoFactorLoginToken = ref(window.KOEL.two_factor_login_token ?? '')
 
 onMounted(() => {
   if (authService.hasRedirect()) {
-    toastWarning('Please log in first.')
+    toastWarning(t('auth.login.required'))
   }
 })
 </script>
