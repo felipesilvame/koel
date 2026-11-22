@@ -1,0 +1,131 @@
+{
+  "jam": {
+    "create": {
+      "title": "Iniciar uma Jam",
+      "intro": "Ouçam juntos, em sincronia. O que você está tocando agora continua na Jam.",
+      "optional": "Opcional",
+      "submit": "Iniciar",
+      "starting": "Iniciando a Jam…",
+      "started": "Sua Jam está no ar. Compartilhe o código para convidar pessoas."
+    },
+    "settings": {
+      "title": "Configurações",
+      "name": "Nome",
+      "allow_guest_queue": "Convidados podem adicionar músicas à fila",
+      "allow_guest_control": "Convidados também podem controlar a reprodução",
+      "allow_anonymous_guests": "Pessoas sem conta podem ouvir com o código",
+      "saved": "Configurações da Jam salvas."
+    },
+    "invite": {
+      "title": "Convidar",
+      "copy_code": "Copiar código da Jam",
+      "show_qr": "Mostrar QR code",
+      "copy_link": "Copiar link de convite",
+      "link_copied": "Link de convite copiado.",
+      "code_copied": "Código da Jam copiado.",
+      "scan": "Escaneie para entrar",
+      "qr_alt": "QR code do link de convite da Jam"
+    },
+    "join": {
+      "title": "Entrar em uma Jam",
+      "intro": "Recebeu um código de um amigo? Informe-o para ouvir junto.",
+      "code": "Código",
+      "submit": "Entrar",
+      "joining": "Entrando na Jam…",
+      "joined": "Você entrou na Jam.",
+      "leave_first": "Saia da sua Jam atual para entrar nesta."
+    },
+    "leave": {
+      "title": "Sair",
+      "hand_over_to": "Passar para",
+      "new_host": "Novo anfitrião",
+      "hand_over_and_leave": "Passar e sair",
+      "end": "Encerrar para todos",
+      "leave": "Sair da Jam",
+      "confirm": "Sair da Jam?",
+      "confirm_with_queue": "Sair da Jam? Sua própria fila voltará.",
+      "confirm_end": "Encerrar a Jam para todos?"
+    },
+    "participants": {
+      "title": "Ouvindo · {online} de {total} conectados",
+      "online": "Ouvindo agora",
+      "offline": "Não conectado",
+      "you": "(você)",
+      "host": "Anfitrião",
+      "guest": "Convidado",
+      "without_account": "Ouvindo sem conta",
+      "remove": "Remover da Jam",
+      "confirm_remove": "Remover {name} da Jam?",
+      "removed": "{name} foi removido da Jam."
+    },
+    "screen": {
+      "listening_together": "Ouvindo juntos",
+      "intro": "Ouça música em sincronia com outras pessoas"
+    },
+    "permissions": {
+      "title": "O que você pode fazer",
+      "open_queue": "Abrir a fila compartilhada",
+      "anonymous_guest": "Você está ouvindo como convidado. Pause para ouvir por conta própria e toque em reproduzir para voltar a acompanhar a Jam.",
+      "host": "Você é o anfitrião: controla a reprodução e a fila.",
+      "control": "O anfitrião permite que todos controlem a reprodução e a fila.",
+      "queue": "Você pode adicionar músicas à fila. O anfitrião controla a reprodução.",
+      "listen": "Você está ouvindo junto. O anfitrião controla a reprodução e a fila.",
+      "listening_alone": "Pausar ou pular faz você ouvir por conta própria até sincronizar de novo pelo player."
+    },
+    "sidebar": {
+      "start_or_join": "Iniciar ou entrar em uma Jam",
+      "online": "Ouvintes conectados"
+    },
+    "sync": {
+      "detached": "Fora do ao vivo · Sincronizar",
+      "blocked": "Toque para ouvir",
+      "offline": "Jam · sem conexão ao vivo",
+      "syncing": "Jam · sincronizando",
+      "round_trip": "Jam · {ms} ms",
+      "detached_description": "Você está ouvindo por conta própria. Clique para sincronizar com a Jam novamente.",
+      "description": "Sincronização da Jam: {status}. Ida e volta {roundTrip}, desvio {drift}.",
+      "milliseconds": "{ms} ms",
+      "unknown": "desconhecido",
+      "not_available": "n/d",
+      "statuses": {
+        "detached": "desvinculado",
+        "blocked": "bloqueado",
+        "offline": "offline",
+        "syncing": "sincronizando",
+        "synced": "sincronizado"
+      }
+    },
+    "notices": {
+      "listening_alone": "Você está ouvindo por conta própria. Use o botão Jam no player para sincronizar de novo.",
+      "listening_alone_as_guest": "Você está ouvindo por conta própria. Toque em reproduzir para sincronizar com a Jam novamente.",
+      "no_longer_in_jam": "Você não está mais na Jam.",
+      "ended": "A Jam terminou."
+    },
+    "guest": {
+      "listening_as": "Ouvindo junto como {name}",
+      "join_intro": "Ouça junto sem uma conta.",
+      "your_name": "Seu nome",
+      "name_placeholder": "Como os outros vão ver você",
+      "join_link": "Entrar em uma Jam como convidado",
+      "log_in_instead": "Tem uma conta? Entre",
+      "preferences": "Preferências",
+      "saved_on_device": "Salvo somente neste dispositivo",
+      "without_account": "Ouvindo como convidado, sem conta",
+      "playback": "Reprodução",
+      "theme": "Tema",
+      "now_playing": "Tocando agora",
+      "queue_summary": "{count} música · escolhida pela Jam | {count} músicas · escolhidas pela Jam",
+      "queue_empty": "Ainda não há nada na fila.",
+      "queue_hint": "As músicas aparecem aqui assim que o anfitrião as colocar na fila.",
+      "radio_intro": "Sintonize enquanto faz uma pausa na Jam",
+      "no_stations": "Nenhuma estação de rádio para sintonizar.",
+      "close_menu": "Fechar o menu",
+      "listening": "Ouvindo",
+      "radio": "Rádio",
+      "listen_live": "Ouvir a Jam ao vivo",
+      "stop_radio": "Desligar o rádio",
+      "pause": "Pausar e ouvir por conta própria",
+      "tuning_in": "Sintonizando a Jam…"
+    }
+  }
+}

@@ -3,7 +3,12 @@
     "label": "Idioma de la interfaz",
     "options": {
       "en": "English (inglés)",
-      "es": "Español"
+      "es": "Español",
+      "zh": "简体中文 (chino)",
+      "pt": "Português (portugués)",
+      "fr": "Français (francés)",
+      "it": "Italiano (italiano)",
+      "de": "Deutsch (alemán)"
     }
   },
   "plus": {

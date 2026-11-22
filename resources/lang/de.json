@@ -1,0 +1,14 @@
+{
+  "Reset your password": "Passwort zurücksetzen",
+  "You are receiving this email because we received a password reset request for your account.": "Du erhältst diese E-Mail, weil wir eine Anfrage zum Zurücksetzen des Passworts für dein Konto erhalten haben.",
+  "Reset Password": "Passwort zurücksetzen",
+  "This password reset link will expire in :count minutes.": "Dieser Link zum Zurücksetzen des Passworts läuft in :count Minuten ab.",
+  "If you did not request a password reset, no further action is required.": "Wenn du das Zurücksetzen des Passworts nicht angefordert hast, ist keine weitere Aktion erforderlich.",
+  "Hello!": "Hallo!",
+  "Whoops!": "Hoppla!",
+  "Regards,": "Viele Grüße,",
+  "All rights reserved.": "Alle Rechte vorbehalten.",
+  "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\ninto your web browser:": "Wenn du Probleme mit dem Button \":actionText\" hast, kopiere die folgende URL\nund füge sie in deinen Browser ein:",
+  "(and :count more error)": "(und :count weiterer Fehler)",
+  "(and :count more errors)": "(und :count weitere Fehler)"
+}

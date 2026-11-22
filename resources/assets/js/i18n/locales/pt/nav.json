@@ -1,0 +1,113 @@
+{
+  "shortcuts": {
+    "title": "Atalhos de teclado",
+    "groups": {
+      "playback": "Reprodução",
+      "view": "Visualização",
+      "sound": "Som",
+      "go_to": "Ir para",
+      "lists": "Listas de músicas",
+      "lists_and_media_browser": "Listas de músicas e navegador de mídia"
+    },
+    "keys": {
+      "space": "Espaço",
+      "shift": "Shift",
+      "enter": "Enter",
+      "backspace": "Backspace"
+    },
+    "play_pause": "Reproduzir ou pausar",
+    "next_previous": "Música seguinte/anterior",
+    "seek": "Avançar/voltar 10 segundos",
+    "jump": "Ir para 0–90%",
+    "repeat_mode": "Alterar o modo de repetição",
+    "favorite": "Favoritar/desfavoritar a música atual",
+    "visualizer": "Mostrar/ocultar o visualizador",
+    "fullscreen": "Ativar/desativar tela cheia",
+    "volume": "Aumentar/diminuir o volume",
+    "mute": "Silenciar ou reativar o som",
+    "equalizer": "Abrir o equalizador",
+    "search": "Pesquisar",
+    "queue": "Mostrar/ocultar a fila",
+    "home": "Início",
+    "settings": "Configurações",
+    "ai": "Mostrar/ocultar o assistente de IA",
+    "this_list": "Esta lista",
+    "list_navigate": "Navegar para cima ou para baixo",
+    "list_extend": "Estender a seleção",
+    "list_open": "Reproduzir, enfileirar ou abrir a seleção",
+    "list_select_all": "Selecionar tudo",
+    "list_parent_folder": "Pasta superior"
+  },
+  "screens": {
+    "home": "Início",
+    "not_found": "Não encontrado",
+    "queue": "Fila atual",
+    "songs": "Todas as músicas",
+    "albums": "Álbuns",
+    "artists": "Artistas",
+    "favorites": "Seus favoritos",
+    "recently_played": "Reproduzidas recentemente",
+    "statistics": "Estatísticas",
+    "offline": "Disponíveis offline",
+    "search": "Pesquisa",
+    "upload": "Enviar mídia",
+    "settings": "Configurações",
+    "youtube": "YouTube",
+    "visualizer": "Visualizador",
+    "genres": "Gêneros",
+    "podcasts": "Podcasts",
+    "radio_stations": "Estações de rádio",
+    "ai": "Assistente de IA",
+    "media_browser": "Navegador de mídia"
+  },
+  "skip_to_content": "Ir para o conteúdo",
+  "sidebar": {
+    "your_library": "Sua biblioteca",
+    "all_songs": "Todas as músicas",
+    "albums": "Álbuns",
+    "artists": "Artistas",
+    "genres": "Gêneros",
+    "podcasts": "Podcasts",
+    "radio": "Rádio",
+    "statistics": "Estatísticas",
+    "offline": "Disponíveis offline",
+    "media_browser": "Navegador de mídia",
+    "manage": "Gerenciar",
+    "settings": "Configurações",
+    "upload": "Enviar",
+    "playlists": "Playlists"
+  },
+  "drag": {
+    "move_into_folder": "Mover {item} para {folder}",
+    "move_to_root": "Mover {folder} para a raiz",
+    "move_out_of_folder": "Tirar {playlist} de {folder}"
+  },
+  "side_sheet": {
+    "ai": "Assistente de IA (/)",
+    "log_out": "Sair",
+    "lyrics": "Letra",
+    "artist_info": "Informações do artista",
+    "album_info": "Informações do álbum",
+    "youtube": "Vídeos relacionados do YouTube"
+  },
+  "profile_menu": {
+    "settings": "Configurações",
+    "log_out": "Sair",
+    "new_version": "Nova versão disponível!",
+    "about": "Sobre o {app}"
+  },
+  "about": {
+    "edition": "Edição {edition}",
+    "community": "Community",
+    "licensed_to": "Licenciado para {name} <{email}>",
+    "license_key": "Chave de licença: {key}",
+    "new_version": "Uma nova versão do {app} está disponível ({version})!",
+    "made_by": "Feito com ❤️ por {author} e vários {contributors} incríveis.",
+    "contributors": "colaboradores",
+    "support": "Gostando do Koel? Considere apoiar o desenvolvimento via {github} e/ou {opencollective}.",
+    "music_by": "Música de"
+  },
+  "support_bar": {
+    "stop_bugging": "Não me incomode mais"
+  }
+}

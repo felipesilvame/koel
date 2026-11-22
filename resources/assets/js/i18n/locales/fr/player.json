@@ -1,0 +1,97 @@
+{
+  "seek": "Position de lecture",
+  "position_of_duration": "{position} sur {duration}",
+  "toggle_visualizer": "Afficher/masquer le visualiseur",
+  "show_equalizer": "Afficher l’égaliseur",
+  "fullscreen": {
+    "enter": "Passer en plein écran",
+    "exit": "Quitter le plein écran"
+  },
+  "scroll_to_current": "Aller au morceau en cours de lecture",
+  "previous": "Lire le précédent de la file d’attente",
+  "next": "Lire le suivant de la file d’attente",
+  "queue": {
+    "button": "File d’attente (Q)",
+    "added_items": "{count} élément ajouté à la file d’attente. | {count} éléments ajoutés à la file d’attente.",
+    "nothing_to_add": "Aucun élément applicable à ajouter à la file d’attente."
+  },
+  "up_next": "À suivre",
+  "apple_music": "Écouter un extrait et acheter ce morceau sur Apple Music",
+  "pause": "Pause",
+  "play_or_resume": "Lire ou reprendre",
+  "radio": {
+    "start": "Démarrer la diffusion",
+    "stop": "Arrêter la diffusion"
+  },
+  "repeat_mode": "Changer le mode de répétition (actuel : {mode})",
+  "repeat_modes": {
+    "NO_REPEAT": "Pas de répétition",
+    "REPEAT_ALL": "Tout répéter",
+    "REPEAT_ONE": "Répéter un morceau"
+  },
+  "volume": "Volume",
+  "mute": "Couper le son",
+  "unmute": "Rétablir le son",
+  "equalizer": {
+    "select": "Sélectionner l’égaliseur",
+    "preset": "Préréglage",
+    "built_in": "Intégrés",
+    "custom": "Personnalisés",
+    "preamp": "Préampli",
+    "preset_name": "Nom du préréglage",
+    "discard_name": "Abandonner le nom du préréglage ?",
+    "confirm_delete": "Supprimer ce préréglage ?",
+    "presets": {
+      "default": "Par défaut",
+      "classical": "Classique",
+      "club": "Club",
+      "dance": "Dance",
+      "full_bass": "Basses renforcées",
+      "full_treble": "Aigus renforcés",
+      "headphone": "Casque",
+      "large_hall": "Grande salle",
+      "live": "Live",
+      "pop": "Pop",
+      "reggae": "Reggae",
+      "rock": "Rock",
+      "soft_rock": "Soft rock",
+      "techno": "Techno"
+    }
+  },
+  "lyrics": {
+    "title": "Paroles",
+    "zoom_out": "Dézoomer",
+    "zoom_in": "Zoomer",
+    "full_screen": "Afficher les paroles en plein écran",
+    "close": "Fermer les paroles",
+    "none_editable": "Aucune parole trouvée. {link} pour en ajouter.",
+    "add_link": "Cliquez ici",
+    "none": "Aucune parole disponible. Écoutez-vous du Bach ?"
+  },
+  "milkdrop": {
+    "title": "Préréglages MilkDrop",
+    "files": "Fichiers de préréglages",
+    "saved_locally": "Les préréglages sont enregistrés uniquement dans ce navigateur. Vous pouvez télécharger d’autres préréglages {link}.",
+    "here": "ici",
+    "search": "Rechercher des préréglages",
+    "no_match": "Aucun préréglage ne correspond.",
+    "none": "Aucun préréglage pour l’instant.",
+    "showing": "{shown} affichés sur {total}. Utilisez la recherche pour affiner.",
+    "imported": "{count} préréglage importé. | {count} préréglages importés.",
+    "skipped": "{count} fichier ignoré, qui n’est pas un préréglage .milk. | {count} fichiers ignorés, qui ne sont pas des préréglages .milk."
+  },
+  "visualizer": {
+    "by": "par {author}",
+    "pick": "Choisir un visualiseur",
+    "preset": "Préréglage",
+    "random": "Aléatoire",
+    "manage_presets": "Gérer les préréglages…"
+  },
+  "remote": {
+    "nothing_playing": "Aucun morceau en cours de lecture.",
+    "scanning": "Recherche d’une instance {app} active…",
+    "not_found": "Aucune instance {app} active trouvée.",
+    "rescan": "Relancer la recherche",
+    "cover_art": "Pochette"
+  }
+}

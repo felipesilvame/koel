@@ -2,7 +2,7 @@ import { createI18n } from 'vue-i18n'
 import en from './locales/en'
 import type { MessageKey, MessageSchema } from './types'
 
-export const SUPPORTED_LOCALES = ['en', 'es'] as const
+export const SUPPORTED_LOCALES = ['en', 'es', 'zh', 'pt', 'fr', 'it', 'de'] as const
 
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number]
 
@@ -10,16 +10,31 @@ type NamedValues = Record<string, unknown>
 
 const loadMessages: Record<Exclude<SupportedLocale, 'en'>, () => Promise<{ default: MessageSchema }>> = {
   es: () => import('./locales/es'),
+  zh: () => import('./locales/zh'),
+  pt: () => import('./locales/pt'),
+  fr: () => import('./locales/fr'),
+  it: () => import('./locales/it'),
+  de: () => import('./locales/de'),
 }
 
 const oneOrMany = (count: number, choices: number) => (count === 1 ? 0 : choices - 1)
+
+const singularBelowTwo = (count: number, choices: number) => (Math.abs(count) < 2 ? 0 : choices - 1)
 
 export const i18n = createI18n<false>({
   legacy: false,
   locale: 'en',
   fallbackLocale: 'en',
   messages: { en },
-  pluralRules: { en: oneOrMany, es: oneOrMany },
+  pluralRules: {
+    en: oneOrMany,
+    es: oneOrMany,
+    zh: oneOrMany,
+    pt: singularBelowTwo,
+    fr: singularBelowTwo,
+    it: oneOrMany,
+    de: oneOrMany,
+  },
 })
 
 export const currentLocale = () => i18n.global.locale.value

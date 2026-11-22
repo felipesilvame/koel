@@ -1,0 +1,113 @@
+{
+  "shortcuts": {
+    "title": "键盘快捷键",
+    "groups": {
+      "playback": "播放",
+      "view": "视图",
+      "sound": "声音",
+      "go_to": "前往",
+      "lists": "歌曲列表",
+      "lists_and_media_browser": "歌曲列表和媒体浏览器"
+    },
+    "keys": {
+      "space": "空格",
+      "shift": "Shift",
+      "enter": "回车",
+      "backspace": "退格"
+    },
+    "play_pause": "播放或暂停",
+    "next_previous": "下一首/上一首",
+    "seek": "快进/快退 10 秒",
+    "jump": "跳转到 0–90%",
+    "repeat_mode": "切换重复模式",
+    "favorite": "收藏/取消收藏当前歌曲",
+    "visualizer": "显示/隐藏可视化效果",
+    "fullscreen": "切换全屏",
+    "volume": "增大/减小音量",
+    "mute": "静音或取消静音",
+    "equalizer": "打开均衡器",
+    "search": "搜索",
+    "queue": "显示/隐藏队列",
+    "home": "主页",
+    "settings": "设置",
+    "ai": "显示/隐藏 AI 助手",
+    "this_list": "此列表",
+    "list_navigate": "向上或向下导航",
+    "list_extend": "扩展选择范围",
+    "list_open": "播放、加入队列或打开所选项",
+    "list_select_all": "全选",
+    "list_parent_folder": "上级文件夹"
+  },
+  "screens": {
+    "home": "主页",
+    "not_found": "未找到",
+    "queue": "当前队列",
+    "songs": "所有歌曲",
+    "albums": "专辑",
+    "artists": "艺术家",
+    "favorites": "你的收藏",
+    "recently_played": "最近播放",
+    "statistics": "统计",
+    "offline": "可离线使用",
+    "search": "搜索",
+    "upload": "上传媒体",
+    "settings": "设置",
+    "youtube": "YouTube",
+    "visualizer": "可视化效果",
+    "genres": "流派",
+    "podcasts": "播客",
+    "radio_stations": "电台",
+    "ai": "AI 助手",
+    "media_browser": "媒体浏览器"
+  },
+  "skip_to_content": "跳到内容",
+  "sidebar": {
+    "your_library": "你的曲库",
+    "all_songs": "所有歌曲",
+    "albums": "专辑",
+    "artists": "艺术家",
+    "genres": "流派",
+    "podcasts": "播客",
+    "radio": "电台",
+    "statistics": "统计",
+    "offline": "可离线使用",
+    "media_browser": "媒体浏览器",
+    "manage": "管理",
+    "settings": "设置",
+    "upload": "上传",
+    "playlists": "播放列表"
+  },
+  "drag": {
+    "move_into_folder": "将 {item} 移动到 {folder}",
+    "move_to_root": "将 {folder} 移动到根目录",
+    "move_out_of_folder": "将 {playlist} 移出 {folder}"
+  },
+  "side_sheet": {
+    "ai": "AI 助手 (/)",
+    "log_out": "退出登录",
+    "lyrics": "歌词",
+    "artist_info": "艺术家信息",
+    "album_info": "专辑信息",
+    "youtube": "相关 YouTube 视频"
+  },
+  "profile_menu": {
+    "settings": "设置",
+    "log_out": "退出登录",
+    "new_version": "有新版本可用！",
+    "about": "关于 {app}"
+  },
+  "about": {
+    "edition": "{edition}版",
+    "community": "社区",
+    "licensed_to": "授权给 {name} <{email}>",
+    "license_key": "许可证密钥：{key}",
+    "new_version": "{app} 有新版本可用（{version}）！",
+    "made_by": "由 {author} 和众多出色的{contributors}用 ❤️ 打造。",
+    "contributors": "贡献者",
+    "support": "喜欢 Koel 吗？欢迎通过 {github} 和/或 {opencollective} 支持它的开发。",
+    "music_by": "音乐作者"
+  },
+  "support_bar": {
+    "stop_bugging": "不要再提醒我"
+  }
+}

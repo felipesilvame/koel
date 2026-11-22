@@ -44,7 +44,7 @@ class SetUserLocaleTest extends TestCase
     {
         app()->setLocale('es');
 
-        $this->handle(Request::create('/api/me', server: ['HTTP_ACCEPT_LANGUAGE' => 'fr-FR,fr;q=0.9']));
+        $this->handle(Request::create('/api/me', server: ['HTTP_ACCEPT_LANGUAGE' => 'ja-JP,ja;q=0.9']));
 
         self::assertSame('en', app()->getLocale());
     }

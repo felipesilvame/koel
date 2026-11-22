@@ -3,7 +3,12 @@
     "label": "Display language",
     "options": {
       "en": "English",
-      "es": "Español (Spanish)"
+      "es": "Español (Spanish)",
+      "zh": "简体中文 (Chinese)",
+      "pt": "Português (Portuguese)",
+      "fr": "Français (French)",
+      "it": "Italiano (Italian)",
+      "de": "Deutsch (German)"
     }
   },
   "plus": {

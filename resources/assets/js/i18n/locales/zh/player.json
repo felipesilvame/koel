@@ -1,0 +1,97 @@
+{
+  "seek": "进度",
+  "position_of_duration": "{position} / {duration}",
+  "toggle_visualizer": "显示/隐藏可视化效果",
+  "show_equalizer": "显示均衡器",
+  "fullscreen": {
+    "enter": "进入全屏模式",
+    "exit": "退出全屏模式"
+  },
+  "scroll_to_current": "滚动到正在播放的歌曲",
+  "previous": "播放队列中的上一首",
+  "next": "播放队列中的下一首",
+  "queue": {
+    "button": "队列 (Q)",
+    "added_items": "已将 {count} 项添加到队列。 | 已将 {count} 项添加到队列。",
+    "nothing_to_add": "没有可加入队列的项目。"
+  },
+  "up_next": "接下来播放",
+  "apple_music": "在 Apple Music 上试听并购买这首歌",
+  "pause": "暂停",
+  "play_or_resume": "播放或继续",
+  "radio": {
+    "start": "开始收听",
+    "stop": "停止收听"
+  },
+  "repeat_mode": "切换重复模式（当前：{mode}）",
+  "repeat_modes": {
+    "NO_REPEAT": "不重复",
+    "REPEAT_ALL": "全部重复",
+    "REPEAT_ONE": "单曲重复"
+  },
+  "volume": "音量",
+  "mute": "静音",
+  "unmute": "取消静音",
+  "equalizer": {
+    "select": "选择均衡器",
+    "preset": "预设",
+    "built_in": "内置",
+    "custom": "自定义",
+    "preamp": "前置放大",
+    "preset_name": "预设名称",
+    "discard_name": "放弃预设名称？",
+    "confirm_delete": "删除此预设？",
+    "presets": {
+      "default": "默认",
+      "classical": "古典",
+      "club": "俱乐部",
+      "dance": "舞曲",
+      "full_bass": "重低音",
+      "full_treble": "高音增强",
+      "headphone": "耳机",
+      "large_hall": "大厅",
+      "live": "现场",
+      "pop": "流行",
+      "reggae": "雷鬼",
+      "rock": "摇滚",
+      "soft_rock": "软摇滚",
+      "techno": "电子"
+    }
+  },
+  "lyrics": {
+    "title": "歌词",
+    "zoom_out": "缩小",
+    "zoom_in": "放大",
+    "full_screen": "全屏显示歌词",
+    "close": "关闭歌词",
+    "none_editable": "未找到歌词。{link}即可添加歌词。",
+    "add_link": "点击这里",
+    "none": "没有可用的歌词。你在听巴赫吗？"
+  },
+  "milkdrop": {
+    "title": "MilkDrop 预设",
+    "files": "预设文件",
+    "saved_locally": "预设仅保存在此浏览器中。你可以{link}下载更多预设。",
+    "here": "在这里",
+    "search": "搜索预设",
+    "no_match": "没有匹配的预设。",
+    "none": "还没有预设。",
+    "showing": "显示 {total} 个中的 {shown} 个。请搜索以缩小范围。",
+    "imported": "已导入 {count} 个预设。 | 已导入 {count} 个预设。",
+    "skipped": "已跳过 {count} 个不是 .milk 预设的文件。 | 已跳过 {count} 个不是 .milk 预设的文件。"
+  },
+  "visualizer": {
+    "by": "作者：{author}",
+    "pick": "选择可视化效果",
+    "preset": "预设",
+    "random": "随机",
+    "manage_presets": "管理预设…"
+  },
+  "remote": {
+    "nothing_playing": "没有正在播放的歌曲。",
+    "scanning": "正在查找活动的 {app} 实例…",
+    "not_found": "未找到活动的 {app} 实例。",
+    "rescan": "重新查找",
+    "cover_art": "封面"
+  }
+}

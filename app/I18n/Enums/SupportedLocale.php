@@ -8,6 +8,11 @@ enum SupportedLocale: string
 {
     case EN = 'en';
     case ES = 'es';
+    case ZH = 'zh';
+    case PT = 'pt';
+    case FR = 'fr';
+    case IT = 'it';
+    case DE = 'de';
 
     /** @return list<string> */
     public static function values(): array

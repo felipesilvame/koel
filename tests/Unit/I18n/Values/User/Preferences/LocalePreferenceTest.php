@@ -22,6 +22,14 @@ class LocalePreferenceTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        LocalePreference::make('fr');
+        LocalePreference::make('ja');
+    }
+
+    #[Test]
+    public function acceptEverySupportedLocale(): void
+    {
+        foreach (['es', 'zh', 'pt', 'fr', 'it', 'de'] as $locale) {
+            self::assertSame($locale, LocalePreference::make($locale)->getValue());
+        }
     }
 }

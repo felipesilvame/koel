@@ -1,0 +1,97 @@
+{
+  "seek": "Spulen",
+  "position_of_duration": "{position} von {duration}",
+  "toggle_visualizer": "Visualizer ein-/ausblenden",
+  "show_equalizer": "Equalizer anzeigen",
+  "fullscreen": {
+    "enter": "Vollbildmodus aktivieren",
+    "exit": "Vollbildmodus beenden"
+  },
+  "scroll_to_current": "Zum aktuell gespielten Titel scrollen",
+  "previous": "Vorherigen Titel der Warteschlange abspielen",
+  "next": "Nächsten Titel der Warteschlange abspielen",
+  "queue": {
+    "button": "Warteschlange (Q)",
+    "added_items": "{count} Element zur Warteschlange hinzugefügt. | {count} Elemente zur Warteschlange hinzugefügt.",
+    "nothing_to_add": "Keine passenden Elemente für die Warteschlange."
+  },
+  "up_next": "Als Nächstes",
+  "apple_music": "Diesen Song in Apple Music anhören und kaufen",
+  "pause": "Pause",
+  "play_or_resume": "Abspielen oder fortsetzen",
+  "radio": {
+    "start": "Streaming starten",
+    "stop": "Streaming beenden"
+  },
+  "repeat_mode": "Wiederholungsmodus ändern (aktuell: {mode})",
+  "repeat_modes": {
+    "NO_REPEAT": "Keine Wiederholung",
+    "REPEAT_ALL": "Alle wiederholen",
+    "REPEAT_ONE": "Einen wiederholen"
+  },
+  "volume": "Lautstärke",
+  "mute": "Stummschalten",
+  "unmute": "Ton einschalten",
+  "equalizer": {
+    "select": "Equalizer auswählen",
+    "preset": "Voreinstellung",
+    "built_in": "Integriert",
+    "custom": "Benutzerdefiniert",
+    "preamp": "Vorverstärker",
+    "preset_name": "Name der Voreinstellung",
+    "discard_name": "Namen der Voreinstellung verwerfen?",
+    "confirm_delete": "Diese Voreinstellung löschen?",
+    "presets": {
+      "default": "Standard",
+      "classical": "Klassik",
+      "club": "Club",
+      "dance": "Dance",
+      "full_bass": "Voller Bass",
+      "full_treble": "Volle Höhen",
+      "headphone": "Kopfhörer",
+      "large_hall": "Große Halle",
+      "live": "Live",
+      "pop": "Pop",
+      "reggae": "Reggae",
+      "rock": "Rock",
+      "soft_rock": "Soft Rock",
+      "techno": "Techno"
+    }
+  },
+  "lyrics": {
+    "title": "Songtext",
+    "zoom_out": "Verkleinern",
+    "zoom_in": "Vergrößern",
+    "full_screen": "Songtext im Vollbild anzeigen",
+    "close": "Songtext schließen",
+    "none_editable": "Kein Songtext gefunden. {link}, um einen Songtext hinzuzufügen.",
+    "add_link": "Klicke hier",
+    "none": "Kein Songtext verfügbar. Hörst du gerade Bach?"
+  },
+  "milkdrop": {
+    "title": "MilkDrop-Voreinstellungen",
+    "files": "Voreinstellungsdateien",
+    "saved_locally": "Voreinstellungen werden nur in diesem Browser gespeichert. Weitere Voreinstellungen kannst du {link} herunterladen.",
+    "here": "hier",
+    "search": "Voreinstellungen suchen",
+    "no_match": "Keine passenden Voreinstellungen.",
+    "none": "Noch keine Voreinstellungen.",
+    "showing": "{shown} von {total} werden angezeigt. Nutze die Suche, um einzugrenzen.",
+    "imported": "{count} Voreinstellung importiert. | {count} Voreinstellungen importiert.",
+    "skipped": "{count} Datei übersprungen, die keine .milk-Voreinstellung ist. | {count} Dateien übersprungen, die keine .milk-Voreinstellungen sind."
+  },
+  "visualizer": {
+    "by": "von {author}",
+    "pick": "Visualizer auswählen",
+    "preset": "Voreinstellung",
+    "random": "Zufällig",
+    "manage_presets": "Voreinstellungen verwalten…"
+  },
+  "remote": {
+    "nothing_playing": "Es wird kein Song abgespielt.",
+    "scanning": "Suche nach einer aktiven {app}-Instanz…",
+    "not_found": "Keine aktive {app}-Instanz gefunden.",
+    "rescan": "Erneut suchen",
+    "cover_art": "Cover"
+  }
+}

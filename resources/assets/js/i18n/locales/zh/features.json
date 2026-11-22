@@ -1,0 +1,131 @@
+{
+  "jam": {
+    "create": {
+      "title": "发起 Jam",
+      "intro": "同步一起听。你现在正在播放的内容会在 Jam 中继续。",
+      "optional": "可选",
+      "submit": "开始",
+      "starting": "正在发起 Jam…",
+      "started": "你的 Jam 已开始。分享代码即可邀请他人。"
+    },
+    "settings": {
+      "title": "设置",
+      "name": "名称",
+      "allow_guest_queue": "访客可以向队列添加歌曲",
+      "allow_guest_control": "访客也可以控制播放",
+      "allow_anonymous_guests": "没有账号的人可以凭代码收听",
+      "saved": "已保存 Jam 设置。"
+    },
+    "invite": {
+      "title": "邀请",
+      "copy_code": "复制 Jam 代码",
+      "show_qr": "显示二维码",
+      "copy_link": "复制邀请链接",
+      "link_copied": "已复制邀请链接。",
+      "code_copied": "已复制 Jam 代码。",
+      "scan": "扫码加入",
+      "qr_alt": "Jam 邀请链接二维码"
+    },
+    "join": {
+      "title": "加入 Jam",
+      "intro": "朋友给了你代码？输入后即可一起收听。",
+      "code": "代码",
+      "submit": "加入",
+      "joining": "正在加入 Jam…",
+      "joined": "你已加入 Jam。",
+      "leave_first": "请先退出当前的 Jam，再加入这个。"
+    },
+    "leave": {
+      "title": "退出",
+      "hand_over_to": "移交给",
+      "new_host": "新主持人",
+      "hand_over_and_leave": "移交并退出",
+      "end": "为所有人结束",
+      "leave": "退出 Jam",
+      "confirm": "退出 Jam？",
+      "confirm_with_queue": "退出 Jam？你自己的队列会恢复。",
+      "confirm_end": "为所有人结束 Jam？"
+    },
+    "participants": {
+      "title": "正在收听 · {total} 人中 {online} 人在线",
+      "online": "正在收听",
+      "offline": "未连接",
+      "you": "（你）",
+      "host": "主持人",
+      "guest": "访客",
+      "without_account": "无账号收听",
+      "remove": "从 Jam 中移除",
+      "confirm_remove": "将 {name} 从 Jam 中移除？",
+      "removed": "{name} 已被移出 Jam。"
+    },
+    "screen": {
+      "listening_together": "一起听",
+      "intro": "与他人同步收听音乐"
+    },
+    "permissions": {
+      "title": "你可以做什么",
+      "open_queue": "打开共享队列",
+      "anonymous_guest": "你正以访客身份一起收听。暂停即可独自收听，按下播放即可重新跟上 Jam。",
+      "host": "你是主持人：你可以控制播放和队列。",
+      "control": "主持人允许所有人控制播放和队列。",
+      "queue": "你可以向队列添加歌曲，播放由主持人控制。",
+      "listen": "你正在一起收听，播放和队列由主持人控制。",
+      "listening_alone": "暂停或跳过会让你独自收听，直到你在播放器中重新同步。"
+    },
+    "sidebar": {
+      "start_or_join": "发起或加入 Jam",
+      "online": "在线听众"
+    },
+    "sync": {
+      "detached": "未同步 · 点击同步",
+      "blocked": "点按开始收听",
+      "offline": "Jam · 无实时连接",
+      "syncing": "Jam · 正在同步",
+      "round_trip": "Jam · {ms} 毫秒",
+      "detached_description": "你正在独自收听。点击即可重新与 Jam 同步。",
+      "description": "Jam 同步：{status}。往返延迟 {roundTrip}，偏差 {drift}。",
+      "milliseconds": "{ms} 毫秒",
+      "unknown": "未知",
+      "not_available": "不适用",
+      "statuses": {
+        "detached": "已脱离",
+        "blocked": "已阻止",
+        "offline": "离线",
+        "syncing": "正在同步",
+        "synced": "已同步"
+      }
+    },
+    "notices": {
+      "listening_alone": "你正在独自收听。使用播放器中的 Jam 按钮重新同步。",
+      "listening_alone_as_guest": "你正在独自收听。按下播放即可重新与 Jam 同步。",
+      "no_longer_in_jam": "你已不在 Jam 中。",
+      "ended": "Jam 已结束。"
+    },
+    "guest": {
+      "listening_as": "以 {name} 的身份一起收听",
+      "join_intro": "无需账号即可一起收听。",
+      "your_name": "你的名字",
+      "name_placeholder": "其他人看到的名字",
+      "join_link": "以访客身份加入 Jam",
+      "log_in_instead": "已有账号？登录",
+      "preferences": "偏好设置",
+      "saved_on_device": "仅保存在此设备上",
+      "without_account": "以访客身份收听，无需账号",
+      "playback": "播放",
+      "theme": "主题",
+      "now_playing": "正在播放",
+      "queue_summary": "{count} 首歌曲 · 由 Jam 选择 | {count} 首歌曲 · 由 Jam 选择",
+      "queue_empty": "队列中还没有内容。",
+      "queue_hint": "主持人将歌曲加入队列后，会立即显示在这里。",
+      "radio_intro": "离开 Jam 休息一下时，可以收听电台",
+      "no_stations": "没有可收听的电台。",
+      "close_menu": "关闭菜单",
+      "listening": "收听",
+      "radio": "电台",
+      "listen_live": "实时收听 Jam",
+      "stop_radio": "关闭电台",
+      "pause": "暂停并独自收听",
+      "tuning_in": "正在接入 Jam…"
+    }
+  }
+}
