@@ -19,22 +19,6 @@
             <span v-else>{{ t('nav.about.community') }}</span>
           </template>
         </i18n-t>
-        <p v-if="isPlus" class="plus-badge">
-          {{ t('nav.about.licensed_to', { name: license.customerName, email: license.customerEmail }) }}
-          <br />
-          <i18n-t keypath="nav.about.license_key" scope="global">
-            <template #key>
-              <span class="key font-mono">{{ license.shortKey }}</span>
-            </template>
-          </i18n-t>
-        </p>
-
-        <template v-else>
-          <p v-if="currentUserCan.manageSettings()" class="py-3">
-            <!-- close the modal first to prevent it from overlapping Lemonsqueezy's overlay -->
-            <BtnUpgradeToPlus class="w-auto! inline-block px-6!" @click.prevent="showPlusModal" />
-          </p>
-        </template>
       </div>
 
       <p v-if="shouldNotifyNewVersion" data-testid="new-version-about">
