@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Builders\UserBuilder;
 use App\Casts\UserPreferencesCast;
 use App\Enums\Acl\Role as RoleEnum;
+use App\Models\Concerns\Users\HasStaticJams;
 use App\Models\Concerns\Users\HasUserAttributes;
 use App\Models\Concerns\Users\HasUserRelationships;
 use App\Observers\UserObserver;
@@ -99,6 +100,7 @@ class User extends Authenticatable implements AuditableContract, PasskeyUser
     use HasRoles {
         scopeRole as scopeWhereRole;
     }
+    use HasStaticJams;
     use HasUserAttributes;
     use HasUserRelationships;
     use Notifiable;

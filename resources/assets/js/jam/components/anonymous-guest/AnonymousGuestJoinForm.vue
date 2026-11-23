@@ -1,18 +1,20 @@
 <template>
   <AuthFormCard data-testid="anonymous-guest-join-form" @submit="handleSubmit">
-    <header class="text-center space-y-1">
-      <h1 class="text-xl text-k-fg">{{ t('features.jam.join.title') }}</h1>
-      <p class="text-k-fg-70 text-[.95rem]">{{ t('features.jam.guest.join_intro') }}</p>
-    </header>
+    <slot name="header">
+      <header class="text-center space-y-1">
+        <h1 class="text-xl text-k-fg">{{ t('features.jam.join.title') }}</h1>
+        <p class="text-k-fg-70 text-[.95rem]">{{ t('features.jam.guest.join_intro') }}</p>
+      </header>
+    </slot>
 
     <FormRow>
       <template #label>{{ t('features.jam.join.code') }}</template>
       <TextInput
         v-model="data.code"
-        :pattern="JAM_CODE_PATTERN"
+        :maxlength="STATIC_JAM_CODE_MAX_LENGTH"
+        :pattern="STATIC_JAM_CODE_PATTERN"
         autocomplete="off"
         class="uppercase tracking-[0.3em]"
-        maxlength="6"
         name="code"
         placeholder="ABC234"
         required
@@ -42,7 +44,7 @@
 import { t } from '@/i18n'
 import { useForm } from '@/composables/useForm'
 import { anonymousGuestSession } from '@/jam/services/anonymousGuestSession'
-import { JAM_CODE_PATTERN } from '@/jam/utils/inviteLink'
+import { STATIC_JAM_CODE_MAX_LENGTH, STATIC_JAM_CODE_PATTERN } from '@/jam/utils/inviteLink'
 import type { AnonymousGuestJoinDetails } from '@/jam/types'
 
 import AuthFormCard from '@/components/auth/AuthFormCard.vue'

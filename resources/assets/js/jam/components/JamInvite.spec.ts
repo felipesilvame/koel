@@ -21,6 +21,14 @@ describe('jamInvite.vue', () => {
     expect(copyText).toHaveBeenCalledWith(jamInviteShareLink('ABC234'))
   })
 
+  it('copies the permanent link of a static Jam', async () => {
+    h.render(Component, { props: { code: 'synthwave-fm', isStatic: true } })
+
+    await h.user.click(screen.getByRole('button', { name: 'Copy permanent link' }))
+
+    expect(copyText).toHaveBeenCalledWith(jamInviteShareLink('synthwave-fm', true))
+  })
+
   it('copies the bare code from an icon-only button', async () => {
     h.render(Component, { props: { code: 'ABC234' } })
 

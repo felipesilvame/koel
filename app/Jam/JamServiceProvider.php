@@ -8,6 +8,8 @@ use App\Jam\Http\Middleware\AuthenticateAnonymousGuestStream;
 use App\Jam\Http\Middleware\AuthenticateJamListener;
 use App\Jam\Http\Middleware\ForbidAnonymousGuestsOnUserRoutes;
 use App\Jam\Models\AnonymousGuest;
+use App\Jam\Observers\StaticJamOwnerObserver;
+use App\Models\User;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -49,6 +51,8 @@ class JamServiceProvider extends ServiceProvider
     public function boot(Router $router): void
     {
         Relation::morphMap([AnonymousGuest::MORPH_ALIAS => AnonymousGuest::class]);
+
+        User::observe(StaticJamOwnerObserver::class);
 
         $this->registerMiddleware($router);
         $this->registerRoutes();

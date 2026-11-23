@@ -4,6 +4,7 @@ import { createHarness } from '@/__tests__/TestHarness'
 import Router from '@/router'
 import { authService } from '@/services/authService'
 import { registerJam } from '@/jam/registerJam'
+import { staticJamApi } from '@/jam/services/staticJamApi'
 import { jamInviteLink } from '@/jam/utils/inviteLink'
 import Component from './AnonymousGuestJoinScreen.vue'
 
@@ -19,6 +20,24 @@ describe('anonymousGuestJoinScreen.vue', () => {
     h.render(Component)
 
     expect((await screen.findByPlaceholderText<HTMLInputElement>('ABC234')).value).toBe('ABC234')
+  })
+
+  it('introduces the room of a static Jam before joining it', async () => {
+    const fetchMock = h.mock(staticJamApi, 'fetchPreview').mockResolvedValue({
+      code: 'synthwave-fm',
+      name: 'Midnight Radio',
+      description: 'Join anytime.',
+      logo: null,
+      allow_anonymous_guests: false,
+    })
+
+    h.visit('/jam/s/Synthwave-FM')
+    h.render(Component)
+
+    await screen.findByRole('heading', { name: 'Midnight Radio' })
+    screen.getByText('Join anytime.')
+    screen.getByText('Only people with an account can join this room.')
+    expect(fetchMock).toHaveBeenCalledWith('synthwave-fm')
   })
 
   it('comes back to the invite link after logging in instead', async () => {

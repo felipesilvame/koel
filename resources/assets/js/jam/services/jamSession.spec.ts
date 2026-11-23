@@ -8,7 +8,13 @@ import { playbackService as radioPlayer, RadioPlaybackService } from '@/services
 import { playableStore } from '@/stores/playableStore'
 import { queueStore } from '@/stores/queueStore'
 import { userStore } from '@/stores/userStore'
-import { makeAnonymousGuest, makeJamParticipant, makeJamPlaybackState, makeJamSession } from '@/jam/__tests__/fixtures'
+import {
+  makeAnonymousGuest,
+  makeJamParticipant,
+  makeJamPlaybackState,
+  makeJamRoom,
+  makeJamSession,
+} from '@/jam/__tests__/fixtures'
 import { jamApi } from '@/jam/services/jamApi'
 import { jamChannel } from '@/jam/services/jamChannel'
 import type { JamChannelHandlers } from '@/jam/services/jamChannel'
@@ -322,10 +328,11 @@ describe('jamSession', () => {
   })
 
   it.each([
-    [true, 'the host'],
-    [false, 'a guest'],
-  ])('asks before closing the page: %s for %s', async (asks, _who) => {
-    const session = asks ? sessionHostedByMe() : sessionAsGuest()
+    [true, 'the host', sessionHostedByMe],
+    [false, 'a guest', sessionAsGuest],
+    [false, 'the host of a static Jam', () => sessionHostedByMe({ static_jam: makeJamRoom() })],
+  ])('asks before closing the page: %s for %s', async (asks, _who, makeSession) => {
+    const session = makeSession()
     stubEntering(session)
     h.mock(jamApi, 'join').mockResolvedValue(session)
 

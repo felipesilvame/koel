@@ -42,25 +42,36 @@ class JamSessionPolicy
 
     public function control(User|AnonymousGuest $listener, JamSession $session): bool
     {
-        if ($listener instanceof AnonymousGuest || !$this->view($listener, $session)) {
-            return false;
-        }
-
-        return $session->isHostedBy($listener) || $session->allow_guest_control;
+        return (
+            $this->participates($listener, $session)
+            && ($session->isHostedBy($listener) || $session->allow_guest_control)
+        );
     }
 
     public function addToQueue(User|AnonymousGuest $listener, JamSession $session): bool
     {
-        if ($this->control($listener, $session)) {
-            return true;
-        }
-
-        return !$listener instanceof AnonymousGuest && $this->view($listener, $session) && $session->allow_guest_queue;
+        return (
+            $this->control($listener, $session)
+            || $this->participates($listener, $session) && $session->allow_guest_queue
+        );
     }
 
     public function manage(User|AnonymousGuest $listener, JamSession $session): bool
     {
         return $session->is_active && $session->isHostedBy($listener);
+    }
+
+    /**
+     * A static Jam's room takes its settings from the static Jam, and outlives whoever hosts it.
+     */
+    public function configure(User|AnonymousGuest $listener, JamSession $session): bool
+    {
+        return $this->manage($listener, $session) && !$session->isStatic();
+    }
+
+    public function close(User|AnonymousGuest $listener, JamSession $session): bool
+    {
+        return $this->configure($listener, $session);
     }
 
     public function listenToSong(User|AnonymousGuest $listener, JamSession $session, Song $song): bool
@@ -84,5 +95,10 @@ class JamSessionPolicy
     public function listenToRadio(User|AnonymousGuest $listener, JamSession $session, RadioStation $station): bool
     {
         return $this->view($listener, $session) && $station->is_public && $session->host->can('access', $station);
+    }
+
+    private function participates(User|AnonymousGuest $listener, JamSession $session): bool
+    {
+        return $listener instanceof User && $this->view($listener, $session);
     }
 }

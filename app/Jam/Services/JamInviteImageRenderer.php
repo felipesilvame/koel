@@ -10,7 +10,7 @@ use GdImage;
 
 /**
  * Draws the 1200×630 card shown with an invite link: the playing song's cover, the Jam's name and a call to
- * action that carries the code.
+ * action that carries the code. A static Jam with an image of its own shows that image instead.
  */
 class JamInviteImageRenderer
 {
@@ -28,8 +28,23 @@ class JamInviteImageRenderer
     public function render(JamInvitePreview $preview): string
     {
         $canvas = imagecreatetruecolor(self::WIDTH, self::HEIGHT);
+        $banner = $this->loadImage($preview->bannerFileName);
 
-        $cover = $this->loadCover($preview->coverFileName);
+        if ($banner) {
+            self::copyCentered($canvas, $banner);
+        } else {
+            $this->paintCard($canvas, $preview);
+        }
+
+        ob_start();
+        imagepng($canvas);
+
+        return (string) ob_get_clean();
+    }
+
+    private function paintCard(GdImage $canvas, JamInvitePreview $preview): void
+    {
+        $cover = $this->loadImage($preview->coverFileName);
 
         self::paintBackground($canvas, $cover);
 
@@ -41,19 +56,14 @@ class JamInviteImageRenderer
         }
 
         self::paintText($canvas, $preview, $textLeft);
-
-        ob_start();
-        imagepng($canvas);
-
-        return (string) ob_get_clean();
     }
 
-    private function loadCover(?string $fileName): ?GdImage
+    private function loadImage(?string $fileName): ?GdImage
     {
         $bytes = $this->imageStorage->get($fileName);
-        $cover = $bytes ? rescue(static fn () => imagecreatefromstring($bytes), false, report: false) : false;
+        $image = $bytes ? rescue(static fn () => imagecreatefromstring($bytes), false, report: false) : false;
 
-        return $cover ?: null;
+        return $image ?: null;
     }
 
     private static function paintBackground(GdImage $canvas, ?GdImage $cover): void
@@ -98,16 +108,10 @@ class JamInviteImageRenderer
     {
         $targetWidth = imagesx($target);
         $targetHeight = imagesy($target);
-        $cropSide = min(imagesx($source), imagesy($source));
 
-        if ($targetWidth !== $targetHeight) {
-            $scale = max($targetWidth / imagesx($source), $targetHeight / imagesy($source));
-            $cropWidth = (int) ceil($targetWidth / $scale);
-            $cropHeight = (int) ceil($targetHeight / $scale);
-        } else {
-            $cropWidth = $cropSide;
-            $cropHeight = $cropSide;
-        }
+        $scale = max($targetWidth / imagesx($source), $targetHeight / imagesy($source));
+        $cropWidth = min(imagesx($source), (int) ceil($targetWidth / $scale));
+        $cropHeight = min(imagesy($source), (int) ceil($targetHeight / $scale));
 
         imagecopyresampled(
             $target,
@@ -152,7 +156,13 @@ class JamInviteImageRenderer
             imagettftext($canvas, 30, 0, $left, $baseline + 10, $muted, self::fontPath('Regular'), $hostLine);
         }
 
-        $ctaText = sprintf('Join with code %s', $preview->code);
+        $ctaText = self::fitToWidth(
+            sprintf('Join with code %s', $preview->code),
+            self::fontPath('Bold'),
+            34,
+            $maxWidth - 80,
+        );
+
         $ctaBox = imagettfbbox(34, 0, self::fontPath('Bold'), $ctaText);
         $ctaWidth = abs($ctaBox[2] - $ctaBox[0]) + 80;
         $ctaTop = 470;

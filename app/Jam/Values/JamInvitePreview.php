@@ -9,11 +9,16 @@ namespace App\Jam\Values;
  */
 final readonly class JamInvitePreview
 {
+    /**
+     * @param ?string $coverFileName The image that the drawn card shows next to its text
+     * @param ?string $bannerFileName The image to show instead of a drawn card
+     */
     private function __construct(
         public string $code,
         public string $headline,
         public ?string $hostName,
         public ?string $coverFileName,
+        public ?string $bannerFileName,
         public string $title,
         public string $description,
         public string $imageUrl,
@@ -27,6 +32,7 @@ final readonly class JamInvitePreview
         string $headline,
         ?string $hostName,
         ?string $coverFileName,
+        ?string $bannerFileName,
         string $title,
         string $description,
         string $imageUrl,
@@ -39,6 +45,7 @@ final readonly class JamInvitePreview
             $headline,
             $hostName,
             $coverFileName,
+            $bannerFileName,
             $title,
             $description,
             $imageUrl,

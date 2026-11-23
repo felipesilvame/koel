@@ -9,6 +9,7 @@ use App\Jam\Events\JamSessionClosed;
 use App\Jam\Events\JamSessionUpdated;
 use App\Jam\Models\AnonymousGuest;
 use App\Jam\Models\JamSession;
+use App\Jam\Models\StaticJam;
 use App\Jam\Repositories\JamSessionRepository;
 use App\Jam\Values\JamPlaybackState;
 use App\Jam\Values\JamSessionSettings;
@@ -20,15 +21,13 @@ use Illuminate\Validation\ValidationException;
 
 class JamSessionService
 {
-    /** Letters and digits that can't be mistaken for one another when read aloud or typed. */
-    private const string CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    private const int CODE_LENGTH = 6;
-
     public function __construct(
         private readonly JamSessionRepository $repository,
         private readonly JamStateStore $stateStore,
         private readonly SongRepository $songRepository,
         private readonly AnonymousGuestService $anonymousGuestService,
+        private readonly StaticJamRoomKeeper $roomKeeper,
+        private readonly JamCodeGenerator $codeGenerator,
     ) {}
 
     public function createSession(User $host, JamSessionSettings $settings): JamSession
@@ -38,7 +37,7 @@ class JamSessionService
         /** @var JamSession $session */
         $session = JamSession::query()->create([
             'uuid' => Uuid::generate(),
-            'code' => $this->generateUnusedCode(),
+            'code' => $this->codeGenerator->generateUnusedCode(),
             'host_id' => $host->id,
             'name' => $settings->name ?? __('jam.default_name', ['host' => $host->name]),
             'allow_guest_queue' => $settings->allowGuestQueue ?? true,
@@ -64,13 +63,15 @@ class JamSessionService
 
         $this->leaveCurrentSession($user);
         $session->participants()->attach($user);
+        $this->roomKeeper->welcome($session, $user);
         $this->announceChanges($session);
 
         return $session;
     }
 
     /**
-     * A host who leaves either hands the session over to `$newHost` or ends it for everyone.
+     * A host who leaves either hands the session over to `$newHost` or ends it for everyone. A static Jam's
+     * room never ends that way: it goes back to its owner, whether they are in it or not.
      */
     public function leaveSession(JamSession $session, User|AnonymousGuest $listener, ?User $newHost = null): void
     {
@@ -88,18 +89,27 @@ class JamSessionService
             return;
         }
 
-        if (!$newHost) {
+        if (!$newHost && !$session->isStatic()) {
             $this->closeSession($session);
 
             return;
         }
 
-        throw_if($newHost->is($user) || !$session->hasParticipant($newHost), ValidationException::withMessages([
-            'new_host_id' => __('jam.new_host_must_participate'),
-        ]));
+        $session->update([
+            'host_id' => $newHost ? self::assertCanTakeOver($session, $newHost)->id : $session->staticJam->user_id,
+        ]);
 
-        $session->update(['host_id' => $newHost->id]);
         $this->removeFromSession($session, $user);
+    }
+
+    private static function assertCanTakeOver(JamSession $session, User $newHost): User
+    {
+        throw_if(
+            $session->isHostedBy($newHost) || !$session->hasParticipant($newHost),
+            ValidationException::withMessages(['new_host_id' => __('jam.new_host_must_participate')]),
+        );
+
+        return $newHost;
     }
 
     public function removeParticipant(JamSession $session, User $participant): void
@@ -112,20 +122,42 @@ class JamSessionService
         $this->removeFromSession($session, $participant);
     }
 
-    /**
-     * Turning off anonymous guests also sends away the ones listening.
-     */
     public function updateSettings(JamSession $session, JamSessionSettings $settings): JamSession
     {
-        $session->update($settings->toAttributes());
+        $this->applyChanges($session, $settings->toAttributes());
+
+        return $session;
+    }
+
+    /**
+     * A static Jam is where its room's settings are kept, so a change to it is carried over to the room.
+     */
+    public function bringInLineWith(StaticJam $staticJam): void
+    {
+        $session = $staticJam->session;
+
+        $this->applyChanges($session, $staticJam->toSessionAttributes());
+
+        if (!$session->is_active) {
+            $this->closeSession($session);
+        }
+    }
+
+    /**
+     * Turning off anonymous guests also sends away the ones listening.
+     *
+     * @param array<string, mixed> $attributes
+     */
+    private function applyChanges(JamSession $session, array $attributes): void
+    {
+        $session->update($attributes);
 
         if (!$session->allow_anonymous_guests) {
             $this->anonymousGuestService->removeAllFrom($session);
+            $this->roomKeeper->standByIfEmpty($session);
         }
 
         $this->announceChanges($session);
-
-        return $session;
     }
 
     public function closeSession(JamSession $session): void
@@ -167,30 +199,12 @@ class JamSessionService
     private function removeFromSession(JamSession $session, User $user): void
     {
         $session->participants()->detach($user);
+        $this->roomKeeper->standByIfEmpty($session);
         $this->announceChanges($session);
     }
 
     private function announceChanges(JamSession $session): void
     {
         event(new JamSessionUpdated($session->refresh()));
-    }
-
-    private function generateUnusedCode(): string
-    {
-        do {
-            $code = self::generateCode();
-        } while ($this->repository->isCodeTaken($code));
-
-        return $code;
-    }
-
-    private static function generateCode(): string
-    {
-        $lastIndex = strlen(self::CODE_ALPHABET) - 1;
-
-        return implode('', array_map(
-            static fn (): string => self::CODE_ALPHABET[random_int(0, $lastIndex)],
-            range(1, self::CODE_LENGTH),
-        ));
     }
 }

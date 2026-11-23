@@ -7,10 +7,10 @@
       <template #label>{{ t('features.jam.join.code') }}</template>
       <TextInput
         v-model="data.code"
-        :pattern="JAM_CODE_PATTERN"
+        :maxlength="STATIC_JAM_CODE_MAX_LENGTH"
+        :pattern="STATIC_JAM_CODE_PATTERN"
         autocomplete="off"
         class="uppercase tracking-[0.3em]"
-        maxlength="6"
         name="code"
         placeholder="ABC234"
         required
@@ -27,7 +27,7 @@
 import { t } from '@/i18n'
 import { useForm } from '@/composables/useForm'
 import { jamSession } from '@/jam/services/jamSession'
-import { JAM_CODE_PATTERN } from '@/jam/utils/inviteLink'
+import { STATIC_JAM_CODE_MAX_LENGTH, STATIC_JAM_CODE_PATTERN } from '@/jam/utils/inviteLink'
 
 import Btn from '@/components/ui/form/Btn.vue'
 import FormRow from '@/components/ui/form/FormRow.vue'

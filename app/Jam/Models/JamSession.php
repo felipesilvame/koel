@@ -23,7 +23,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * @property int $id
  * @property string $uuid
- * @property string $code The short code people type to join
+ * @property string $code The code people join with: a short generated one, or the permanent one of a static Jam
+ * @property ?string $static_jam_id
+ * @property ?StaticJam $staticJam The static Jam this session is the room of, if any
  * @property int $host_id
  * @property User $host
  * @property string $name
@@ -46,6 +48,9 @@ class JamSession extends Model
 {
     use HasFactory;
 
+    /** Players sync at least every half a minute, except that a sleeping device stays silent for longer. */
+    public const int LISTENER_TIMEOUT_MINUTES = 30;
+
     protected function casts(): array
     {
         return [
@@ -61,11 +66,18 @@ class JamSession extends Model
         return $this->belongsTo(User::class, 'host_id');
     }
 
+    public function staticJam(): BelongsTo
+    {
+        return $this->belongsTo(StaticJam::class);
+    }
+
+    /** @return BelongsToMany<User, $this> */
     public function participants(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'jam_participants')->withTimestamps();
     }
 
+    /** @return HasMany<AnonymousGuest, $this> */
     public function anonymousGuests(): HasMany
     {
         return $this->hasMany(AnonymousGuest::class, 'jam_session_id');
@@ -74,6 +86,29 @@ class JamSession extends Model
     public function isHostedBy(User|AnonymousGuest $listener): bool
     {
         return $listener instanceof User && $this->host_id === $listener->id;
+    }
+
+    public function isStatic(): bool
+    {
+        return $this->static_jam_id !== null;
+    }
+
+    public function isOwnedBy(User $user): bool
+    {
+        return (bool) $this->staticJam?->isOwnedBy($user);
+    }
+
+    /**
+     * Whether a static Jam's room is open with no host in it.
+     */
+    public function isUnattended(): bool
+    {
+        return $this->isStatic() && !$this->hasParticipant($this->host);
+    }
+
+    public function countListeners(): int
+    {
+        return $this->participants()->count() + $this->anonymousGuests()->count();
     }
 
     public function hasParticipant(User $user): bool

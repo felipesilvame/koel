@@ -96,6 +96,11 @@ final readonly class JamQueue implements Arrayable
         return Arr::first(array_slice($this->songIds, $index + 1), $newQueue->contains(...));
     }
 
+    public function firstSongNotIn(self $otherQueue): ?string
+    {
+        return Arr::first($this->songIds, static fn (string $songId): bool => !$otherQueue->contains($songId));
+    }
+
     /**
      * Whether `$newQueue` only adds songs: every song already queued is kept, in the same order.
      */

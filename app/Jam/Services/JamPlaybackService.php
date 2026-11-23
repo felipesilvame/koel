@@ -10,6 +10,8 @@ use App\Jam\Events\JamQueueUpdated;
 use App\Jam\Models\JamSession;
 use App\Jam\Values\JamPlaybackCommand;
 use App\Jam\Values\JamState;
+use App\Jam\Values\UnattendedJam;
+use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Auth\Access\AuthorizationException;
 
@@ -46,23 +48,46 @@ class JamPlaybackService
         bool $onlyAdditionsAllowed,
         ?string $playSongId = null,
     ): JamState {
+        $startsByItself = $session->isUnattended();
+
         return $this->transition($session, static function (JamState $state, int $now) use (
             $songIds,
             $onlyAdditionsAllowed,
             $playSongId,
+            $startsByItself,
         ): JamState {
-            $newQueue = $state->queue->replaceWith($songIds);
+            $previousQueue = $state->queue;
+            $newQueue = $previousQueue->replaceWith($songIds);
 
             throw_if(
-                $onlyAdditionsAllowed && !$state->queue->isOnlyExtendedBy($newQueue),
+                $onlyAdditionsAllowed && !$previousQueue->isOnlyExtendedBy($newQueue),
                 AuthorizationException::class,
                 __('jam.only_additions_allowed'),
             );
 
             $state = $state->replaceQueue($newQueue, $now);
 
-            return $playSongId ? $state->play($playSongId, 0, $now) : $state;
+            if ($playSongId) {
+                return $state->play($playSongId, 0, $now);
+            }
+
+            return $startsByItself ? UnattendedJam::make($state)->playFirstAdditionTo($previousQueue, $now) : $state;
         });
+    }
+
+    public function standBy(JamSession $session, CarbonInterface $since): JamState
+    {
+        return $this->transition($session, static fn (JamState $state): JamState => UnattendedJam::make(
+            $state,
+        )->standBy((int) $since->getTimestampMs()));
+    }
+
+    /** @param array<string, int> $durationsMs Of the queued songs, by id */
+    public function pickUp(JamSession $session, array $durationsMs): JamState
+    {
+        return $this->transition($session, static fn (JamState $state, int $now): JamState => UnattendedJam::make(
+            $state,
+        )->pickUp($durationsMs, $now));
     }
 
     /**

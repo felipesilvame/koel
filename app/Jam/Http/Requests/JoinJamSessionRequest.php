@@ -16,7 +16,7 @@ class JoinJamSessionRequest extends Request
     public function rules(): array
     {
         return [
-            'code' => [Rule::required(), Rule::string()->max(8)],
+            'code' => [Rule::required(), Rule::string()->max(64)],
         ];
     }
 }

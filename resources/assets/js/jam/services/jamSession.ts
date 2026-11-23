@@ -78,8 +78,8 @@ const schedulePoll = () => {
 const resyncWhenTabIsBack = () => document.visibilityState === 'visible' && resync()
 
 /**
- * Closing or reloading the page leaves the Jam. A host leaving without handing over ends it for everyone:
- * the server takes care of that. An anonymous guest stops existing once they leave, so the page comes back
+ * Closing or reloading the page leaves the Jam. A host leaving without handing over ends it for everyone,
+ * unless it is a static one: the server takes care of that. An anonymous guest stops existing once they leave, so the page comes back
  * to the join form rather than to a guest the server no longer knows.
  */
 const leaveWithThePage = () => {
@@ -93,7 +93,7 @@ const leaveWithThePage = () => {
 
 /** Closing the page ends the Jam for everyone when the host does it, so the browser asks first. */
 const askHostBeforeClosing = (event: BeforeUnloadEvent) => {
-  if (!jamStore.isHost) {
+  if (!jamStore.isHost || jamStore.isStatic) {
     return
   }
 

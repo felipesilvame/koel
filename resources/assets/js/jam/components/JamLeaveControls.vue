@@ -17,7 +17,7 @@
     </div>
 
     <div class="flex flex-wrap gap-3">
-      <Btn v-if="isHost" size="small" variant="destructive" @click.prevent="emit('end')">{{
+      <Btn v-if="isHost && !isStatic" size="small" variant="destructive" @click.prevent="emit('end')">{{
         t('features.jam.leave.end')
       }}</Btn>
       <Btn v-else size="small" variant="neutral" @click.prevent="emit('leave')">{{
@@ -35,7 +35,15 @@ import type { JamParticipant } from '@/jam/types'
 import Btn from '@/components/ui/form/Btn.vue'
 import SelectBox from '@/components/ui/form/SelectBox.vue'
 
-const props = defineProps<{ participants: JamParticipant[]; isHost: boolean }>()
+const props = withDefaults(
+  defineProps<{
+    participants: JamParticipant[]
+    isHost: boolean
+    /** A static Jam's room stays open when its host leaves, so there is nothing to end */
+    isStatic?: boolean
+  }>(),
+  { isStatic: false },
+)
 
 const emit = defineEmits<{
   (e: 'leave', newHostId?: User['id']): void

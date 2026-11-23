@@ -15,7 +15,7 @@
         :alt="t('features.jam.invite.qr_alt')"
         class="size-64 rounded-lg bg-white"
       />
-      <p class="text-k-fg-70 text-sm break-all text-center">{{ inviteLink }}</p>
+      <p class="text-k-fg-70 text-sm break-all text-center">{{ link }}</p>
     </main>
   </div>
 </template>
@@ -25,17 +25,15 @@ import { faTimes } from '@fortawesome/free-solid-svg-icons'
 import { toDataURL } from 'qrcode'
 import { onMounted, ref } from 'vue'
 import { t } from '@/i18n'
-import { jamInviteShareLink } from '@/jam/utils/inviteLink'
 
-const props = defineProps<{ code: string }>()
+const props = defineProps<{ link: string }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
 
-const inviteLink = jamInviteShareLink(props.code)
 const qrCodeDataUrl = ref('')
 
 const close = () => emit('close')
 
 onMounted(async () => {
-  qrCodeDataUrl.value = await toDataURL(inviteLink, { margin: 2, width: 512 })
+  qrCodeDataUrl.value = await toDataURL(props.link, { margin: 2, width: 512 })
 })
 </script>

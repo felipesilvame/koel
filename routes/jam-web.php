@@ -30,3 +30,14 @@ Route::get('jam/join/{code}/preview.png', ShowJamInviteImageController::class)
     ->where(['code' => '[A-Za-z2-9]{6}'])
     ->middleware('throttle:60,1')
     ->name('jam.preview-image');
+
+Route::prefix('jam/s/{code}')
+    ->where(['code' => '[A-Za-z0-9-]{1,64}'])
+    ->middleware('throttle:60,1')
+    ->group(static function (): void {
+        Route::get('/', ShowJamInviteController::class)->defaults('isStatic', true)->name('jam.static');
+
+        Route::get('preview.png', ShowJamInviteImageController::class)->defaults('isStatic', true)->name(
+            'jam.static-preview-image',
+        );
+    });

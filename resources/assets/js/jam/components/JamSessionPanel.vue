@@ -1,11 +1,12 @@
 <template>
   <div class="grid gap-10 @3xl:grid-cols-2 p-6">
     <div class="flex flex-col gap-8">
-      <JamInvite :code="session.code" />
+      <JamInvite :code="session.code" :is-static />
 
       <section class="flex flex-col gap-2">
         <h3 class="text-k-fg-70 uppercase text-sm tracking-wide">{{ t('features.jam.permissions.title') }}</h3>
         <p class="text-k-fg-70">{{ permissionSummary }}</p>
+        <p v-if="isHostAway" class="text-k-fg-70">{{ t('features.jam.static.host_away') }}</p>
         <a :href="url('queue')" class="text-k-highlight">{{ t('features.jam.permissions.open_queue') }}</a>
       </section>
 
@@ -13,8 +14,12 @@
     </div>
 
     <div class="flex flex-col gap-8">
-      <JamSettingsForm v-if="isHost" :key="session.id" :session />
-      <JamLeaveControls :is-host :participants="session.participants" @end="endForEveryone" @leave="leave" />
+      <JamSettingsForm v-if="isHost && !isStatic" :key="session.id" :session />
+      <section v-if="canEditRoom" class="flex flex-col gap-3 items-start">
+        <h3 class="text-k-fg-70 uppercase text-sm tracking-wide">{{ t('features.jam.settings.title') }}</h3>
+        <JamRoomEditButton :code="session.code" />
+      </section>
+      <JamLeaveControls :is-host :is-static :participants="session.participants" @end="endForEveryone" @leave="leave" />
     </div>
   </div>
 </template>
@@ -32,19 +37,30 @@ import JamInvite from '@/jam/components/JamInvite.vue'
 import JamLeaveControls from '@/jam/components/JamLeaveControls.vue'
 import JamParticipantList from '@/jam/components/JamParticipantList.vue'
 import JamSettingsForm from '@/jam/components/JamSettingsForm.vue'
+import JamRoomEditButton from '@/jam/components/static/JamRoomEditButton.vue'
 
-const props = defineProps<{
-  session: JamSession
-  onlineIds: User['id'][]
-  isHost: boolean
-  isAnonymousGuest: boolean
-  canControl: boolean
-  canAddToQueue: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    session: JamSession
+    onlineIds: User['id'][]
+    isHost: boolean
+    isAnonymousGuest: boolean
+    canControl: boolean
+    canAddToQueue: boolean
+    canEditRoom?: boolean
+  }>(),
+  { canEditRoom: false },
+)
 
 const { url } = useRouter()
 const { showConfirmDialog } = useDialogBox()
 const { handleHttpError } = useErrorHandler('dialog')
+
+const isStatic = computed(() => Boolean(props.session.static_jam))
+
+const isHostAway = computed(
+  () => isStatic.value && !props.session.participants.some(({ id }) => id === props.session.host_id),
+)
 
 const permissionSummary = computed(() => {
   if (props.isAnonymousGuest) {
@@ -76,9 +92,13 @@ const runOrReportError = async (action: () => Promise<void>) => {
   }
 }
 
-const leaveConfirmation = computed(() =>
-  props.isAnonymousGuest ? t('features.jam.leave.confirm') : t('features.jam.leave.confirm_with_queue'),
-)
+const leaveConfirmation = computed(() => {
+  if (props.isAnonymousGuest) {
+    return t('features.jam.leave.confirm')
+  }
+
+  return isStatic.value ? t('features.jam.static.confirm_leave') : t('features.jam.leave.confirm_with_queue')
+})
 
 const leave = async (newHostId?: User['id']) => {
   if (await showConfirmDialog(leaveConfirmation.value)) {

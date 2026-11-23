@@ -9,6 +9,7 @@ interface SideSheetExtraTabNames {
 interface RouteNames {
   jam: true
   'jam.join': true
+  'jam.static': true
 }
 
 declare module 'qrcode' {

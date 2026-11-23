@@ -31,9 +31,10 @@ const onlineCount = computed(() => {
     return 0
   }
 
-  const { host_id, participants } = session.value
-  const participantIds = new Set([host_id, ...participants.map(({ id }) => id)])
-  const onlineIds = new Set([host_id, ...jamStore.state.onlineParticipantIds])
+  const { host_id, participants, static_jam } = session.value
+  const alwaysOnlineIds = static_jam ? [] : [host_id]
+  const participantIds = new Set([...alwaysOnlineIds, ...participants.map(({ id }) => id)])
+  const onlineIds = new Set([...alwaysOnlineIds, ...jamStore.state.onlineParticipantIds])
 
   return [...onlineIds].filter(id => participantIds.has(id)).length
 })

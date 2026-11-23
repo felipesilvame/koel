@@ -10,9 +10,13 @@ use App\Jam\Services\JamInvitePreviewer;
 
 class ShowJamInviteImageController extends Controller
 {
-    public function __invoke(string $code, JamInvitePreviewer $previewer, JamInviteImageRenderer $renderer)
-    {
-        return response($renderer->render($previewer->preview($code)), headers: [
+    public function __invoke(
+        string $code,
+        JamInvitePreviewer $previewer,
+        JamInviteImageRenderer $renderer,
+        bool $isStatic = false,
+    ) {
+        return response($renderer->render($previewer->preview($code, $isStatic)), headers: [
             'Content-Type' => 'image/png',
             'Cache-Control' => 'public, max-age=3600',
         ]);

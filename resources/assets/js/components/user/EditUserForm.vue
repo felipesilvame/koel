@@ -28,6 +28,7 @@
         <template #help>{{ t('auth.fields.password_help') }}</template>
       </FormRow>
       <RolePicker v-model="data.role" />
+      <HookSlot :context="{ user, registerSave }" name="edit-user-form.fields" />
     </main>
 
     <footer>
@@ -50,6 +51,7 @@ import TextInput from '@/components/ui/form/TextInput.vue'
 import FormRow from '@/components/ui/form/FormRow.vue'
 import RolePicker from '@/components/user/RolePicker.vue'
 import PasswordField from '@/components/ui/form/PasswordField.vue'
+import HookSlot from '@/components/utils/HookSlot.vue'
 
 const props = defineProps<{ user: User }>()
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -57,6 +59,9 @@ const emit = defineEmits<{ (e: 'close'): void }>()
 const { user } = props
 
 const close = () => emit('close')
+
+const extraSaves: (() => Promise<unknown>)[] = []
+const registerSave = (save: () => Promise<unknown>) => extraSaves.push(save)
 
 const { data, loading, handleSubmit, maybeClose } = useForm<UpdateUserData>({
   initialValues: {
@@ -75,6 +80,7 @@ const { data, loading, handleSubmit, maybeClose } = useForm<UpdateUserData>({
     }
 
     await userStore.update(user, formattedData)
+    await Promise.all(extraSaves.map(save => save()))
   },
   onSuccess: close,
   onClose: close,

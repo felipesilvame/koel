@@ -28,6 +28,15 @@ describe('jamLeaveControls.vue', () => {
     expect(screen.getAllByRole('option').map(({ textContent }) => textContent?.trim())).toEqual(['Bea'])
   })
 
+  it('lets the host of a static Jam leave without ending it', async () => {
+    const { emitted } = h.render(Component, { props: { participants: [host], isHost: true, isStatic: true } })
+
+    await h.user.click(screen.getByRole('button', { name: 'Leave the Jam' }))
+
+    expect(emitted().leave).toEqual([[]])
+    expect(screen.queryByRole('button', { name: 'End for everyone' })).toBeNull()
+  })
+
   it('lets a guest leave', async () => {
     const { emitted } = h.render(Component, { props: { participants: [host], isHost: false } })
 

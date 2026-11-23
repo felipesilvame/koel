@@ -34,6 +34,12 @@ describe('resolveAnonymousGuestLayout', () => {
     expect(resolveAnonymousGuestLayout('auth', homeRoute)).toBe('auth')
   })
 
+  it('offers to join as a guest from the link of a static Jam', () => {
+    expect(resolveAnonymousGuestLayout('auth', { name: 'jam.static', path: '/jam/s/:code', screen: 'Jam' })).toBe(
+      ANONYMOUS_GUEST_LAYOUT,
+    )
+  })
+
   it('lets someone with a token of their own sign in as usual from an invite link', () => {
     authService.setApiToken('a-users-token')
 

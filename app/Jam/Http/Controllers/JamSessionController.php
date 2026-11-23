@@ -30,14 +30,14 @@ class JamSessionController extends Controller
 
     public function update(JamSession $session, JamSessionSettingsRequest $request)
     {
-        $this->authorize('manage', $session);
+        $this->authorize('configure', $session);
 
         return JamSessionResource::make($this->sessionService->updateSettings($session, $request->toSettings()));
     }
 
     public function destroy(JamSession $session)
     {
-        $this->authorize('manage', $session);
+        $this->authorize('close', $session);
 
         $this->sessionService->closeSession($session);
 

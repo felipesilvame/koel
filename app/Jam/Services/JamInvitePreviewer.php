@@ -6,6 +6,7 @@ namespace App\Jam\Services;
 
 use App\Jam\Models\JamSession;
 use App\Jam\Repositories\JamSessionRepository;
+use App\Jam\Values\JamInviteLink;
 use App\Jam\Values\JamInvitePreview;
 use App\Models\Song;
 use App\Repositories\SongRepository;
@@ -18,28 +19,39 @@ class JamInvitePreviewer
         private readonly SongRepository $songRepository,
     ) {}
 
-    public function preview(string $code): JamInvitePreview
+    /**
+     * @param bool $isStaticLink Whether the link is a static Jam's, which tells apart the links of no known Jam
+     */
+    public function preview(string $code, bool $isStaticLink = false): JamInvitePreview
     {
-        $code = strtoupper($code);
         $session = $this->sessionRepository->findActiveByCode($code);
+        $link = JamInviteLink::make($code, isStatic: $session ? $session->isStatic() : $isStaticLink);
         $headline = $session ? self::headlineFor($session) : 'Join a Jam!';
-        $coverFileName = $session ? $this->findPlayingSong($session)?->album?->cover : null;
+        $coverFileName = $session ? $this->findCover($session) : null;
+        $bannerFileName = $session?->staticJam?->og_image;
 
         return JamInvitePreview::make(
-            code: $code,
+            code: $link->code,
             headline: $headline,
             hostName: $session?->host->name,
             coverFileName: $coverFileName ?: null,
-            title: sprintf('%s Listen together live and in sync on %s', $headline, koel_branding('name')),
-            description: self::describe($session, $code),
-            imageUrl: route('jam.preview-image', [
-                'code' => $code,
-                'v' => substr(md5($headline . $coverFileName), 0, 8),
-            ]),
-            imageAlt: sprintf('%s Join with code %s', $headline, $code),
-            pageUrl: route('jam.join', ['code' => $code]),
-            joinUrl: client_url("jam/join/$code"),
+            bannerFileName: $bannerFileName,
+            title: $session?->staticJam->name ?? sprintf(
+                '%s Listen together live and in sync on %s',
+                $headline,
+                koel_branding('name'),
+            ),
+            description: $session?->staticJam?->description ?: self::describe($session, $link->code),
+            imageUrl: $link->imageUrl(version: substr(md5($headline . $coverFileName . $bannerFileName), 0, 8)),
+            imageAlt: sprintf('%s Join with code %s', $headline, $link->code),
+            pageUrl: $link->pageUrl(),
+            joinUrl: $link->joinUrl(),
         );
+    }
+
+    private function findCover(JamSession $session): ?string
+    {
+        return $session->staticJam?->logo ?: $this->findPlayingSong($session)?->album?->cover;
     }
 
     private function findPlayingSong(JamSession $session): ?Song
@@ -52,6 +64,10 @@ class JamInvitePreviewer
 
     private static function headlineFor(JamSession $session): string
     {
+        if ($session->isStatic()) {
+            return sprintf('Join %s!', $session->name);
+        }
+
         $endsWithJam = str($session->name)->lower()->trim()->endsWith('jam');
 
         return sprintf($endsWithJam ? 'Join %s!' : 'Join %s Jam!', $session->name);

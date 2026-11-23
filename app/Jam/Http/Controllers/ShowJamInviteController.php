@@ -24,8 +24,9 @@ class ShowJamInviteController extends Controller
         IndexController $index,
         ProxyAuthService $proxyAuthService,
         AuthenticationService $auth,
+        bool $isStatic = false,
     ) {
-        $preview = $previewer->preview($code);
+        $preview = $previewer->preview($code, $isStatic);
 
         if (config('koel.clean_urls.enabled')) {
             return $index($request, $proxyAuthService, $auth)->with('preview', $preview);

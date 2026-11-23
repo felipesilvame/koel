@@ -1,3 +1,4 @@
+import { RadioTowerIcon } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import { t } from '@/i18n'
 import type { Route } from '@/router'
@@ -9,14 +10,17 @@ import { defineAsyncComponent } from '@/utils/helpers'
 import { anonymousGuestSession } from '@/jam/services/anonymousGuestSession'
 import { jamPlayback, useJamPlaybackCommands } from '@/jam/services/jamPlayback'
 import { anonymousGuestPlaybackCommands, jamPlaybackCommands, jamSession } from '@/jam/services/jamSession'
+import { roomTheme } from '@/jam/services/roomTheme'
 import { anonymousGuestStore } from '@/jam/stores/anonymousGuestStore'
 import { jamStore } from '@/jam/stores/jamStore'
+import { staticJamStore } from '@/jam/stores/staticJamStore'
 import { resolveAnonymousGuestLayout } from '@/jam/utils/anonymousGuestLayout'
-import { JAM_CODE_PATTERN } from '@/jam/utils/inviteLink'
+import { JAM_CODE_PATTERN, STATIC_JAM_CODE_PATTERN } from '@/jam/utils/inviteLink'
 import { scopeEndpointToJam } from '@/jam/utils/jamScopedEndpoint'
 
 import type { SideSheetExtraTab } from '@/components/layout/main-wrapper/side-sheet/SideSheet.vue'
 import type { PreferenceRow } from '@/components/profile-preferences/PreferencesForm.vue'
+import type { ProfileTab, SettingsTab } from '@/components/screens/SettingsScreen.vue'
 
 import AnonymousGuestJoinLink from '@/jam/components/anonymous-guest/AnonymousGuestJoinLink.vue'
 import AnonymousGuestLayout from '@/jam/components/anonymous-guest/AnonymousGuestLayout.vue'
@@ -27,6 +31,9 @@ import JamTabIcon from '@/jam/components/JamTabIcon.vue'
 
 const JamScreen = defineAsyncComponent(() => import('@/jam/components/JamScreen.vue'))
 const JamSidePanel = defineAsyncComponent(() => import('@/jam/components/JamSidePanel.vue'))
+const StaticJamAdminPanel = defineAsyncComponent(() => import('@/jam/components/static/StaticJamAdminPanel.vue'))
+const StaticJamManager = defineAsyncComponent(() => import('@/jam/components/static/StaticJamManager.vue'))
+const StaticJamQuotaFields = defineAsyncComponent(() => import('@/jam/components/static/StaticJamQuotaFields.vue'))
 
 /** The preferences that mean something to someone who only listens. */
 const ANONYMOUS_GUEST_PREFERENCES = [
@@ -58,6 +65,15 @@ const jamRoutes: Route[] = [
     title: () => t('features.jam.join.title'),
     constraints: {
       code: JAM_CODE_PATTERN,
+    },
+  },
+  {
+    name: 'jam.static',
+    path: '/jam/s/:code',
+    screen: 'Jam',
+    title: () => t('features.jam.join.title'),
+    constraints: {
+      code: STATIC_JAM_CODE_PATTERN,
     },
   },
 ]
@@ -144,7 +160,10 @@ const registerAnonymousGuests = () => {
       return intercepted
     }
 
-    anonymousGuestStore.savePreferences(preferenceStore.state)
+    anonymousGuestStore.savePreferences({
+      ...preferenceStore.state,
+      theme: roomTheme.personalThemeId ?? preferenceStore.state.theme,
+    })
 
     return true
   })
@@ -158,8 +177,47 @@ const registerAnonymousGuests = () => {
   )
 }
 
+/**
+ * Users manage their static Jams in their account settings once an admin lets them have any, or for as long as
+ * they still have one. Admins manage everyone's, and who may have them, in the server settings.
+ */
+const registerStaticJams = () => {
+  addFilter<ProfileTab[]>(Filter.ACCOUNT_SETTINGS_TABS, tabs =>
+    staticJamStore.canManage
+      ? [
+          ...tabs,
+          {
+            id: 'static-jams',
+            label: t('features.jam.static.title'),
+            icon: RadioTowerIcon,
+            component: StaticJamManager,
+          },
+        ]
+      : tabs,
+  )
+
+  addFilter<SettingsTab[]>(Filter.SERVER_SETTINGS_TABS, tabs =>
+    staticJamStore.isAdmin
+      ? [
+          ...tabs,
+          {
+            id: 'all-static-jams',
+            label: t('features.jam.static.admin_title'),
+            icon: RadioTowerIcon,
+            component: StaticJamAdminPanel,
+          },
+        ]
+      : tabs,
+  )
+
+  addToHookSlot('edit-user-form.fields', StaticJamQuotaFields)
+
+  roomTheme.follow()
+}
+
 export const registerJam = () => {
   registerNavigation()
   registerPlaybackInterception()
   registerAnonymousGuests()
+  registerStaticJams()
 }

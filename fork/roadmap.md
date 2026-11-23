@@ -68,6 +68,14 @@ Status on the production server as of 2026-11-21. `[x]` means done, `[ ]` means 
 - [x] Scope what guests can reach to the Jam: its queue, its songs' artists and albums, signed streams, the presence channel, and the host's public radio stations.
 - [x] Let the host remove a guest, or turn anonymous guests off for the Jam.
 
+### 3.2c Static Jams
+
+- [x] Add the `static_jams` table, `jam_sessions.static_jam_id`, and the `can_create_static_jams` and `max_static_jams` columns of `users`. *(Written 2026-11-22, not yet run on the server.)*
+- [x] Build the API: users manage their own static Jams within their limit (`api/jam/static`), admins manage everyone's, list them all (`api/jam/admin/static`) and decide who may have them (`api/jam/admin/users/{user}/static-quota`).
+- [x] Keep rooms open without their host: stand by or play on while empty, pick up for the next listener, and give hosting back to the owner.
+- [x] Drop listeners who vanished without leaving, whenever someone comes by the room.
+- [x] Serve link previews with the room's own name, description and image from `/jam/s/{code}`.
+
 ### 3.3 Broadcast events
 
 - [x] Add the events `JamPlaybackSynced`, `JamQueueUpdated`, `JamSessionUpdated` (planned as `JamSettingsChanged`; it also carries host and membership changes) and `JamSessionClosed`.
@@ -97,6 +105,8 @@ Status on the production server as of 2026-11-21. `[x]` means done, `[ ]` means 
 - [x] Leave the Jam when the page closes (a `keepalive` request on `pagehide`). When the host closes it, the Jam ends for everyone, after the browser's confirmation prompt.
 - [x] Let guests without control pause or skip for themselves. They stop following the Jam, the indicator turns gray ("Not live"), and clicking it syncs them again.
 - [x] Give anonymous guests a limited interface: a join form on the login screen and on invite links, the Jam, a read-only queue, radio, the visualizer, the side sheet's panels, local preferences, and a player that only pauses (listening on their own) or plays (catching up with the Jam).
+
+- [x] Static Jams: a manager in the account settings and on the Jam screen, a panel for admins in the server settings, the permission and limit in the user editor, the room's branding in the Jam screen, the side panel and the guests' screens, and a room theme that is put back on leaving.
 
 ### 4.3 Visual redesign
 

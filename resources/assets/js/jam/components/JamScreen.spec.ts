@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/vue'
 import { describe, expect, it } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
-import { makeJamSession } from '@/jam/__tests__/fixtures'
+import { makeJamRoom, makeJamSession } from '@/jam/__tests__/fixtures'
 import { registerJam } from '@/jam/registerJam'
 import { jamSession } from '@/jam/services/jamSession'
 import { jamStore } from '@/jam/stores/jamStore'
@@ -29,6 +29,29 @@ describe('jamScreen.vue', () => {
     h.render(Component)
 
     await waitFor(() => expect(joinMock).toHaveBeenCalledWith('ABC234'))
+  })
+
+  it('joins right away from the link of a static Jam', async () => {
+    const joinMock = h.mock(jamSession, 'join')
+
+    h.visit('/jam/s/Synthwave-FM')
+    h.render(Component)
+
+    await waitFor(() => expect(joinMock).toHaveBeenCalledWith('synthwave-fm'))
+  })
+
+  it("wears a static Jam's branding", () => {
+    jamStore.state.session = makeJamSession({
+      code: 'synthwave-fm',
+      name: 'Midnight Radio',
+      static_jam: makeJamRoom({ description: 'Join anytime.', logo: 'https://example.com/logo.webp' }),
+    })
+
+    h.visit('/jam/s/synthwave-fm')
+    h.render(Component)
+
+    screen.getByText('Join anytime.')
+    expect(screen.getByTestId('room-logo').getAttribute('src')).toBe('https://example.com/logo.webp')
   })
 
   it('does not drop the current Jam for an invite link', async () => {

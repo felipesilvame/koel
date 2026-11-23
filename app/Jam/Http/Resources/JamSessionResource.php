@@ -29,6 +29,7 @@ class JamSessionResource extends JsonResource
         'participants' => [
             '*' => JamParticipantResource::JSON_STRUCTURE,
         ],
+        'static_jam',
         'created_at',
     ];
 
@@ -58,6 +59,7 @@ class JamSessionResource extends JsonResource
                     $participant,
                     $this->session->roleOf($participant),
                 )),
+            'static_jam' => $this->session->staticJam ? JamRoomResource::make($this->session->staticJam) : null,
             'created_at' => $this->session->created_at,
         ];
     }

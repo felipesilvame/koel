@@ -1,6 +1,8 @@
 import { fireEvent, screen, waitFor } from '@testing-library/vue'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
+import { defineComponent } from 'vue'
 import { createHarness } from '@/__tests__/TestHarness'
+import { addToHookSlot, removeFilter } from '@/hooks'
 import { userStore } from '@/stores/userStore'
 import Component from './EditUserForm.vue'
 
@@ -26,6 +28,27 @@ describe('editUserForm.vue', () => {
       user,
     }
   }
+
+  it('saves what hooks add to the form along with the user', async () => {
+    const save = vi.fn()
+    const extraFields = defineComponent({
+      props: ['user', 'registerSave'],
+      setup: props => {
+        props.registerSave(save)
+        return () => null
+      },
+    })
+    const handle = addToHookSlot('edit-user-form.fields', extraFields)
+    h.mock(userStore, 'update')
+
+    renderComponent()
+    expect(save).not.toHaveBeenCalled()
+
+    await h.user.click(screen.getByRole('button', { name: 'Update' }))
+
+    await waitFor(() => expect(save).toHaveBeenCalledOnce())
+    removeFilter(handle)
+  })
 
   it('edits a user', async () => {
     const updateMock = h.mock(userStore, 'update')

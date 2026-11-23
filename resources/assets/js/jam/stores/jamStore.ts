@@ -41,6 +41,11 @@ export const jamStore = {
     return this.state.session?.host_id === userStore.current?.id
   },
 
+  /** Whether this is the room of a static Jam, which stays open when its host leaves. */
+  get isStatic() {
+    return Boolean(this.state.session?.static_jam)
+  },
+
   /** Anonymous guests only listen, whatever the host lets signed-in guests do. */
   get isAnonymousGuest() {
     return anonymousGuestStore.active

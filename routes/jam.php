@@ -3,11 +3,13 @@
 use App\Helpers\Uuid;
 use App\Jam\Http\Controllers\AuthorizeJamChannelController;
 use App\Jam\Http\Controllers\ControlJamPlaybackController;
+use App\Jam\Http\Controllers\FetchAllStaticJamsController;
 use App\Jam\Http\Controllers\FetchAnonymousGuestProfileController;
 use App\Jam\Http\Controllers\FetchCurrentJamSessionController;
 use App\Jam\Http\Controllers\FetchJamServerTimeController;
 use App\Jam\Http\Controllers\FetchJamSongPlayUrlController;
 use App\Jam\Http\Controllers\FetchJamSyncController;
+use App\Jam\Http\Controllers\FetchStaticJamPreviewController;
 use App\Jam\Http\Controllers\JamAlbumController;
 use App\Jam\Http\Controllers\JamArtistController;
 use App\Jam\Http\Controllers\JamQueueController;
@@ -18,15 +20,28 @@ use App\Jam\Http\Controllers\JoinJamSessionController;
 use App\Jam\Http\Controllers\LeaveJamSessionController;
 use App\Jam\Http\Controllers\RemoveJamAnonymousGuestController;
 use App\Jam\Http\Controllers\RemoveJamParticipantController;
+use App\Jam\Http\Controllers\StaticJamController;
+use App\Jam\Http\Controllers\StaticJamQuotaController;
 use App\Jam\Models\AnonymousGuest;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('jam')->group(static function (): void {
     Route::post('guests', JoinJamAsAnonymousGuestController::class)->middleware('throttle:10,1');
+    Route::get('static/{staticJam}/preview', FetchStaticJamPreviewController::class)->middleware('throttle:60,1');
 
     Route::middleware('auth')->group(static function (): void {
         Route::post('join', JoinJamSessionController::class);
         Route::post('/', [JamSessionController::class, 'store']);
+
+        Route::apiResource('static', StaticJamController::class)
+            ->parameter('static', 'staticJam')
+            ->names('jam.static-jams');
+
+        Route::prefix('admin')->group(static function (): void {
+            Route::get('static', FetchAllStaticJamsController::class);
+            Route::get('users/{user}/static-quota', [StaticJamQuotaController::class, 'show']);
+            Route::patch('users/{user}/static-quota', [StaticJamQuotaController::class, 'update']);
+        });
 
         Route::prefix('{session}')
             ->where(['session' => Uuid::REGEX])

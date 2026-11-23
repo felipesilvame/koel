@@ -14,6 +14,7 @@ use Illuminate\Container\Attributes\Config;
 class AnonymousGuestService
 {
     public function __construct(
+        private readonly StaticJamRoomKeeper $roomKeeper,
         #[Config('app.name')]
         private readonly string $tokenName,
     ) {}
@@ -30,6 +31,7 @@ class AnonymousGuestService
 
         $token = $guest->createToken($this->tokenName, [AnonymousGuest::TOKEN_ABILITY]);
 
+        $this->roomKeeper->welcome($session, $guest);
         self::announceChanges($session);
 
         return AnonymousGuestAccess::make(guest: $guest, plainTextToken: $token->plainTextToken);
@@ -40,6 +42,7 @@ class AnonymousGuestService
         $session = $guest->session;
 
         self::forget($guest);
+        $this->roomKeeper->standByIfEmpty($session);
         self::announceChanges($session);
     }
 

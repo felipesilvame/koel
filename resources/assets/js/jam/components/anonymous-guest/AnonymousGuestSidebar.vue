@@ -14,7 +14,7 @@
     </section>
 
     <section class="p-6 flex items-center gap-3">
-      <img :alt="brandName" :src="logo" class="size-8 object-contain" />
+      <img :alt="brandName" :src="roomLogo ?? logo" class="size-8 object-contain" />
       <span class="text-k-fg-70 overflow-hidden text-ellipsis whitespace-nowrap">{{ sessionName }}</span>
     </section>
 
@@ -94,6 +94,7 @@ const mobileShowing = ref(false)
 const usesRadio = computed(() => commonStore.state.uses_radio)
 const screen = computed(() => toAnonymousGuestScreen(getCurrentScreen(), usesRadio.value))
 const sessionName = computed(() => jamStore.state.session?.name ?? 'Jam')
+const roomLogo = computed(() => jamStore.state.session?.static_jam?.logo)
 
 const leave = async () => {
   if (!(await showConfirmDialog(t('features.jam.leave.confirm')))) {

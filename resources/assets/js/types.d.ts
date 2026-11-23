@@ -684,6 +684,7 @@ interface HookSlotNames {
   'profile-tab.footer': true
   'footer.extra-controls': true
   'app.layout': true
+  'edit-user-form.fields': true
 }
 
 declare type HookSlotName = keyof HookSlotNames
