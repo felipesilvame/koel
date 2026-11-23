@@ -10,7 +10,7 @@ This fork extends Koel with three things:
 
 1. A custom frontend.
 2. **Jam**: real-time collaborative listening rooms. Several users signed in to this instance play music in sync and manage a shared queue, with low latency.
-3. **Audio Features**: native acoustic enrichment of the library. The data comes from the offline Anna's Archive dataset (`annas_archive_spotify_2025_07_metadata`), used together with Lidarr.
+3. **Audio Features**: native acoustic enrichment of the library. A background worker measures the songs. The offline Anna's Archive dataset (`annas_archive_spotify_2025_07_metadata`), which was to provide the data, is not available.
 
 ## 2. Functional requirements
 
@@ -32,11 +32,12 @@ This fork extends Koel with three things:
 
 ### 2.2 Audio Features
 
-- **FR-AF-01 Acoustic schema.** Each track can have one row of acoustic metrics in `song_audio_features`, one-to-one with `songs`. The row holds `spotify_id`, `isrc`, `danceability`, `energy`, `valence`, `tempo` (BPM), `acousticness`, `instrumentalness`, `liveness`, `speechiness`, `loudness`, `key` and `mode`.
-- **FR-AF-02 Read tags during scans.** `koel:scan` reads the standard tags (`TBPM`/`BPM`, `TKEY`/`INITIALKEY`). It also reads custom frames written into the audio files beforehand, such as `SPOTIFY_ENERGY`, `SPOTIFY_DANCEABILITY` and `SPOTIFY_VALENCE`.
-- **FR-AF-03 Offline batch sync.** An Artisan command, `koel:sync-audio-features`, matches the songs already in Koel against a SQLite 3 index built from Anna's Archive. It matches on **ISRC** first, then falls back to normalized `artist + title + duration`.
+- **FR-AF-01 Acoustic schema.** Each track can have one row of acoustic metrics in `song_audio_features`, one-to-one with `songs`. The row holds its `source`, when it was analyzed, `danceability`, `energy`, `valence`, `tempo` (BPM), `acousticness`, `instrumentalness`, `liveness`, `speechiness`, `loudness`, `key` and `mode`.
+- **FR-AF-02 Read tags during scans.** *(On hold with the dataset.)* `koel:scan` reads the standard tags (`TBPM`/`BPM`, `TKEY`/`INITIALKEY`). It also reads custom frames written into the audio files beforehand, such as `SPOTIFY_ENERGY`, `SPOTIFY_DANCEABILITY` and `SPOTIFY_VALENCE`.
+- **FR-AF-03 Offline batch sync.** *(On hold with the dataset.)* An Artisan command, `koel:sync-audio-features`, matches the songs already in Koel against a SQLite 3 index built from Anna's Archive. It matches on **ISRC** first, then falls back to normalized `artist + title + duration`.
 - **FR-AF-04 Acoustic smart playlists.** Smart playlist rules support numeric operators (`is greater than`, `is less than`, `is between`) on `energy`, `danceability`, `valence`, `tempo` and `acousticness`. Koel's rule engine already has these operators (`App\Enums\SmartPlaylistOperator`), so only the new fields need adding.
 - **FR-AF-05 Show it in the UI.** The song details panel shows BPM, musical key (key and mode), and bars or badges for energy and mood (valence).
+- **FR-AF-06 Local analysis.** A queue worker of its own measures songs without metrics from their audio files, as they are added and after each scan, without delaying Koel's other jobs. Listeners see the result without reloading, and whether an analysis is under way or failed. Admins can have a song analyzed again.
 
 ### 2.3 Interface customization
 

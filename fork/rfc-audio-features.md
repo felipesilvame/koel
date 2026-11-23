@@ -1,5 +1,7 @@
 # RFC: Integrating Spotify Audio Features into Koel
 
+> **Status, 2026-11-23.** The dump is not available, so a local worker measures the songs instead (see [AGENTS.md](AGENTS.md), section 4, and the [backlog story](<../docs/features_backlog/01 - Audio analysis worker.md>)). The schema, smart playlists, API and UI are built. The table has no `spotify_id`, `isrc` or `match_method`, and the ETL, the tags and `koel:sync-audio-features` are on hold. What follows is the original proposal.
+
 ## 1. Context and background
 
 This RFC summarizes our investigation into a native **Audio Features** integration for Koel (Laravel + Vue). It uses the **Anna's Archive Spotify metadata dump** (`annas_archive_spotify_2025_07_metadata`) alongside Lidarr, which manages the library.

@@ -31,23 +31,29 @@ Status on the production server as of 2026-11-21. `[x]` means done, `[ ]` means 
 
 ### 2.1 Python ETL (preparing the dataset)
 
+On hold: the dump is not available, and the local worker (2.3) covers the whole library without it.
+
 - [ ] Decompress and join `spotify_clean.sqlite3.zst` and `spotify_clean_audio_features.sqlite3.zst`. `zstd` and `python3` are installed.
 - [ ] Build a compact `spotify_lookup.sqlite3`, indexed on `isrc` and on `(normalized_artist, normalized_title, duration_ms)`.
 - [ ] *(Optional)* Write a Python CLI that embeds `TXXX`/Vorbis tags directly into the FLAC and MP3 files. It needs `mutagen`, which is not installed yet.
 
 ### 2.2 Schema and models (`app/AudioFeatures`)
 
-- [ ] Add a `create_song_audio_features_table` migration and a `SongAudioFeature` model.
-- [ ] Add a `HasAudioFeatures` trait to `App\Models\Song`, and an API endpoint that returns a song's features.
+- [x] Add a `create_song_audio_features_table` migration and a `SongAudioFeature` model, plus `audio_feature_analyses` for the worker's progress. *(Written 2026-11-23, not yet run on the server.)*
+- [x] Add a `HasAudioFeatures` trait to `App\Models\Song`, and an API endpoint that returns a song's features.
 
 ### 2.3 Ingestion and sync
 
-- [ ] Read the acoustic tags during `koel:scan`. Tag parsing lives in `App\Values\Scanning\ScanInformation::fromGetId3Info()`.
-- [ ] Write `php artisan koel:sync-audio-features`, with batched upserts.
+- [x] Write the analyzer (`scripts/analyze_track.py`, Essentia), the script that provisions it, and the Supervisor program of its worker.
+- [x] Queue new songs, and the backlog after each scan. `koel:analyze-missing-features` does it on demand, and admins can re-analyze a song from the UI.
+- [x] Broadcast `SongAudioFeaturesAnalyzed` when an analysis ends.
+- [ ] Install the analyzer and its worker on the server, and analyze the library.
+- [ ] On hold with the dump: read the acoustic tags during `koel:scan`. Tag parsing lives in `App\Values\Scanning\ScanInformation::fromGetId3Info()`.
+- [ ] On hold with the dump: write `php artisan koel:sync-audio-features`, with batched upserts.
 
 ### 2.4 Smart playlists
 
-- [ ] Register the numeric fields (`energy`, `danceability`, `valence`, `tempo`, `acousticness`) in `App\Enums\SmartPlaylistModel` and in the frontend's `config/smart-playlist/models.ts`.
+- [x] Register the numeric fields (`energy`, `danceability`, `valence`, `tempo`, `acousticness`) in `App\Enums\SmartPlaylistModel` and in the frontend's `config/smart-playlist/models.ts`.
 
 ## Phase 3: Real-time backend (Jam sessions)
 
@@ -85,8 +91,8 @@ Status on the production server as of 2026-11-21. `[x]` means done, `[ ]` means 
 
 ### 4.1 Audio Features UI
 
-- [ ] Add the acoustic fields to the smart playlist rule builder.
-- [ ] Show BPM, key/mode and mood/energy badges or meters in the song details panel. This would be a new tab in the side sheet, registered through `Filter.SIDE_SHEET_TABS` with `needsPlayingSong: true` (the hook the Jam tab added).
+- [x] Add the acoustic fields to the smart playlist rule builder.
+- [x] Show BPM, key/mode and mood/energy badges or meters in the song details panel. It's a tab in the side sheet, registered through `Filter.SIDE_SHEET_TABS` with `needsPlayingSong: true` (the hook the Jam tab added).
 
 ### 4.2 Jam UI and audio engine
 

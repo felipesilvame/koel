@@ -37,6 +37,7 @@ const initialState = {
   uses_podcasts: true,
   uses_radio: true,
   uses_ai: false,
+  uses_audio_features: false,
   users: [] as User[],
   uses_you_tube: false,
   storage_driver: 'local',

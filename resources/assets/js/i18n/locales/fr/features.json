@@ -176,5 +176,40 @@
         "admin": "Les administrateurs peuvent toujours avoir des Jams permanentes."
       }
     }
+  },
+  "audio_features": {
+    "title": "Caractéristiques audio",
+    "analyzing": "Analyse du spectre audio…",
+    "analyze": "Analyser l'audio",
+    "reanalyze": "Réanalyser l'audio",
+    "failed": "Ce morceau n'a pas pu être analysé.",
+    "none": "Ce morceau n'a pas encore été analysé.",
+    "not_detected": "Non détecté",
+    "sources": {
+      "annas_archive": "Anna's Archive",
+      "local_worker": "Analyse locale",
+      "manual": "Manuel"
+    },
+    "metrics": {
+      "tempo": "Tempo",
+      "key": "Tonalité",
+      "loudness": "Intensité sonore",
+      "energy": "Énergie",
+      "danceability": "Dansabilité",
+      "valence": "Valence (humeur)",
+      "acousticness": "Acoustique",
+      "instrumentalness": "Instrumental",
+      "liveness": "En public",
+      "speechiness": "Parole"
+    },
+    "values": {
+      "bpm": "{value} BPM",
+      "lufs": "{value} LUFS"
+    },
+    "keys": {
+      "major": "{note} majeur",
+      "minor": "{note} mineur"
+    },
+    "notes": "Do Do♯ Ré Mi♭ Mi Fa Fa♯ Sol La♭ La Si♭ Si"
   }
 }

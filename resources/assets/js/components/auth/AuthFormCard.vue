@@ -5,7 +5,7 @@
     @submit.prevent="$emit('submit')"
   >
     <div class="text-center mb-8 -mt-44">
-      <img :alt="t('common.logo')" class="inline-block" :src="logo" width="156" />
+      <img :alt="t('common.logo')" class="inline-block max-h-32 object-contain" :src="customLogo || logo" width="156" />
     </div>
 
     <slot />
@@ -16,7 +16,7 @@
 import { t } from '@/i18n'
 import { useBranding } from '@/composables/useBranding'
 
-withDefaults(defineProps<{ failed?: boolean }>(), { failed: false })
+withDefaults(defineProps<{ failed?: boolean; customLogo?: string | null }>(), { failed: false, customLogo: null })
 defineEmits<{ (e: 'submit'): void }>()
 
 const { logo } = useBranding()

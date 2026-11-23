@@ -3,7 +3,7 @@
 This fork of [Koel](https://github.com/koel/koel) adds two modules on top of upstream:
 
 - **Jam**: real-time listening sessions where several users play music in sync.
-- **Audio Features**: acoustic metrics for every track (BPM, key, energy, valence and more). They are imported offline from the Anna's Archive Spotify metadata dump, and used in smart playlists and the UI.
+- **Audio Features**: acoustic metrics for every track (BPM, key, energy, valence and more). A background worker measures them from the audio files, and they are used in smart playlists and the UI.
 
 The fork also plans its own visual identity for the web UI.
 

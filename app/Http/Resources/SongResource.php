@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\AudioFeatures\Http\Resources\SongAudioFeaturesResource;
 use App\Facades\License;
 use App\Models\Song;
 use App\Models\User;
@@ -134,6 +135,7 @@ class SongResource extends JsonResource
             'mbid' => $this->when($musicBrainzEnabled && !$embedding, $this->song->mbid),
             'loudness' => $this->when($isPlus, fn () => $this->song->analysis?->loudness),
             'true_peak' => $this->when($isPlus, fn () => $this->song->analysis?->true_peak),
+            SongAudioFeaturesResource::mergeIntoSongWhenLoaded($this->song),
             $this->mergeWhen($embedding, fn (): array => $this->resolveEmbedPlaybackAttributes($request)),
         ];
 

@@ -1,0 +1,6 @@
+604dbd73c8552c4762b2e652ef69a45a46218c42c5fb3c292b16fd7940c2ca7f  audio-event-recognition/yamnet/audioset-yamnet-1.pb
+beb5eeb0909266eeb78b8d6bb1323b10829cf2fe55e3c01a13fa1846fa98b371  classification-heads/deam/deam-msd-musicnn-2.pb
+96a48d403f52fe9047214437fe396dd2f46699da765c911cd6dfbd456a20f733  classification-heads/mood_acoustic/mood_acoustic-discogs-effnet-1.pb
+c8033548e17c292874265db62e82a051247768d10375a35a769e7bf695f16acf  classification-heads/voice_instrumental/voice_instrumental-discogs-effnet-1.pb
+58a577a603669b922589179bd85ae06031fe642ffcc0ee873d2d79fbfc0ff8e5  feature-extractors/discogs-effnet/discogs-effnet-bs1-1.pb
+cdea0722bcee7f731286843f2233e3aa69887bb5c3e2dce011eff55f38d04f3e  feature-extractors/musicnn/msd-musicnn-1.pb

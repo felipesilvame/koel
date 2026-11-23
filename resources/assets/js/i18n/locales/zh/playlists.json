@@ -34,7 +34,9 @@
     "remove": "移除此规则",
     "units": {
       "days": "天",
-      "seconds": "秒"
+      "seconds": "秒",
+      "bpm": "BPM",
+      "ratio": "(0–1)"
     }
   },
   "folders": {

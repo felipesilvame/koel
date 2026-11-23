@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
 import { uploadService } from '@/services/uploadService'
 import { broadcastSubscriber } from '@/services/broadcastSubscriber'
+import { Action } from '@/config/hooks'
+import { addAction, removeAction } from '@/hooks'
 import { eventBus } from '@/utils/eventBus'
 
 vi.mock('pusher-js', () => ({
@@ -68,6 +70,16 @@ describe('broadcastSubscriber', () => {
 
     expect(emitMock.mock.calls.some(([event]) => event === 'NEW_VERSION_DEPLOYED')).toBe(announced)
     window.KOEL.build = null
+  })
+
+  it('lets modules subscribe to channels of their own', async () => {
+    const onSubscribed = vi.fn()
+    const handle = addAction(Action.BROADCASTS_SUBSCRIBED, onSubscribed)
+
+    await broadcastSubscriber.init('foo-id', echo)
+
+    expect(onSubscribed).toHaveBeenCalledWith(echo)
+    removeAction(handle)
   })
 
   it('listens to .song.uploaded event', () => {

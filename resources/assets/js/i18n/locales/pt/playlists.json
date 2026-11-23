@@ -34,7 +34,9 @@
     "remove": "Remover esta regra",
     "units": {
       "days": "dias",
-      "seconds": "segundos"
+      "seconds": "segundos",
+      "bpm": "BPM",
+      "ratio": "(0–1)"
     }
   },
   "folders": {

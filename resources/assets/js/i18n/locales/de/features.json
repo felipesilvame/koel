@@ -176,5 +176,40 @@
         "admin": "Admins dürfen immer feste Jams haben."
       }
     }
+  },
+  "audio_features": {
+    "title": "Audiomerkmale",
+    "analyzing": "Audiospektrum wird analysiert…",
+    "analyze": "Audio analysieren",
+    "reanalyze": "Audio erneut analysieren",
+    "failed": "Dieser Song konnte nicht analysiert werden.",
+    "none": "Dieser Song wurde noch nicht analysiert.",
+    "not_detected": "Nicht erkannt",
+    "sources": {
+      "annas_archive": "Anna's Archive",
+      "local_worker": "Lokale Analyse",
+      "manual": "Manuell"
+    },
+    "metrics": {
+      "tempo": "Tempo",
+      "key": "Tonart",
+      "loudness": "Lautheit",
+      "energy": "Energie",
+      "danceability": "Tanzbarkeit",
+      "valence": "Valenz (Stimmung)",
+      "acousticness": "Akustik",
+      "instrumentalness": "Instrumentalanteil",
+      "liveness": "Livecharakter",
+      "speechiness": "Sprachanteil"
+    },
+    "values": {
+      "bpm": "{value} BPM",
+      "lufs": "{value} LUFS"
+    },
+    "keys": {
+      "major": "{note}-Dur",
+      "minor": "{note}-Moll"
+    },
+    "notes": "C Cis D Es E F Fis G As A B H"
   }
 }

@@ -67,12 +67,17 @@ const allExamples: MessageKey[] = [
 ]
 
 const podcastExamples: MessageKey[] = ['ai.samples.podcast_latest', 'ai.samples.podcast_continue']
+const audioFeatureExamples: MessageKey[] = ['ai.samples.energetic_playlist']
 
 const DURATION = 500
 const COUNT = 3
 
 const pickRandom = () =>
-  [...allExamples, ...(commonStore.state.uses_podcasts ? podcastExamples : [])]
+  [
+    ...allExamples,
+    ...(commonStore.state.uses_podcasts ? podcastExamples : []),
+    ...(commonStore.state.uses_audio_features ? audioFeatureExamples : []),
+  ]
     .sort(() => Math.random() - 0.5)
     .slice(0, COUNT)
     .map(key => t(key))

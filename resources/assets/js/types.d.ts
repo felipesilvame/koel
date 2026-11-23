@@ -356,9 +356,11 @@ interface SmartPlaylistModel {
     | 'interactions.last_played_at'
     | 'genre'
     | 'year'
+    | `audio_features.${'energy' | 'danceability' | 'valence' | 'tempo' | 'acousticness'}`
   type: 'text' | 'number' | 'date'
   label: string
-  unit?: 'seconds' | 'days'
+  unit?: 'seconds' | 'days' | 'bpm' | 'ratio'
+  step?: 'any' // to accept fractions
 }
 
 interface SmartPlaylistOperator {

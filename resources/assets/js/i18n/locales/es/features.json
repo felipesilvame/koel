@@ -176,5 +176,40 @@
         "admin": "Los administradores siempre pueden tener Jams estáticas."
       }
     }
+  },
+  "audio_features": {
+    "title": "Características de audio",
+    "analyzing": "Analizando el espectro de audio…",
+    "analyze": "Analizar audio",
+    "reanalyze": "Reanalizar audio",
+    "failed": "No se pudo analizar esta canción.",
+    "none": "Esta canción aún no se ha analizado.",
+    "not_detected": "No detectado",
+    "sources": {
+      "annas_archive": "Anna's Archive",
+      "local_worker": "Análisis local",
+      "manual": "Manual"
+    },
+    "metrics": {
+      "tempo": "Tempo",
+      "key": "Tonalidad",
+      "loudness": "Sonoridad",
+      "energy": "Energía",
+      "danceability": "Bailabilidad",
+      "valence": "Valencia (estado de ánimo)",
+      "acousticness": "Acústica",
+      "instrumentalness": "Instrumentalidad",
+      "liveness": "En vivo",
+      "speechiness": "Voz hablada"
+    },
+    "values": {
+      "bpm": "{value} BPM",
+      "lufs": "{value} LUFS"
+    },
+    "keys": {
+      "major": "{note} mayor",
+      "minor": "{note} menor"
+    },
+    "notes": "Do Do♯ Re Mi♭ Mi Fa Fa♯ Sol La♭ La Si♭ Si"
   }
 }

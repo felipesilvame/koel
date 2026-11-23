@@ -303,7 +303,7 @@ export async function setAppLocale(locale: SupportedLocale): Promise<void> {
 - [x] **3.3 Settings, Upload & User Management:** Refactor `UploadView`, `SettingsView` (media path/scan), and Admin `UsersView` (`settings.json`).
 
 ### Phase 4: Custom Fork Modules (Week 5)
-- [ ] **4.1 Audio Features Integration:** Refactor acoustic metric labels, source badges (*Anna's Archive* vs. *Local Analysis*), and Smart Playlist acoustic filter names (`features.json`).
+- [x] **4.1 Audio Features Integration:** Refactor acoustic metric labels, source badges (*Anna's Archive* vs. *Local Analysis*), and Smart Playlist acoustic filter names (`features.json`).
 - [x] **4.2 Real-Time "Jam" Sessions:** Refactor `JamDrawer`, participant counters (using `vue-i18n` pluralization), invite link toasts, and sync status indicators (`features.json`).
 
 ### Phase 5: Quality Assurance, Linting & Tooling (Week 6)

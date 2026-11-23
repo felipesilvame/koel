@@ -101,6 +101,10 @@ Required when `STORAGE_DRIVER=webdav`.
 | `SCAN_LOG_MAX_FILES` | How many scan logs to keep under `storage/logs/`. A scan with nothing to report writes none. `0` keeps them all. | `30` |
 | `ANALYZE_AUDIO_ON_SCAN` <PlusBadge /> | Whether to analyze each song's loudness and waveform as soon as it's scanned or uploaded. The analysis runs as a queue job if a queue is configured. Requires FFmpeg. See [Volume Normalization & Waveforms](plus/volume-normalization). | `false` |
 | `AUDIO_ANALYSIS_QUEUE` <PlusBadge /> | The queue for the audio analysis jobs. Set it (e.g. to `analysis`) and run your workers with `php artisan queue:work --queue=default,analysis` so that uploads are always handled before the analysis. | _(empty: the default queue)_ |
+| `AUDIO_FEATURES_ENABLED` | Whether to analyze the acoustic features of songs (tempo, key, energy, danceability etc.) in the background. To set it up, run `sudo scripts/audio-features/install.sh` and start a worker with `php artisan queue:work --queue=audio-analysis --timeout=120`. | `false` |
+| `AUDIO_FEATURES_PYTHON_PATH` | The Python interpreter that has Essentia installed. | `/opt/koel-mir-venv/bin/python` |
+| `AUDIO_FEATURES_MODELS_PATH` | The directory of the models that the acoustic analysis uses. | `/opt/koel-mir-venv/models` |
+| `AUDIO_FEATURES_QUEUE` | The queue for the acoustic analysis jobs. | `audio-analysis` |
 
 ## Streaming & Transcoding
 

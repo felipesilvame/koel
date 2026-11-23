@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { screen, waitFor } from '@testing-library/vue'
 import { createHarness } from '@/__tests__/TestHarness'
 import models from '@/config/smart-playlist/models'
+import { commonStore } from '@/stores/commonStore'
 import Component from './SmartPlaylistRule.vue'
 
 describe('smartPlaylistRule', () => {
@@ -11,6 +12,7 @@ describe('smartPlaylistRule', () => {
   const yearModel = models.find(m => m.name === 'year')!
   const lastPlayedModel = models.find(m => m.name === 'interactions.last_played_at')!
   const lengthModel = models.find(m => m.name === 'length')!
+  const energyModel = models.find(m => m.name === 'audio_features.energy')!
 
   const createRule = (overrides: Partial<SmartPlaylistRule> = {}): SmartPlaylistRule => ({
     id: crypto.randomUUID(),
@@ -42,6 +44,32 @@ describe('smartPlaylistRule', () => {
     await h.user.selectOptions(screen.getAllByRole('combobox')[1], screen.getByRole('option', { name: 'is between' }))
 
     expect(emitted().input.at(-1)).toEqual([expect.objectContaining({ operator: 'isBetween', value: ['', ''] })])
+  })
+
+  it.each([true, false])('offers audio features when they are used (%s)', used => {
+    commonStore.state.uses_audio_features = used
+
+    renderComponent()
+
+    expect(Boolean(screen.queryByRole('option', { name: 'Energy' }))).toBe(used)
+  })
+
+  it('keeps an audio feature rule when audio features are no longer used', () => {
+    commonStore.state.uses_audio_features = false
+
+    renderComponent(createRule({ model: energyModel, operator: 'isGreaterThan', value: [0.8] }))
+
+    screen.getByRole('option', { name: 'Energy' })
+    expect(screen.queryByRole('option', { name: 'Tempo' })).toBeNull()
+  })
+
+  it.each([
+    ['audio features', () => energyModel, 'any'],
+    ['years', () => yearModel, null],
+  ])('accepts fractions only where they make sense: %s', (_, getModel, step) => {
+    renderComponent(createRule({ model: getModel(), operator: 'is', value: [1] }))
+
+    expect(screen.getByRole('spinbutton').getAttribute('step')).toBe(step)
   })
 
   it('renders the model dropdown', () => {

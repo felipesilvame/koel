@@ -176,5 +176,40 @@
         "admin": "Admins can always have static Jams."
       }
     }
+  },
+  "audio_features": {
+    "title": "Audio Features",
+    "analyzing": "Analyzing audio spectrum…",
+    "analyze": "Analyze Audio",
+    "reanalyze": "Re-analyze Audio",
+    "failed": "This song couldn't be analyzed.",
+    "none": "This song hasn't been analyzed yet.",
+    "not_detected": "Not detected",
+    "sources": {
+      "annas_archive": "Anna's Archive",
+      "local_worker": "Local Analysis",
+      "manual": "Manual"
+    },
+    "metrics": {
+      "tempo": "Tempo",
+      "key": "Key",
+      "loudness": "Loudness",
+      "energy": "Energy",
+      "danceability": "Danceability",
+      "valence": "Valence (mood)",
+      "acousticness": "Acousticness",
+      "instrumentalness": "Instrumentalness",
+      "liveness": "Liveness",
+      "speechiness": "Speechiness"
+    },
+    "values": {
+      "bpm": "{value} BPM",
+      "lufs": "{value} LUFS"
+    },
+    "keys": {
+      "major": "{note} major",
+      "minor": "{note} minor"
+    },
+    "notes": "C C♯ D E♭ E F F♯ G A♭ A B♭ B"
   }
 }

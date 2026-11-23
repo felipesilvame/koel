@@ -43,7 +43,7 @@ class SongController extends Controller
     {
         $this->authorize('access', $song);
 
-        return SongResource::make($this->songRepository->getOne($song->id, $this->user));
+        return SongResource::make($this->songRepository->getOne($song->id, $this->user)->loadAudioFeaturesIfEnabled());
     }
 
     public function update(SongUpdateRequest $request)

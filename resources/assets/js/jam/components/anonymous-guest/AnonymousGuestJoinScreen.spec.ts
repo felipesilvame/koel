@@ -40,6 +40,22 @@ describe('anonymousGuestJoinScreen.vue', () => {
     expect(fetchMock).toHaveBeenCalledWith('synthwave-fm')
   })
 
+  it('shows the logo of the static Jam before joining it', async () => {
+    h.mock(staticJamApi, 'fetchPreview').mockResolvedValue({
+      code: 'synthwave-fm',
+      name: 'Midnight Radio',
+      description: 'Join anytime.',
+      logo: 'https://cdn.test/midnight-radio.png',
+      allow_anonymous_guests: true,
+    })
+
+    h.visit('/jam/s/Synthwave-FM')
+    h.render(Component)
+
+    await screen.findByRole('heading', { name: 'Midnight Radio' })
+    expect(screen.getByRole('img', { name: 'Logo' }).getAttribute('src')).toBe('https://cdn.test/midnight-radio.png')
+  })
+
   it('comes back to the invite link after logging in instead', async () => {
     const redirectMock = h.mock(authService, 'setRedirect')
     const goMock = h.mock(Router, 'go')

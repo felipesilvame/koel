@@ -1,10 +1,14 @@
 <template>
-  <AuthFormCard data-testid="anonymous-guest-join-form" @submit="handleSubmit">
+  <AuthFormCard :custom-logo="room?.logo" data-testid="anonymous-guest-join-form" @submit="handleSubmit">
     <slot name="header">
-      <header class="text-center space-y-1">
+      <JamRoomBanner v-if="room" :description="room.description" :logo="null" :name="room.name" />
+      <header v-else class="text-center space-y-1">
         <h1 class="text-xl text-k-fg">{{ t('features.jam.join.title') }}</h1>
         <p class="text-k-fg-70 text-[.95rem]">{{ t('features.jam.guest.join_intro') }}</p>
       </header>
+      <p v-if="room && !room.allow_anonymous_guests" class="text-k-fg-70 text-[.95rem]">
+        {{ t('features.jam.static.account_needed') }}
+      </p>
     </slot>
 
     <FormRow>
@@ -45,14 +49,19 @@ import { t } from '@/i18n'
 import { useForm } from '@/composables/useForm'
 import { anonymousGuestSession } from '@/jam/services/anonymousGuestSession'
 import { STATIC_JAM_CODE_MAX_LENGTH, STATIC_JAM_CODE_PATTERN } from '@/jam/utils/inviteLink'
-import type { AnonymousGuestJoinDetails } from '@/jam/types'
+import type { AnonymousGuestJoinDetails, StaticJamPreview } from '@/jam/types'
 
 import AuthFormCard from '@/components/auth/AuthFormCard.vue'
 import Btn from '@/components/ui/form/Btn.vue'
 import FormRow from '@/components/ui/form/FormRow.vue'
 import TextInput from '@/components/ui/form/TextInput.vue'
+import JamRoomBanner from '@/jam/components/static/JamRoomBanner.vue'
 
-const props = withDefaults(defineProps<{ code?: string; name?: string }>(), { code: '', name: '' })
+const props = withDefaults(defineProps<{ code?: string; name?: string; room?: StaticJamPreview | null }>(), {
+  code: '',
+  name: '',
+  room: null,
+})
 
 const { data, loading, handleSubmit } = useForm<AnonymousGuestJoinDetails>({
   initialValues: {

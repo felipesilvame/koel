@@ -8,7 +8,7 @@ These rules cover fork code. They sit on top of the root `AGENTS.md`: every root
 - **Goals:**
   - a custom web UI;
   - **Jam**, synchronized listening for several users at once;
-  - **Audio Features**, acoustic metrics from the Anna's Archive Spotify dump;
+  - **Audio Features**, acoustic metrics that a background worker measures from the audio files;
   - **Translations**, the interface in English and Spanish.
 - **Specs:** [requirements.md](requirements.md), [roadmap.md](roadmap.md) and [rfc-audio-features.md](rfc-audio-features.md).
 - **Server:** Ubuntu Server 26.04 LTS. `/var/www/koel` is the **live production install**. Confirm before running migrations or destructive Artisan commands, and before restarting services.
@@ -16,9 +16,9 @@ These rules cover fork code. They sit on top of the root `AGENTS.md`: every root
   - PHP 8.5 runs on the server, but composer pins the platform to 8.3, so write 8.3-compatible code.
   - Laravel 13 with Sanctum (auth) and Reverb (WebSockets).
   - Redis holds the cache, queue, sessions and Jam state. MariaDB 11.8 is the database, and FFmpeg handles transcoding.
-  - SQLite 3 serves offline queries against the Anna's Archive lookup index.
+  - Essentia (Python) analyzes audio files, in its own virtual environment.
 - **Frontend stack:** Vue 3 (Composition API), TypeScript, Tailwind CSS 4, Vite+ (`vp`), pnpm and Laravel Echo.
-- **Infrastructure and ETL:** Nginx (`X-Accel-Redirect`), Supervisor, Lidarr (files and ISRCs), and Python 3 (`sqlite3`, `mutagen`, `zstandard`).
+- **Infrastructure:** Nginx (`X-Accel-Redirect`), Supervisor, Lidarr (files) and Python 3 (`essentia-tensorflow`).
 
 ## 2. Isolation from upstream (critical)
 
@@ -29,7 +29,7 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
    - Inside a module, mirror the app's own layout: `Http/Controllers`, `Http/Requests`, `Http/Resources`, `Services`, `Repositories`, `Events`, `Values`, `Policies`, `Models`, `Console/Commands`.
    - Upstream's `app/Ai/` sets the precedent for a self-contained module.
 2. **One service provider per module.**
-   - `App\Jam\JamServiceProvider` and `App\AudioFeatures\AudioFeaturesServiceProvider`, registered in `bootstrap/providers.php`.
+   - `App\Jam\JamServiceProvider`, `App\AudioFeatures\AudioFeaturesServiceProvider` and `App\I18n\I18nServiceProvider`, registered in `bootstrap/providers.php`.
    - The provider loads the module's routes, broadcast channels and Artisan commands. Commands outside `app/Console/Commands` are not auto-discovered.
 3. **Routes go in `routes/jam.php` and `routes/audio-features.php`.**
    - The provider loads them under the `api` prefix, with the `api` and `auth` middleware.
@@ -37,7 +37,7 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 4. **Migrations and factories** go in the usual `database/migrations` and `database/factories`. They are new files, so merges are safe.
 5. **Core models.**
    - Add behavior to `Song`, `Album` or `Artist` only when it is truly needed, and only through a trait.
-   - Following the root rule, traits live in a `Concerns` folder next to the class that uses them, for example `App\Models\Concerns\HasAudioFeatures`. The edit to `Song.php` is then a single `use` line.
+   - Following the root rule, traits live in a `Concerns` folder next to the class that uses them, for example `App\Models\Concerns\Songs\HasAudioFeatures`. The edit to `Song.php` is then a single `use` line.
    - Don't add module relations to `Song::$with`, or every song query would load them.
 6. **Frontend modules.**
    - Put them in `resources/assets/js/jam/`, `resources/assets/js/audio-features/` and `resources/assets/js/i18n/`.
@@ -50,13 +50,18 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 | File | Change | Module | Status |
 | --- | --- | --- | --- |
 | `AGENTS.md` | One line that imports this file | All | Done |
-| `bootstrap/providers.php` | Register `JamServiceProvider` and `I18nServiceProvider` (AF's provider still to come) | Jam, I18n, AF | Done for Jam and I18n |
-| `app/Models/Song.php` | `use HasAudioFeatures;` | AF | Planned |
+| `bootstrap/providers.php` | Register `JamServiceProvider`, `I18nServiceProvider` and `AudioFeaturesServiceProvider` | Jam, I18n, AF | Done |
+| `app/Models/Song.php` | `use HasAudioFeatures;` (`App\Models\Concerns\Songs\HasAudioFeatures`): the `audioFeatures` and `audioFeatureAnalysis` relations and the `audio_analysis_status` attribute | AF | Done |
+| `app/Http/Resources/SongResource.php`, `app/Http/Controllers/API/SongController.php` | `audio_features` and `analysis_status`, only on songs whose features were loaded. `show()` loads them, if the module is on | AF | Done |
+| `phpunit.xml.dist` | Turns the module off in tests, whatever the server's `.env` says. Otherwise every song a test creates would be queued | AF | Done |
 | `app/Models/User.php` | `use HasStaticJams;` (`App\Models\Concerns\Users\HasStaticJams`): casts for the `can_create_static_jams` and `max_static_jams` columns, and the `staticJams` relation | Jam | Done |
-| `app/Enums/SmartPlaylistModel.php` | Acoustic fields | AF | Planned |
-| `resources/assets/js/config/smart-playlist/models.ts` | Acoustic fields | AF | Planned |
-| `app/Values/Scanning/ScanInformation.php`, `app/Services/Concerns/ScansAndStoresSong.php` | Read acoustic tags during scans | AF | Planned |
-| `resources/assets/js/registerHooks.ts`, `resources/assets/js/app.ts` | Calls `registerJam()`, then awaits `registerI18n()`; `app.ts` awaits `registerHooks()`, so the app starts in the device's last language | Jam, I18n | Done |
+| `app/Enums/SmartPlaylistModel.php` | Acoustic fields. They are matched with `whereHas`, so `getManyToManyRelation()` returns their (one-to-one) relation too | AF | Done |
+| `resources/assets/js/config/smart-playlist/models.ts`, `components/playlist/smart-playlist/SmartPlaylistRule.vue` (+ spec), `types.d.ts` | Acoustic fields, offered only while the module is on. `SmartPlaylistModel.step` lets a field take fractions, which a number input refuses by default | AF | Done |
+| `app/Ai/Tools/CreateSmartPlaylist.php`, `components/ai/AiSamplePrompts.vue` | The assistant knows the acoustic fields, and a sample prompt uses them | AF | Done |
+| `resources/assets/js/services/broadcastSubscriber.ts` (+ spec), `resources/assets/js/config/hooks.ts` | `Action.BROADCASTS_SUBSCRIBED`, given the Echo instance, for modules to listen on channels of their own | AF | Done |
+| `resources/assets/js/stores/commonStore.ts` | `uses_audio_features`, which the backend adds through `Filter::INITIAL_DATA_FETCHED` | AF | Done |
+| `app/Values/Scanning/ScanInformation.php`, `app/Services/Concerns/ScansAndStoresSong.php` | Read acoustic tags during scans | AF | Not needed while the dump is unavailable |
+| `resources/assets/js/registerHooks.ts`, `resources/assets/js/app.ts` | Calls `registerJam()` and `registerAudioFeatures()`, then awaits `registerI18n()`; `app.ts` awaits `registerHooks()`, so the app starts in the device's last language | Jam, AF, I18n | Done |
 | `resources/assets/js/config/hooks.ts` | `Action.QUEUE_CHANGED`; filters `PLAYBACK_SERVICE`, `QUEUE_PERSISTENCE_ENABLED`, `CROSSFADE_DURATION`, `TRACK_END_INTERCEPTED`, `APP_LAYOUT`, `API_ENDPOINT`, `PREFERENCE_UPDATE_INTERCEPTED` | Jam | Done |
 | `resources/assets/js/App.vue`, `resources/assets/js/types.d.ts` | `Filter.APP_LAYOUT` (with the current route) can replace the login screen with another layout, and the app only initializes from the login layout. An `app.layout` hook slot, given `{ layout }`, renders added layouts. The anonymous guest layout uses both | Jam | Done |
 | `resources/assets/js/services/http.ts` (+ spec) | `Filter.API_ENDPOINT` (with the method) can change where a request goes. For anonymous guests, the Jam answers some of Koel's endpoints under `jam/{session}/` | Jam | Done |
@@ -69,9 +74,10 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 | `resources/assets/js/services/broadcastSubscriber.ts` | `init()` keeps its Echo instance in `echo`, for the Jam presence channel | Jam | Done |
 | `resources/assets/js/components/layout/app-footer/FooterExtraControls.vue`, `resources/assets/js/types.d.ts` | `footer.extra-controls` hook slot (the sync indicator) | Jam | Done |
 | `side-sheet/SideSheet.vue` (+ spec), `resources/assets/js/config/hooks.ts`, `resources/assets/js/types.d.ts` | `Filter.SIDE_SHEET_TABS`: extra side sheet tabs (`SideSheetExtraTab`: name, label, icon, panel, `needsPlayingSong`), shown after the built-in ones, in the same buttons and `SideSheetPanelLazyWrapper` panels. Names are merged into `SideSheetExtraTabNames`. Extra tabs are never saved as `active_extra_panel_tab`, which the server limits to the built-in tabs. The Jam tab uses it | Jam | Done |
-| `side-sheet/SideSheet.vue` | None needed: the Audio Features tab registers through `Filter.SIDE_SHEET_TABS` with `needsPlayingSong: true` | AF | Planned |
+| `side-sheet/SideSheet.vue` | None needed: the Audio Features tab registers through `Filter.SIDE_SHEET_TABS` with `needsPlayingSong: true` | AF | Done |
 | `components/screens/ArtistScreen.vue` (+ spec), `profile-preferences/PreferencesForm.vue`, `stores/preferenceStore.ts`, `types.d.ts`, `__tests__/factory/userFactory.ts`, `app/Values/User/UserPreferences.php` (`@property`), `tests/Integration/Casts/UserPreferencesCastTest.php` | `artist_albums_newest_first` preference (new `ArtistAlbumsNewestFirstPreference`, on by default): the artist page lists albums by year, newest first, with undated albums last. Turned off, they keep the server's order (by name) | UI | Done |
 | `components/user/EditUserForm.vue` (+ spec), `resources/assets/js/types.d.ts` | `edit-user-form.fields` hook slot, given `{ user, registerSave }`. What a component passes to `registerSave` runs when the form is saved. The static Jam permission uses it | Jam | Done |
+| `resources/assets/js/components/auth/AuthFormCard.vue` | `customLogo` prop replaces the card's header logo. The anonymous guest join form passes a static Jam's logo | Jam | Done |
 | `resources/views/base.blade.php` | Renders `jam/preview-meta` (title, description, Open Graph and X card tags) when a `$preview` is passed, so `/jam/join/{code}` unfurls in chat apps. The route is in `routes/jam-web.php` and reuses `IndexController` with clean URLs on | Jam | Done |
 | Every component, composable, store, service and config file under `resources/assets/js` that shows text | Hardcoded strings became `t()` / `tc()` calls, and `pluralize()` calls became `tc()`. See section 8 for how to merge these | I18n | Done |
 | `resources/assets/js/router.ts`, `composables/usePageTitle.ts`, `config/routes.ts` | `Route.title` can be a function, so titles follow the language | I18n | Done |
@@ -85,7 +91,7 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 | `app/Values/User/UserPreferences.php` | `@property` for `locale` | I18n | Done |
 | `resources/lang/es/*.php` | Complete Spanish messages, replacing the partial upstream files | I18n | Done |
 | `package.json`, `pnpm-lock.yaml`, `vite.config.ts` | `vue-i18n` and its build flags | I18n | Done |
-| `.env.example`, `docs/environment-variables.md` | New environment variables (kept in sync, per the root rule). Jam added none | AF | Planned |
+| `.env.example`, `docs/environment-variables.md` | New environment variables (kept in sync, per the root rule). Jam added none | AF | Done |
 
 ## 3. Jam architecture
 
@@ -125,17 +131,24 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 
 ## 4. Audio Features architecture
 
-- **Sources of truth.**
-  - Lidarr owns file names, folders and ISRC tags.
-  - The `annas_archive_spotify_2025_07_metadata` dump provides the acoustic metrics offline. It is made of `spotify_clean.sqlite3` and `spotify_clean_audio_features.sqlite3`, compacted into `spotify_lookup.sqlite3`.
+- **Source.** The Anna's Archive dump is not available, so a local worker measures every song from its audio file, and nothing depends on the dump. `AudioFeatureSource` still names it: if it is ever imported, its rows live next to the worker's, on the same scales. The worker never replaces features that a song already has, unless an admin asks it to.
+- **Switch.** `AUDIO_FEATURES_ENABLED` (`config/audio-features.php`) turns the whole module on. While it is off, nothing is queued, the endpoints answer 404, the frontend hides the tab and the smart playlist fields, and `GET songs/{song}` leaves the features out. So code can go live before its migrations have run. With it on but no working Python interpreter, nothing is queued either.
 - **Persistence.**
-  - The `song_audio_features` table is one-to-one with `songs`. Its `song_id` is both the primary key and a `string(36)` foreign key to `songs.id`, with `cascadeOnDelete()`, like `genre_song`.
-  - Koel doesn't store ISRCs, so the table keeps the `isrc` it matched on.
-- **Two ingestion paths.**
-  1. During `php artisan koel:scan`, read the custom tags. These are TXXX/Vorbis comments such as `SPOTIFY_ENERGY` and `SPOTIFY_DANCEABILITY`, plus `TBPM` and `TKEY`. Tag parsing happens in `App\Values\Scanning\ScanInformation::fromGetId3Info()`; there is no `MediaMetadataService`.
-  2. Batch sync with `php artisan koel:sync-audio-features --db=/path/to/spotify_lookup.sqlite3`. It matches on ISRC, falling back to normalized `artist + title + duration`.
-- **Smart playlists.** The numeric operators already exist (`SmartPlaylistOperator::IS_BETWEEN`, `IS_GREATER_THAN`, `IS_LESS_THAN`). Add the acoustic fields as new `SmartPlaylistModel` cases.
-- **Loudness.** Spotify's `loudness` comes from the dataset. Koel separately measures its own loudness in `SongAnalysis` (`ANALYZE_AUDIO_ON_SCAN`). Don't merge the two.
+  - `song_audio_features` (`SongAudioFeature`) holds the facts, one row per song. `song_id` is both the primary key and a `string(36)` foreign key with `cascadeOnDelete()`. The values follow Spotify's conventions: `tempo` is 0 and `key` is -1 when none was detected.
+  - `audio_feature_analyses` (`AudioFeatureAnalysis`) holds how far the worker got: `pending`, `processing`, `completed` or `failed`. It is a table of its own because a song can have features without being analyzed here, or keep them while it is analyzed again.
+- **What queues a song.** `QueueNewSong` queues every new song (scan, upload or watched folder), and `QueueSongsWithoutFeaturesPostScan` queues the backlog after each scan. Songs that failed before are only queued again by `koel:analyze-missing-features --retry-failed` or by an admin. Both listeners are wrapped in `rescue()`, so they can't break a scan. `QueueNewSong` listens to the model event by name: `Song::observe()` in a service provider boots the model too early, and turns off auditing of songs.
+- **`AnalysisQueue` dispatches with `dispatch()`, not with Koel's `Dispatcher` facade.** That one runs jobs in place when nothing is broadcast, which is this server's setting, and would block the request or the scan.
+- **The job** (`AnalyzeSongAudioFeaturesJob`) is unique per song and runs on the `audio-analysis` queue, which has its own Supervisor worker. Timeouts nest: the analyzer (100 s) < the job (120 s) < `retry_after` (360 s).
+- **The analyzer** is `scripts/analyze_track.py`, which prints JSON and nothing else. `scripts/audio-features/install.sh` provisions it. Keep these in mind when changing it:
+  - Import Essentia only inside functions, after `limit_resources()`. The scaling functions then need no Essentia, and `tests/Python` tests them with plain Python.
+  - Measure loudness at 44.1 kHz. Essentia's EBU R128 filter diverges on 96 kHz files.
+  - The DEAM model's metadata names its outputs in the wrong order. The first is arousal, the second valence.
+  - The scaling constants were set by hand on about 45 songs of this library. They are estimates, not Spotify's numbers.
+  - The models are licensed for non-commercial use (CC BY-NC-SA 4.0), so they are downloaded and never committed.
+- **Realtime.** `SongAudioFeaturesAnalyzed` goes out on the private channel `audio-features` when an analysis ends, failed or not. It is a queued broadcast on the default queue, so a broken WebSocket server can't fail an analysis. While a song is being analyzed, the open tab also refetches every 15 seconds, for installs without a broadcaster.
+- **API.** `GET songs/{song}/audio-features` for anyone who can access the song, and `POST songs/{song}/analyze-features` for admins. `SongResource` includes the features only when they were loaded: don't add the relation to `Song::$with`.
+- **Smart playlists.** The acoustic fields are `SmartPlaylistModel` cases. Songs without features match no comparison, and do match *is not*.
+- **Loudness.** `song_audio_features.loudness` is this module's own. Koel separately measures loudness in `SongAnalysis` (`ANALYZE_AUDIO_ON_SCAN`, Plus only). Don't merge the two.
 
 ## 5. Common commands
 
@@ -145,7 +158,9 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 - WebSocket server: `php artisan reverb:start --port=8081 --debug`.
 - Queue worker: `php artisan queue:work`. In production, Supervisor runs it as `koel-worker`.
 - Scan the library: `php artisan koel:scan`.
-- Sync acoustic metrics: `php artisan koel:sync-audio-features --db=/path/to/spotify_lookup.sqlite3`.
+- Queue songs without acoustic metrics: `php artisan koel:analyze-missing-features [--limit=50] [--retry-failed]` (`--limit=0` for all).
+- Analyze one file by hand: `/opt/koel-mir-venv/bin/python scripts/analyze_track.py <file>`.
+- Analyzer tests: `python3 -m unittest discover tests/Python`.
 - Tests use PHPUnit, not Pest: `QUEUE_CONNECTION=sync php artisan test --compact <file or --filter>`. On this server, first make sure `bootstrap/cache/config.php` doesn't exist. If config is cached, the tests run against the production database.
 - The server's `.env` sets `STREAMING_METHOD=x-accel-redirect`, whose adapter calls `exit()`. A test that streams a song ends the whole PHPUnit run there, with exit code 0 and no report, so it seems to pass. Pin `koel.streaming.method` to `php` in such tests, as `AnonymousGuestStreamTest` does, and run the full suite as `QUEUE_CONNECTION=sync STREAMING_METHOD=php php artisan test --compact`: upstream's `SongPlayTest` doesn't pin it.
 - Always set `QUEUE_CONNECTION=sync` when running tests on this server. `phpunit.xml.dist` only sets the old `QUEUE_DRIVER`, so with the server's `.env` the tests queue their jobs on the live Redis, and the production worker runs them: most fail, but `PruneLibrary` and `LibraryChanged` run for real.
@@ -168,7 +183,6 @@ These add to the root `AGENTS.md`; it wins on any conflict.
   - Validate all API input with Form Requests that use rule builders. Shape JSON responses with API Resources.
   - Value objects follow the root shape: a `final readonly` class with a private constructor and `::make()`. Don't create separate "DTO" classes.
   - Reads go through repositories and writes through services. Controllers stay thin.
-  - In `koel:sync-audio-features`, read songs lazily and upsert in batches of 500–1000 rows, so queries against SQLite don't run out of memory.
   - Changes to a Jam session's Redis state take the atomic lock described in section 3.
 - **TypeScript / Vue 3**
   - Every new component uses `<script setup lang="ts">`.
@@ -179,9 +193,14 @@ These add to the root `AGENTS.md`; it wins on any conflict.
 ## 7. Infrastructure notes (Ubuntu Server)
 
 - **Streaming.** Production audio streaming depends on Nginx's `X-Accel-Redirect` pointing at the protected music folder (`STREAMING_METHOD=x-accel-redirect`). Don't change how `app/Services/Streamer/` delivers audio files to plain PHP streaming.
-- **SQLite.** `pdo_sqlite` is enabled on the server's PHP 8.5. The sync command needs it to read the Anna's Archive index.
+- **Audio analysis.** To set it up, or to repair it after a Python upgrade:
+  1. `sudo scripts/audio-features/install.sh`.
+  2. `sudo cp scripts/audio-features/koel-audio-worker.conf /etc/supervisor/conf.d/`, then `sudo supervisorctl update`.
+  3. `php artisan migrate`.
+  4. Set `AUDIO_FEATURES_ENABLED=true` in `.env`, and restart `koel-worker` and `koel-audio-worker`.
+  5. `sudo -u www-data php artisan koel:analyze-missing-features --limit=0` to queue the existing library.
 - **Restarts.**
-  - After changing `ShouldBroadcast` events or queued jobs, restart Koel's Supervisor programs: `sudo supervisorctl restart koel-worker:*`, plus the Reverb program once it exists.
+  - After changing `ShouldBroadcast` events or queued jobs, restart Koel's Supervisor programs: `sudo supervisorctl restart koel-worker:* koel-audio-worker`, plus the Reverb program once it exists.
   - Frontend changes need `pnpm build`.
 
 ## 8. Translations

@@ -25,10 +25,6 @@ The worker must:
 [Lidarr Import / koel:scan]
         │
         ▼
-[Anna's Archive SQLite Lookup] ──(ISRC/Metadata Match)──► [Save to song_audio_features (source: annas_archive)]
-        │
-    (No Match)
-        ▼
 [Dispatch Job: AnalyzeSongAudioFeaturesJob] ──► [Redis Queue: "audio-analysis"]
                                                          │
                                                          ▼

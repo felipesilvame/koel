@@ -4,6 +4,8 @@ import type { UploadDuplication, UploadFailure, UploadResult } from '@/services/
 import { uploadService } from '@/services/uploadService'
 import { makeReverbConnectionOptions } from '@/utils/reverbServer'
 import { announceIfBuildChanged } from '@/utils/deployment'
+import { Action } from '@/config/hooks'
+import { doAction } from '@/hooks'
 
 type Broadcaster = 'reverb' | 'pusher' | 'null' // narrow down the supported broadcasters
 
@@ -51,6 +53,7 @@ export const broadcastSubscriber = {
   async init(userId: User['id'], echo?: Echo<Broadcaster>) {
     this.echo = echo || (await this.newEchoInstance())
     this.subscribeToEvents(this.echo, userId)
+    doAction(Action.BROADCASTS_SUBSCRIBED, this.echo)
   },
 
   subscribeToEvents: (echo: Echo<Broadcaster>, userId: User['id']) => {

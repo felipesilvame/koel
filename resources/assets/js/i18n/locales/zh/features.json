@@ -176,5 +176,40 @@
         "admin": "管理员始终可以拥有固定 Jam。"
       }
     }
+  },
+  "audio_features": {
+    "title": "音频特征",
+    "analyzing": "正在分析音频频谱…",
+    "analyze": "分析音频",
+    "reanalyze": "重新分析音频",
+    "failed": "无法分析这首歌曲。",
+    "none": "这首歌曲尚未分析。",
+    "not_detected": "未检测到",
+    "sources": {
+      "annas_archive": "Anna's Archive",
+      "local_worker": "本地分析",
+      "manual": "手动"
+    },
+    "metrics": {
+      "tempo": "速度",
+      "key": "调性",
+      "loudness": "响度",
+      "energy": "能量",
+      "danceability": "舞曲感",
+      "valence": "愉悦度（情绪）",
+      "acousticness": "原声度",
+      "instrumentalness": "器乐度",
+      "liveness": "现场感",
+      "speechiness": "语音度"
+    },
+    "values": {
+      "bpm": "{value} BPM",
+      "lufs": "{value} LUFS"
+    },
+    "keys": {
+      "major": "{note} 大调",
+      "minor": "{note} 小调"
+    },
+    "notes": "C C♯ D E♭ E F F♯ G A♭ A B♭ B"
   }
 }

@@ -72,6 +72,51 @@ const models: SmartPlaylistModel[] = [
       return t('playlists.rules.models.date_modified')
     },
   },
+  {
+    name: 'audio_features.energy',
+    type: 'number',
+    get label() {
+      return t('features.audio_features.metrics.energy')
+    },
+    unit: 'ratio',
+    step: 'any',
+  },
+  {
+    name: 'audio_features.danceability',
+    type: 'number',
+    get label() {
+      return t('features.audio_features.metrics.danceability')
+    },
+    unit: 'ratio',
+    step: 'any',
+  },
+  {
+    name: 'audio_features.valence',
+    type: 'number',
+    get label() {
+      return t('features.audio_features.metrics.valence')
+    },
+    unit: 'ratio',
+    step: 'any',
+  },
+  {
+    name: 'audio_features.tempo',
+    type: 'number',
+    get label() {
+      return t('features.audio_features.metrics.tempo')
+    },
+    unit: 'bpm',
+    step: 'any',
+  },
+  {
+    name: 'audio_features.acousticness',
+    type: 'number',
+    get label() {
+      return t('features.audio_features.metrics.acousticness')
+    },
+    unit: 'ratio',
+    step: 'any',
+  },
 ]
 
 export default models

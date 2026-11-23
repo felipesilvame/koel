@@ -12,6 +12,7 @@ use App\Enums\SongStorageType;
 use App\Models\Concerns\HasMbid;
 use App\Models\Concerns\MorphsToFavorites;
 use App\Models\Concerns\MorphsToRatings;
+use App\Models\Concerns\Songs\HasAudioFeatures;
 use App\Models\Concerns\Songs\HasSongAttributes;
 use App\Models\Concerns\Songs\HasSongRelationships;
 use App\Models\Concerns\SupportsDeleteWhereValueNotIn;
@@ -100,6 +101,7 @@ use PhanAn\Poddle\Values\EpisodeMetadata;
 class Song extends Model implements AuditableContract, Favoriteable, Rateable
 {
     use Auditable;
+    use HasAudioFeatures;
     use HasFactory;
     use HasMbid;
     use HasSongAttributes;

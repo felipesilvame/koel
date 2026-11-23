@@ -2,6 +2,7 @@ export const Action = {
   APPLICATION_CREATED: 'application-created',
   QUEUE_ENDED: 'queue-ended',
   QUEUE_CHANGED: 'queue-changed',
+  BROADCASTS_SUBSCRIBED: 'broadcasts-subscribed',
 } as const
 
 export const Filter = {

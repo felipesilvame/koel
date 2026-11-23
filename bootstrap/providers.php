@@ -1,5 +1,6 @@
 <?php
 
+use App\AudioFeatures\AudioFeaturesServiceProvider;
 use App\I18n\I18nServiceProvider;
 use App\Jam\JamServiceProvider;
 use App\Providers\AppServiceProvider;
@@ -39,4 +40,5 @@ return [
 
     JamServiceProvider::class,
     I18nServiceProvider::class,
+    AudioFeaturesServiceProvider::class,
 ];

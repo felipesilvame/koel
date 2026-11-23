@@ -2,7 +2,7 @@
   <FormRow>
     <div class="w-full flex gap-2 relative">
       <SelectBox v-model="selectedModel" name="model[]">
-        <option v-for="m in models" :key="m.name" :value="m">{{ m.label }}</option>
+        <option v-for="m in availableModels" :key="m.name" :value="m">{{ m.label }}</option>
       </SelectBox>
 
       <SelectBox v-model="selectedOperator" class="flex-1 max-w-44" name="operator[]">
@@ -14,6 +14,7 @@
           v-for="(_, index) in inputCount"
           :key="index"
           v-model="values[index]"
+          :step="selectedModel.step"
           :type="inputType"
           class="flex-1!"
         />
@@ -42,6 +43,7 @@ import { computed, ref, watch } from 'vue'
 import { t } from '@/i18n'
 import models from '@/config/smart-playlist/models'
 import inputTypes from '@/config/smart-playlist/inputTypes'
+import { commonStore } from '@/stores/commonStore'
 
 import FormRow from '@/components/ui/form/FormRow.vue'
 import SelectBox from '@/components/ui/form/SelectBox.vue'
@@ -66,6 +68,15 @@ const findModel = (name: SmartPlaylistModel['name']) => {
 }
 
 const selectedModel = ref<SmartPlaylistModel>(findModel(props.rule.model.name))
+
+const isAudioFeature = ({ name }: SmartPlaylistModel) => name.startsWith('audio_features.')
+
+const availableModels = computed(() =>
+  models.filter(
+    model => commonStore.state.uses_audio_features || !isAudioFeature(model) || model.name === selectedModel.value.name,
+  ),
+)
+
 const availableOperators = computed<SmartPlaylistOperator[]>(() => inputTypes[selectedModel.value.type])
 
 const selectedOperator = ref<SmartPlaylistOperator>(
