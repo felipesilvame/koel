@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
 import { CurrentStreamableKey } from '@/config/symbols'
 import { playbackService } from '@/services/QueuePlaybackService'
+import { volumeManager } from '@/services/volumeManager'
+import { preferenceStore } from '@/stores/preferenceStore'
 import Component from './MiniPlayer.vue'
 
 describe('miniPlayer.vue', () => {
@@ -43,6 +45,22 @@ describe('miniPlayer.vue', () => {
     await h.user.click(screen.getByRole('button', { name: 'Play next in queue' }))
 
     expect(playNextMock).toHaveBeenCalled()
+  })
+
+  it('sets the player to the saved volume', () => {
+    preferenceStore.volume = 4
+
+    renderComponent(h.factory('song').make())
+
+    expect(volumeManager.get()).toBe(4)
+  })
+
+  it('leaves the player closed while the volume is adjusted', async () => {
+    const { emitted } = renderComponent(h.factory('song').make())
+
+    await h.user.click(screen.getByRole('slider', { name: 'Volume' }))
+
+    expect(emitted().expand).toBeUndefined()
   })
 
   it('has nothing to skip to on a radio station', () => {

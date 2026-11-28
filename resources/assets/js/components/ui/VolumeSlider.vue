@@ -25,12 +25,12 @@
 
 <script lang="ts" setup>
 import { faVolumeHigh, faVolumeLow, faVolumeMute } from '@fortawesome/free-solid-svg-icons'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { watchThrottled } from '@vueuse/core'
 import { t } from '@/i18n'
 import { socketService } from '@/services/socketService'
 import { volumeManager } from '@/services/volumeManager'
-import { preferenceStore } from '@/stores/preferenceStore'
+import { defaultPreferences, preferenceStore } from '@/stores/preferenceStore'
 
 import FooterExtraControlBtn from '@/components/layout/app-footer/FooterButton.vue'
 
@@ -61,7 +61,9 @@ watchThrottled(
   { throttle: 1_000 },
 )
 
-onMounted(() => volumeManager.init(inputEl.value!, preferenceStore.volume))
+const applySavedVolume = () => volumeManager.init(inputEl.value!, preferenceStore.volume ?? defaultPreferences.volume)
+
+onMounted(() => watch(preferenceStore.initialized, applySavedVolume, { immediate: true }))
 </script>
 
 <style lang="postcss" scoped>

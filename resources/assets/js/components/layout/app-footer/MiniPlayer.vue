@@ -23,6 +23,8 @@
           <span class="sr-only">{{ t('player.next') }}</span>
         </FooterBtn>
       </slot>
+
+      <VolumeSlider />
     </div>
   </div>
 </template>
@@ -38,6 +40,7 @@ import { playback } from '@/services/playbackManager'
 
 import HookSlot from '@/components/utils/HookSlot.vue'
 import PlayButton from '@/components/ui/FooterPlayButton.vue'
+import VolumeSlider from '@/components/ui/VolumeSlider.vue'
 import FooterBtn from '@/components/layout/app-footer/FooterButton.vue'
 import SongInfo from '@/components/layout/app-footer/FooterPlayableInfo.vue'
 import RadioStationInfo from '@/components/layout/app-footer/FooterRadioStationInfo.vue'
@@ -49,7 +52,8 @@ const streamable = requireInjection(CurrentStreamableKey, ref())
 
 const isRadio = computed(() => Boolean(streamable.value && isRadioStation(streamable.value)))
 
-const isOnControl = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest('a, button'))
+const isOnControl = (target: EventTarget | null) =>
+  target instanceof Element && Boolean(target.closest('a, button, #volume'))
 
 const onBarClick = (event: MouseEvent) => {
   if (isOnControl(event.target)) {

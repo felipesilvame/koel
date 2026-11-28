@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vite-plus/test'
 import { fireEvent, screen } from '@testing-library/vue'
+import { nextTick } from 'vue'
 import { createHarness } from '@/__tests__/TestHarness'
 import { socketService } from '@/services/socketService'
 import { volumeManager } from '@/services/volumeManager'
-import { preferenceStore } from '@/stores/preferenceStore'
+import { defaultPreferences, preferenceStore } from '@/stores/preferenceStore'
 import Component from './VolumeSlider.vue'
 
 describe('volumeSlider.vue', () => {
@@ -23,6 +24,16 @@ describe('volumeSlider.vue', () => {
 
     await h.user.click(screen.getByText('Unmute').closest('button')!)
     expect(volumeManager.volume.value).toEqual(5)
+  })
+
+  it('applies the saved volume when preferences load after it appears', async () => {
+    preferenceStore.initialized.value = false
+    h.render(Component)
+
+    preferenceStore.init({ ...defaultPreferences, volume: 3 })
+    await nextTick()
+
+    expect(volumeManager.volume.value).toBe(3)
   })
 
   it('sets and broadcasts volume', async () => {
