@@ -1,7 +1,6 @@
 <template>
   <div
-    :class="{ 'cursor-pointer': streamable }"
-    class="mini-player flex flex-1 items-center justify-between gap-4 min-w-0 px-4"
+    class="mini-player flex flex-1 items-center justify-between gap-4 min-w-0 px-4 cursor-pointer"
     data-testid="mini-player"
     @click="onBarClick"
   >

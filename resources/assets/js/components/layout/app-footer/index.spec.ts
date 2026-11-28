@@ -57,12 +57,12 @@ describe('index.vue', () => {
     screen.getByRole('dialog', { name: 'Now Playing' })
   })
 
-  it('keeps the full player closed while nothing is playing', async () => {
+  it('opens the full player while nothing is playing', async () => {
     renderWithStreamable()
 
     await h.user.click(screen.getByTestId('mini-player'))
 
-    expect(screen.queryByRole('dialog', { name: 'Now Playing' })).toBeNull()
+    screen.getByRole('dialog', { name: 'Now Playing' })
   })
 
   it('minimizes the full player when the route changes', async () => {

@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/vue'
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, ref } from 'vue'
 import { createHarness } from '@/__tests__/TestHarness'
 import { tooltip } from './tooltip'
@@ -44,6 +44,20 @@ describe('tooltip directive', () => {
     await h.user.tab()
 
     expect(tooltipElement()!.classList.contains('show')).toBe(true)
+  })
+
+  it('takes its placement from a dynamic argument', async () => {
+    h.render(
+      defineComponent({
+        directives: { koelTooltip: tooltip },
+        setup: () => ({ placement: 'bottom' }),
+        template: '<button v-koel-tooltip:[placement]>Click</button>',
+      }),
+    )
+
+    await h.user.hover(screen.getByRole('button'))
+
+    await vi.waitFor(() => expect(document.body.querySelector<HTMLElement>('.tooltip-arrow')!.style.top).toBe('-4px'))
   })
 
   it('shows text updated before the first show', async () => {

@@ -31,9 +31,11 @@ describe('footerPlayableInfo.vue', () => {
     expect(emitted().expand).toHaveLength(1)
   })
 
-  it('has no player to open without a current playable', () => {
-    renderComponent()
+  it('opens the player even without a current playable', async () => {
+    const { emitted } = renderComponent()
 
-    expect(screen.getByRole('button', { name: 'Open player' }).hasAttribute('disabled')).toBe(true)
+    await h.user.click(screen.getByRole('button', { name: 'Open player' }))
+
+    expect(emitted().expand).toHaveLength(1)
   })
 })

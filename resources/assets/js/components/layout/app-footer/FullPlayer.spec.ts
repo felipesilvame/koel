@@ -1,8 +1,11 @@
 import { fireEvent, screen } from '@testing-library/vue'
-import { ref } from 'vue'
+import { defineComponent, ref } from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
+import type { SideSheetExtraTab } from '@/components/layout/main-wrapper/side-sheet/SideSheet.vue'
+import { Filter } from '@/config/hooks'
 import { CurrentStreamableKey } from '@/config/symbols'
+import { addFilter, removeFilter } from '@/hooks'
 import type { BasePlaybackService } from '@/services/BasePlaybackService'
 import { playbackManager } from '@/services/playbackManager'
 import { queueStore } from '@/stores/queueStore'
@@ -17,7 +20,7 @@ describe('fullPlayer.vue', () => {
   })
 
   const renderComponent = (
-    streamable: Streamable = h.factory('song').make(),
+    streamable: Streamable | null = h.factory('song').make(),
     props: { fullscreen?: boolean; nextPlayable?: Playable | null } = {},
   ) =>
     h.render(Component, {
@@ -115,22 +118,7 @@ describe('fullPlayer.vue', () => {
     expect(dialog.classList.contains('hide-controls')).toBe(false)
   })
 
-  const useSmallScreen = () =>
-    h.mock(window, 'matchMedia', (query: string) => ({
-      matches: query !== '(min-width: 768px)',
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    }))
-
-  it('leaves the tabs to the side sheet on a large screen', () => {
-    renderComponent()
-
-    expect(screen.queryByRole('tab')).toBeNull()
-  })
-
-  it('shows a tab in place of the song on a small screen, until it is tapped again', async () => {
-    useSmallScreen()
+  it('shows a tab in place of the song, until it is tapped again', async () => {
     renderComponent(h.factory('song').make({ title: 'Talk To You' }))
     const lyricsTab = screen.getByRole('tab', { name: 'Lyrics' })
 
@@ -147,8 +135,7 @@ describe('fullPlayer.vue', () => {
     expect(screen.queryByTestId('side-sheet-lyrics')).toBeNull()
   })
 
-  it('shows the queue in a tab on a small screen', async () => {
-    useSmallScreen()
+  it('shows the queue in a tab', async () => {
     queueStore.clearSilently()
     renderComponent(h.factory('radio-station').make())
 
@@ -156,6 +143,37 @@ describe('fullPlayer.vue', () => {
 
     screen.getByText('Queue', { selector: 'p' })
     screen.getByText('No songs queued.')
+  })
+
+  it('stays on the queue while nothing is playing', async () => {
+    queueStore.clearSilently()
+    renderComponent(null)
+
+    await h.user.click(screen.getByRole('tab', { name: 'Queue' }))
+
+    screen.getByText('No songs queued.')
+    expect(screen.getAllByRole('tab')).toHaveLength(1)
+    expect(screen.queryByRole('slider', { name: 'Seek' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull()
+  })
+
+  it('opens a hooked tab while nothing is playing', async () => {
+    const handle = addFilter<SideSheetExtraTab[]>(Filter.SIDE_SHEET_TABS, tabs => [
+      ...tabs,
+      {
+        name: 'Jam',
+        label: 'Hooked tab',
+        icon: defineComponent({ template: '<i />' }),
+        panel: defineComponent({ template: '<p>Hooked panel</p>' }),
+      },
+    ])
+    renderComponent(null)
+
+    await h.user.click(screen.getByRole('tab', { name: 'Hooked tab' }))
+
+    screen.getByText('Hooked panel')
+    screen.getByText('Hooked tab', { selector: 'p' })
+    removeFilter(handle)
   })
 
   it('shows what plays next while in fullscreen', async () => {

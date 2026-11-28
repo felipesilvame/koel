@@ -1,7 +1,7 @@
 <template>
   <SideSheetButton
     id="extraTabLyrics"
-    v-koel-tooltip.left
+    v-koel-tooltip:[tooltipPlacement]
     :class="{ active: value === 'Lyrics' }"
     data-testid="side-sheet-lyrics-tab-header"
     role="tab"
@@ -12,7 +12,7 @@
   </SideSheetButton>
   <SideSheetButton
     id="extraTabArtist"
-    v-koel-tooltip.left
+    v-koel-tooltip:[tooltipPlacement]
     :class="{ active: value === 'Artist' }"
     data-testid="side-sheet-artist-tab-header"
     role="tab"
@@ -23,7 +23,7 @@
   </SideSheetButton>
   <SideSheetButton
     id="extraTabAlbum"
-    v-koel-tooltip.left
+    v-koel-tooltip:[tooltipPlacement]
     :class="{ active: value === 'Album' }"
     data-testid="side-sheet-album-tab-header"
     role="tab"
@@ -35,7 +35,7 @@
   <SideSheetButton
     v-if="useYouTube"
     id="extraTabYouTube"
-    v-koel-tooltip.left
+    v-koel-tooltip:[tooltipPlacement]
     :class="{ active: value === 'YouTube' }"
     data-testid="side-sheet-youtube-tab-header"
     role="tab"
@@ -56,8 +56,9 @@ import { useThirdPartyServices } from '@/composables/useThirdPartyServices'
 
 import SideSheetButton from '@/components/layout/main-wrapper/side-sheet/SideSheetButton.vue'
 
-const props = withDefaults(defineProps<{ modelValue?: SideSheetTab | null }>(), {
+const props = withDefaults(defineProps<{ modelValue?: SideSheetTab | null; tooltipPlacement?: 'left' | 'bottom' }>(), {
   modelValue: null,
+  tooltipPlacement: 'left',
 })
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: SideSheetTab | null): void }>()

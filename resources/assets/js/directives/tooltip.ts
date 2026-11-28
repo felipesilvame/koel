@@ -58,7 +58,7 @@ const init = (el: ElementWithTooltip, binding: DirectiveBinding) => {
   let placement: Placement = 'top'
 
   ;(['left', 'right', 'top', 'bottom'] as Placement[]).forEach(p => {
-    if (binding.modifiers[p]) {
+    if (binding.modifiers[p] || binding.arg === p) {
       placement = p
     }
   })

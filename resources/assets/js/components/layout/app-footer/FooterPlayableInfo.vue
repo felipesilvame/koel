@@ -2,8 +2,7 @@
   <div :draggable class="song-info flex flex-1 items-center gap-4 min-w-0" @dragstart="onDragStart">
     <button
       :aria-label="t('player.expand')"
-      :disabled="!playable"
-      class="shrink-0 size-16 rounded-md overflow-hidden bg-k-fg-5 disabled:cursor-default"
+      class="shrink-0 size-16 rounded-md overflow-hidden bg-k-fg-5"
       type="button"
       @click="emit('expand')"
     >

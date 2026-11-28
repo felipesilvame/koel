@@ -11,7 +11,7 @@ import type { SideSheetExtraTab } from '@/components/layout/main-wrapper/side-sh
 
 /**
  * The tabs about the playing song and those added by hooks. The side sheet shows them on large screens, and the
- * full player on small ones.
+ * full player on all of them.
  */
 export const useSideSheetTabs = () => {
   const streamable = requireInjection(CurrentStreamableKey, ref(undefined))

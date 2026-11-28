@@ -1,10 +1,10 @@
 <template>
-  <SideSheetTabHeader v-if="songPlaying" v-model="activeTab" />
+  <SideSheetTabHeader v-if="songPlaying" v-model="activeTab" :tooltip-placement />
   <SideSheetButton
     v-for="tab in extraTabs"
     :id="`extraTab${tab.name}`"
     :key="tab.name"
-    v-koel-tooltip.left
+    v-koel-tooltip:[tooltipPlacement]
     :class="{ active: activeTab === tab.name }"
     :data-testid="`side-sheet-${tab.name.toLowerCase()}-tab-header`"
     role="tab"
@@ -16,7 +16,7 @@
   <SideSheetButton
     v-if="showsQueue"
     id="extraTabQueue"
-    v-koel-tooltip.left
+    v-koel-tooltip:[tooltipPlacement]
     :class="{ active: activeTab === 'Queue' }"
     data-testid="side-sheet-queue-tab-header"
     role="tab"
@@ -36,7 +36,15 @@ import SideSheetTabHeader from '@/components/layout/main-wrapper/side-sheet/Side
 
 import type { SideSheetExtraTab } from '@/components/layout/main-wrapper/side-sheet/SideSheet.vue'
 
-defineProps<{ songPlaying: boolean; extraTabs: SideSheetExtraTab[]; showsQueue?: boolean }>()
+withDefaults(
+  defineProps<{
+    songPlaying: boolean
+    extraTabs: SideSheetExtraTab[]
+    showsQueue?: boolean
+    tooltipPlacement?: 'left' | 'bottom'
+  }>(),
+  { tooltipPlacement: 'left' },
+)
 
 const activeTab = defineModel<SideSheetTab | null>({ required: true })
 

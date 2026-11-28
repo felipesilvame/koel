@@ -17,10 +17,6 @@ export const useFullPlayer = (fullPlayer: Readonly<Ref<{ $el: HTMLElement } | nu
   const { onRouteChanged } = useRouter()
 
   const expand = () => {
-    if (!currentStreamable.value) {
-      return
-    }
-
     expanded.value = true
   }
 

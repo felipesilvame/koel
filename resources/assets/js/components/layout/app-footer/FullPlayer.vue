@@ -19,7 +19,7 @@
     <div class="absolute inset-0 bg-k-bg-60" />
 
     <header
-      class="auto-hide relative grid grid-cols-[44px_minmax(0,1fr)_44px] md:grid-cols-[1fr_auto_1fr] items-center gap-x-1 gap-y-2 md:gap-x-3 px-2 md:px-4 pt-4"
+      class="auto-hide relative grid grid-cols-[44px_minmax(0,1fr)_44px] items-center gap-x-1 gap-y-2 md:gap-x-3 px-2 md:px-4 pt-4"
     >
       <button
         :aria-label="t('player.collapse')"
@@ -30,20 +30,18 @@
         <ChevronDownIcon :size="28" />
       </button>
 
-      <div v-if="!isLargeScreen" class="player-tabs col-start-2 row-start-1 min-w-0 overflow-x-auto">
+      <div class="player-tabs col-start-2 row-start-1 min-w-0 overflow-x-auto">
         <div class="flex gap-1 w-max mx-auto" role="tablist">
-          <SideSheetTabs v-model="activeTab" :extra-tabs :song-playing shows-queue />
+          <SideSheetTabs v-model="activeTab" :extra-tabs :song-playing shows-queue tooltip-placement="bottom" />
         </div>
       </div>
 
-      <p
-        class="col-start-1 col-span-3 row-start-2 text-center text-lg font-medium text-k-fg md:col-start-2 md:col-span-1 md:row-start-1"
-      >
+      <p class="col-start-1 col-span-3 row-start-2 text-center text-lg font-medium text-k-fg">
         {{ heading }}
       </p>
 
       <button
-        v-if="!fullscreen && !listenOnly"
+        v-if="streamable && !fullscreen && !listenOnly"
         :aria-label="t('common.more_actions')"
         class="col-start-3 row-start-1 justify-self-end p-2 rounded-full text-k-fg-70 hover:text-k-fg hover:bg-k-fg-10"
         type="button"
@@ -80,7 +78,7 @@
       </template>
 
       <AudioPlayer
-        v-if="!isRadio"
+        v-if="streamable && !isRadio"
         v-slot="{ position, duration }"
         :class="listenOnly && 'pointer-events-none'"
         class="seek-bar auto-hide relative w-full"
@@ -137,7 +135,7 @@ const CONTROLS_IDLE_MS = 5000
 
 const streamable = requireInjection(CurrentStreamableKey, ref())
 const { cover: defaultCover } = useBranding()
-const { activeTab, activeTabLabel, isLargeScreen, songPlaying, extraTabs, showsPanes } = useSideSheetTabs()
+const { activeTab, activeTabLabel, songPlaying, extraTabs, isExtraTab, showsPanes } = useSideSheetTabs()
 
 const controlsHidden = ref(false)
 let hideControlsTimeout: number | undefined
@@ -145,7 +143,7 @@ let hideControlsTimeout: number | undefined
 const isRadio = computed(() => Boolean(streamable.value && isRadioStation(streamable.value)))
 
 const showsTabPane = computed(() => {
-  if (isLargeScreen.value || !activeTab.value) {
+  if (!activeTab.value) {
     return false
   }
 
@@ -180,6 +178,18 @@ const title = computed(() => {
 
   return isRadioStation(current) ? current.name : current.title
 })
+
+watch(
+  [streamable, activeTab],
+  ([current, tab]) => {
+    if (current || tab === 'Queue' || isExtraTab(tab)) {
+      return
+    }
+
+    activeTab.value = 'Queue'
+  },
+  { immediate: true },
+)
 
 const stopHidingControls = () => window.clearTimeout(hideControlsTimeout)
 
@@ -221,18 +231,12 @@ onBeforeUnmount(stopHidingControls)
 @reference '@css/app.pcss';
 
 .artwork {
-  width: min(100%, max(8rem, calc(100dvh - 28rem)));
-}
-
-@media (width < 48rem) {
-  .artwork {
-    width: min(100%, max(8rem, calc(100dvh - 32rem)));
-  }
+  width: min(100%, max(8rem, calc(100dvh - 32rem)));
 }
 
 .player-tabs {
   :deep(button) {
-    @apply shrink-0 h-[38px] rounded-none border-b-2 border-transparent;
+    @apply shrink-0 h-[38px] rounded-none border-b-2 border-transparent bg-transparent;
   }
 
   :deep(button.active) {
