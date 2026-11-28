@@ -18,6 +18,8 @@ import { overviewStore } from '@/stores/overviewStore'
 import { playlistStore } from '@/stores/playlistStore'
 import { clientUrl } from '@/utils/clientUrl'
 import { getNativelyPlayableLosslessFormats } from '@/utils/supports'
+import { Filter } from '@/config/hooks'
+import { applyFilters } from '@/hooks'
 
 const BULK_FETCH_BATCH_SIZE = 5
 
@@ -243,6 +245,12 @@ export const playableStore = {
   },
 
   async resolveSourceUrl(playable: Playable) {
+    const bufferedUrl = applyFilters<string | null>(Filter.BUFFERED_SOURCE_URL, null, playable)
+
+    if (bufferedUrl) {
+      return bufferedUrl
+    }
+
     try {
       return await signedUrlService.fetch(getPlayUrlEndpoint(playable))
     } catch (error: unknown) {

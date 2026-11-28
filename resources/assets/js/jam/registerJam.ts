@@ -10,6 +10,7 @@ import { defineAsyncComponent } from '@/utils/helpers'
 import { anonymousGuestSession } from '@/jam/services/anonymousGuestSession'
 import { jamPlayback, useJamPlaybackCommands } from '@/jam/services/jamPlayback'
 import { anonymousGuestPlaybackCommands, jamPlaybackCommands, jamSession } from '@/jam/services/jamSession'
+import { jamSongBuffer } from '@/jam/services/jamSongBuffer'
 import { roomTheme } from '@/jam/services/roomTheme'
 import { anonymousGuestStore } from '@/jam/stores/anonymousGuestStore'
 import { jamStore } from '@/jam/stores/jamStore'
@@ -104,6 +105,11 @@ const registerPlaybackInterception = () => {
   addFilter<boolean>(Filter.QUEUE_PERSISTENCE_ENABLED, enabled => enabled && !jamStore.active)
 
   addFilter<number>(Filter.CROSSFADE_DURATION, duration => (jamStore.active ? 0 : duration))
+
+  addFilter<string | null>(
+    Filter.BUFFERED_SOURCE_URL,
+    (url, playable: Playable) => jamSongBuffer.urlFor(playable.id) ?? url,
+  )
 
   addFilter<boolean>(Filter.TRACK_END_INTERCEPTED, (intercepted, playable?: Playable) => {
     if (!jamStore.active || jamStore.state.detached || !playable) {

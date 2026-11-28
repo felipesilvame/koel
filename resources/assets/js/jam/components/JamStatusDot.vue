@@ -14,7 +14,7 @@ defineProps<{ status: JamSyncStatus }>()
 .dot {
   @apply bg-k-success;
 
-  &.syncing {
+  &.drifted {
     @apply bg-k-highlight;
   }
 

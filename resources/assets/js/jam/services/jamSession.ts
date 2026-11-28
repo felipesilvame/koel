@@ -69,7 +69,7 @@ const schedulePoll = () => {
   window.clearTimeout(pollTimer)
 
   pollTimer = window.setTimeout(async () => {
-    await jamClock.calibrate()
+    await jamClock.calibrateIfStale()
     await resync()
     jamStore.active && schedulePoll()
   }, pollIntervalMs())
@@ -416,6 +416,15 @@ export const jamSession = {
 
     jamStore.state.detached = false
     await resync()
+  },
+
+  /**
+   * Catch up with the Jam after falling behind, on fresh readings of its clock and state.
+   */
+  async syncNow() {
+    await jamClock.calibrate()
+    await resync()
+    jamPlayer.jumpToLive()
   },
 
   /**

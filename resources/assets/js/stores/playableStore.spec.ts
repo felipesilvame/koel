@@ -13,6 +13,8 @@ import { commonStore } from '@/stores/commonStore'
 import { overviewStore } from '@/stores/overviewStore'
 import { preferenceStore } from '@/stores/preferenceStore'
 import { playlistStore } from '@/stores/playlistStore'
+import { Filter } from '@/config/hooks'
+import { addFilter, removeFilter } from '@/hooks'
 
 describe('playableStore', () => {
   const h = createHarness({
@@ -196,6 +198,17 @@ describe('playableStore', () => {
     preferenceStore.temporary.transcode_on_mobile = true
     await playableStore.resolveSourceUrl(song)
     expect(fetchMock).toHaveBeenLastCalledWith(`songs/${song.id}/play-url?transcode=1`)
+  })
+
+  it('plays a song already held on the device without asking the server', async () => {
+    const song = h.factory('song').make()
+    const fetchMock = h.mock(signedUrlService, 'fetch')
+    const filter = addFilter<string | null>(Filter.BUFFERED_SOURCE_URL, () => 'blob:buffered')
+
+    expect(await playableStore.resolveSourceUrl(song)).toBe('blob:buffered')
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    removeFilter(filter)
   })
 
   it('asks for the lossless codecs this browser can play', async () => {

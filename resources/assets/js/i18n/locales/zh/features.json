@@ -80,9 +80,10 @@
       "detached": "未同步 · 点击同步",
       "blocked": "点按开始收听",
       "offline": "Jam · 无实时连接",
-      "syncing": "Jam · 正在同步",
+      "drifted": "不同步 · 点击同步",
       "round_trip": "Jam · {ms} 毫秒",
       "detached_description": "你正在独自收听。点击即可重新与 Jam 同步。",
+      "drifted_description": "你与 Jam 的进度相差较大。点击即可跟上。",
       "description": "Jam 同步：{status}。往返延迟 {roundTrip}，偏差 {drift}。",
       "milliseconds": "{ms} 毫秒",
       "unknown": "未知",
@@ -91,7 +92,7 @@
         "detached": "已脱离",
         "blocked": "已阻止",
         "offline": "离线",
-        "syncing": "正在同步",
+        "drifted": "不同步",
         "synced": "已同步"
       }
     },

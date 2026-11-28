@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { makeJamPlaybackState } from '@/jam/__tests__/fixtures'
-import { correctDrift, expectedPositionMs, NUDGE_RATE_DELTA } from '@/jam/utils/drift'
+import {
+  ALIGNMENT_THRESHOLD_MS,
+  DRIFT_TOLERANCE_MS,
+  expectedPositionMs,
+  hasPlaybackJumped,
+  isMisaligned,
+  isOutOfSync,
+} from '@/jam/utils/drift'
 
 describe('drift', () => {
   it('moves a playing song on with the server clock', () => {
@@ -15,22 +22,32 @@ describe('drift', () => {
     expect(expectedPositionMs(state, 12_500)).toBe(1_000)
   })
 
-  it('jumps when the player is far off', () => {
-    expect(correctDrift(-900, 5_000, 1)).toEqual({ kind: 'seek', positionMs: 5_000 })
+  it.each([ALIGNMENT_THRESHOLD_MS + 1, -ALIGNMENT_THRESHOLD_MS - 1])('finds a player %i ms off misaligned', driftMs => {
+    expect(isMisaligned(driftMs)).toBe(true)
+    expect(isOutOfSync(driftMs)).toBe(false)
+  })
+
+  it.each([DRIFT_TOLERANCE_MS + 1, -DRIFT_TOLERANCE_MS - 1])('finds a player %i ms off out of sync', driftMs => {
+    expect(isOutOfSync(driftMs)).toBe(true)
+  })
+
+  const playing = makeJamPlaybackState({
+    current_song_id: 'song',
+    is_playing: true,
+    position_ms: 1_000,
+    updated_at_server_ms: 10_000,
+  })
+
+  it('sees no jump in a song that just played on', () => {
+    const later = { ...playing, position_ms: 6_000, updated_at_server_ms: 15_000 }
+
+    expect(hasPlaybackJumped(playing, later)).toBe(false)
   })
 
   it.each([
-    [300, 1 - NUDGE_RATE_DELTA],
-    [-300, 1 + NUDGE_RATE_DELTA],
-  ])('nudges a player %i ms off to rate %f', (driftMs, rate) => {
-    expect(correctDrift(driftMs, 5_000, 1)).toEqual({ kind: 'rate', rate })
-  })
-
-  it('goes back to normal speed once in sync', () => {
-    expect(correctDrift(10, 5_000, 1.04)).toEqual({ kind: 'rate', rate: 1 })
-  })
-
-  it('keeps nudging until close enough, so it does not flip back and forth', () => {
-    expect(correctDrift(100, 5_000, 0.96)).toEqual({ kind: 'none' })
+    ['moved to another spot', { position_ms: 4_000 }],
+    ['replaced by another', { current_song_id: 'other-song' }],
+  ])('sees a jump when the song is %s', (_, change) => {
+    expect(hasPlaybackJumped(playing, { ...playing, ...change })).toBe(true)
   })
 })

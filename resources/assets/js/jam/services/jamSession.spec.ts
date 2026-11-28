@@ -117,6 +117,26 @@ describe('jamSession', () => {
     expect(applyMock).toHaveBeenCalled()
   })
 
+  it('catches up on a fresh clock reading and Jam state', async () => {
+    const session = sessionAsGuest()
+    jamStore.state.session = session
+    const calibrateMock = h.mock(jamClock, 'calibrate')
+    const syncMock = h.mock(jamApi, 'sync').mockResolvedValue({
+      session,
+      playback: makeJamPlaybackState(),
+      queue: { version: 1, songs: [] },
+      server_time_ms: 0,
+    })
+    h.mock(jamPlayer, 'applyPlayback')
+    const jumpMock = h.mock(jamPlayer, 'jumpToLive')
+
+    await jamSession.syncNow()
+
+    expect(calibrateMock).toHaveBeenCalled()
+    expect(syncMock).toHaveBeenCalledWith(session.id)
+    expect(jumpMock).toHaveBeenCalled()
+  })
+
   it('syncs a detached guest again once the host lets guests control playback', async () => {
     const session = sessionAsGuest()
     const connectMock = stubEntering(session)

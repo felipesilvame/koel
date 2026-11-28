@@ -5,18 +5,29 @@ import { queueStore } from '@/stores/queueStore'
 import { playableStore } from '@/stores/playableStore'
 import { jamApi } from '@/jam/services/jamApi'
 import { routeMediaKeysThroughJam } from '@/jam/services/jamPlayback'
+import { jamSongBuffer } from '@/jam/services/jamSongBuffer'
 import { jamStore } from '@/jam/stores/jamStore'
-import { correctDrift, expectedPositionMs } from '@/jam/utils/drift'
+import {
+  AUTO_SYNC_WINDOW_MS,
+  expectedPositionMs,
+  hasPlaybackJumped,
+  isMisaligned,
+  MAX_AUTO_SYNCS_PER_SONG,
+} from '@/jam/utils/drift'
 import type { JamPlaybackState, JamQueuePayload } from '@/jam/types'
 
 const RECONCILE_INTERVAL_MS = 1_000
 const HAVE_FUTURE_DATA = 3
 const DEFAULT_CORRECTION_HOLD_MS = 1_500
+const BUFFER_NEXT_SONG_AFTER_SECONDS = 10
 
 let rendering: Promise<void> | null = null
 let applyingRemoteChange = false
 let reconcileTimer: number | undefined
 let correctionsHeldUntilMs = 0
+let followedState: JamPlaybackState | null = null
+let autoSyncsLeft = 0
+let autoSyncsAllowedUntilMs = 0
 
 const media = () => localPlayer.media
 
@@ -34,6 +45,25 @@ const resolveQueuedSong = async (songId: Playable['id']) => {
 
 const noteWhetherAutoplayWasBlocked = (shouldPlay: boolean) => {
   jamStore.state.needsUserGesture = shouldPlay && media().paused
+}
+
+const allowAutoSyncs = () => {
+  autoSyncsLeft = MAX_AUTO_SYNCS_PER_SONG
+  autoSyncsAllowedUntilMs = Date.now() + AUTO_SYNC_WINDOW_MS
+}
+
+const mayAutoSync = () => autoSyncsLeft > 0 && Date.now() < autoSyncsAllowedUntilMs
+
+const driftFrom = (state: JamPlaybackState) => jamPlayer.positionMs() - expectedPositionMs(state, jamStore.serverNow())
+
+const jumpToPositionOf = (state: JamPlaybackState) => {
+  localPlayer.seekTo(expectedPositionMs(state, jamStore.serverNow()) / 1_000)
+  jamStore.state.driftMs = null
+}
+
+const followJump = (state: JamPlaybackState) => {
+  isMisaligned(driftFrom(state)) && jumpToPositionOf(state)
+  allowAutoSyncs()
 }
 
 /**
@@ -84,15 +114,21 @@ const render = async (state: JamPlaybackState) => {
   const positionSeconds = expectedPositionMs(state, jamStore.serverNow()) / 1_000
 
   if (queueStore.current?.id !== song.id) {
+    jamStore.state.driftMs = null
     await startLocally(song, positionSeconds, state.is_playing)
+    allowAutoSyncs()
   } else if (!state.is_playing) {
     await pauseLocally(positionSeconds)
   } else if (media().paused) {
     await resumeLocally(positionSeconds)
+    allowAutoSyncs()
+  } else if (!followedState || hasPlaybackJumped(followedState, state)) {
+    followJump(state)
   } else {
-    jamPlayer.correctDrift()
+    jamPlayer.measureDrift()
   }
 
+  followedState = state
   routeMediaKeysThroughJam()
 }
 
@@ -124,6 +160,14 @@ const isOutOfStep = (state: JamPlaybackState) => {
   return state.is_playing === media().paused
 }
 
+const bufferNextSong = () => {
+  const playing = queueStore.current
+
+  if (playing && media().currentTime >= BUFFER_NEXT_SONG_AFTER_SECONDS) {
+    jamSongBuffer.keep(playing, queueStore.next)
+  }
+}
+
 const reconcile = () => {
   const state = jamStore.state.playback
 
@@ -138,7 +182,8 @@ const reconcile = () => {
     return
   }
 
-  jamPlayer.correctDrift()
+  jamPlayer.measureDrift()
+  bufferNextSong()
 }
 
 /**
@@ -195,38 +240,47 @@ export const jamPlayer = {
   },
 
   /**
-   * Let go of the local player when a guest detaches: drop any speed nudge and the sync readings.
+   * Let go of the local player when a guest detaches. Following the Jam again starts from scratch.
    */
   release() {
-    const element = media()
-
-    if (element) {
-      element.playbackRate = 1
-    }
-
+    followedState = null
     jamStore.state.driftMs = null
     jamStore.state.needsUserGesture = false
   },
 
-  correctDrift() {
+  /**
+   * Take note of how far this device is from the Jam. It only jumps there on its own shortly after a song
+   * starts: later on, whoever is listening decides. A player that is still loading keeps its last reading.
+   */
+  measureDrift() {
     const state = jamStore.state.playback
     const element = media()
 
-    if (!state?.is_playing || element.seeking || element.readyState < HAVE_FUTURE_DATA) {
+    if (!state?.is_playing) {
       jamStore.state.driftMs = null
       return
     }
 
-    const expectedMs = expectedPositionMs(state, jamStore.serverNow())
-    const driftMs = this.positionMs() - expectedMs
-    const correction = correctDrift(driftMs, expectedMs, element.playbackRate)
+    if (element.seeking || element.readyState < HAVE_FUTURE_DATA) {
+      return
+    }
 
+    const driftMs = driftFrom(state)
     jamStore.state.driftMs = driftMs
 
-    if (correction.kind === 'seek') {
-      localPlayer.seekTo(correction.positionMs / 1_000)
-    } else if (correction.kind === 'rate') {
-      element.playbackRate = correction.rate
+    if (isMisaligned(driftMs) && mayAutoSync()) {
+      autoSyncsLeft--
+      jumpToPositionOf(state)
+    }
+  },
+
+  /** Catch up because the listener asked to. */
+  jumpToLive() {
+    const state = jamStore.state.playback
+
+    if (state?.is_playing && !jamStore.state.detached) {
+      jumpToPositionOf(state)
+      allowAutoSyncs()
     }
   },
 
@@ -259,16 +313,17 @@ export const jamPlayer = {
    */
   async stop() {
     this.stopReconciling()
+    followedState = null
     await stopLocally()
 
     const element = media()
 
     if (element) {
-      element.playbackRate = 1
       element.removeAttribute('src')
       element.load()
     }
 
+    jamSongBuffer.clear()
     queueStore.all.forEach(playable => (playable.playback_state = 'Stopped'))
   },
 }

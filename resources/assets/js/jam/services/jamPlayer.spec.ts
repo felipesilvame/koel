@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
 import { playbackService as localPlayer } from '@/services/QueuePlaybackService'
 import { playableStore } from '@/stores/playableStore'
@@ -7,7 +7,9 @@ import { makeJamPlaybackState, makeJamSession } from '@/jam/__tests__/fixtures'
 import { jamApi } from '@/jam/services/jamApi'
 import { jamPlayer } from '@/jam/services/jamPlayer'
 import { jamStore } from '@/jam/stores/jamStore'
-import { NUDGE_RATE_DELTA } from '@/jam/utils/drift'
+import type { JamPlaybackState } from '@/jam/types'
+import { jamSongBuffer } from '@/jam/services/jamSongBuffer'
+import { AUTO_SYNC_WINDOW_MS, MAX_AUTO_SYNCS_PER_SONG } from '@/jam/utils/drift'
 
 describe('jamPlayer', () => {
   let songs: Playable[]
@@ -15,6 +17,7 @@ describe('jamPlayer', () => {
   const h = createHarness({
     beforeEach: () => {
       jamStore.reset()
+      jamPlayer.release()
       playableStore.vault.clear()
       queueStore.clearSilently()
       h.createAudioPlayer()
@@ -101,26 +104,92 @@ describe('jamPlayer', () => {
     expect(stopMock).toHaveBeenCalled()
   })
 
-  it('jumps to the right spot when far off', () => {
-    h.mock(jamStore, 'serverNow').mockReturnValue(10_000)
-    jamStore.state.playback = makeJamPlaybackState({ current_song_id: songs[0].id, is_playing: true })
-    pretendMediaIs({ currentTime: 8, readyState: 4, seeking: false })
+  const playingState = (overrides: Partial<JamPlaybackState> = {}) =>
+    makeJamPlaybackState({ current_song_id: songs[0].id, is_playing: true, ...overrides })
+
+  const playAlong = async (currentTime: number, serverNowMs = 10_000) => {
+    h.mock(jamStore, 'serverNow').mockReturnValue(serverNowMs)
+    songs[0].playback_state = 'Playing'
+    pretendMediaIs({ paused: false, currentTime, readyState: 4, seeking: false })
     const seekMock = h.mock(localPlayer, 'seekTo')
 
-    jamPlayer.correctDrift()
+    await jamPlayer.applyPlayback(playingState())
 
+    return seekMock
+  }
+
+  it('catches up on its own only a couple of times after a song starts', async () => {
+    const seekMock = await playAlong(10)
+
+    pretendMediaIs({ currentTime: 7 })
+    Array.from({ length: MAX_AUTO_SYNCS_PER_SONG + 1 }, () => jamPlayer.measureDrift())
+
+    expect(seekMock).toHaveBeenCalledTimes(MAX_AUTO_SYNCS_PER_SONG)
     expect(seekMock).toHaveBeenCalledWith(10)
-    expect(jamStore.state.driftMs).toBe(-2_000)
   })
 
-  it('speeds up slightly when a little behind', () => {
-    h.mock(jamStore, 'serverNow').mockReturnValue(10_000)
-    jamStore.state.playback = makeJamPlaybackState({ current_song_id: songs[0].id, is_playing: true })
-    pretendMediaIs({ currentTime: 9.7, readyState: 4, seeking: false })
+  it('leaves a player that drifts later in the song alone', async () => {
+    vi.useFakeTimers()
+    const seekMock = await playAlong(10)
 
-    jamPlayer.correctDrift()
+    vi.advanceTimersByTime(AUTO_SYNC_WINDOW_MS)
+    pretendMediaIs({ currentTime: 2 })
+    jamPlayer.measureDrift()
 
-    expect(localPlayer.media.playbackRate).toBe(1 + NUDGE_RATE_DELTA)
+    expect(seekMock).not.toHaveBeenCalled()
+    expect(jamStore.state.driftMs).toBe(-8_000)
+    vi.useRealTimers()
+  })
+
+  it('keeps its last reading while the player is loading', async () => {
+    await playAlong(10)
+    jamStore.state.driftMs = -7_000
+    pretendMediaIs({ readyState: 2 })
+
+    jamPlayer.measureDrift()
+
+    expect(jamStore.state.driftMs).toBe(-7_000)
+  })
+
+  it('follows when someone moves the song to another spot', async () => {
+    vi.useFakeTimers()
+    const seekMock = await playAlong(10)
+    vi.advanceTimersByTime(AUTO_SYNC_WINDOW_MS)
+
+    await jamPlayer.applyPlayback(playingState({ position_ms: 13_000, updated_at_server_ms: 10_000, version: 2 }))
+
+    expect(seekMock).toHaveBeenCalledWith(13)
+    vi.useRealTimers()
+  })
+
+  it('catches up when the listener asks to', async () => {
+    const seekMock = await playAlong(10)
+    pretendMediaIs({ currentTime: 3 })
+
+    jamPlayer.jumpToLive()
+
+    expect(seekMock).toHaveBeenCalledWith(10)
+    expect(jamStore.state.driftMs).toBeNull()
+  })
+
+  it('buffers the next song once the playing one is under way', () => {
+    vi.useFakeTimers()
+    const keepMock = h.mock(jamSongBuffer, 'keep')
+    songs[0].playback_state = 'Playing'
+    jamStore.state.playback = playingState()
+    h.mock(jamStore, 'serverNow').mockReturnValue(30_000)
+    pretendMediaIs({ paused: false, currentTime: 30, readyState: 4, seeking: false })
+
+    jamPlayer.startReconciling()
+    vi.advanceTimersByTime(1_000)
+
+    expect(keepMock).toHaveBeenCalledWith(
+      expect.objectContaining({ id: songs[0].id }),
+      expect.objectContaining({ id: songs[1].id }),
+    )
+
+    jamPlayer.stopReconciling()
+    vi.useRealTimers()
   })
 
   it('does not play the Jam for a detached guest but keeps its latest state', async () => {
@@ -145,11 +214,11 @@ describe('jamPlayer', () => {
 
   it('unloads the Jam song when stopping', async () => {
     localPlayer.media.src = 'http://test/play/song'
-    localPlayer.media.playbackRate = 1.04
+    const clearBufferMock = h.mock(jamSongBuffer, 'clear')
 
     await jamPlayer.stop()
 
     expect(localPlayer.media.getAttribute('src')).toBeNull()
-    expect(localPlayer.media.playbackRate).toBe(1)
+    expect(clearBufferMock).toHaveBeenCalled()
   })
 })

@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vite-plus/test'
+import { describe, expect, it, vi } from 'vite-plus/test'
 import { createHarness } from '@/__tests__/TestHarness'
 import { jamApi } from '@/jam/services/jamApi'
-import { estimateClockOffset, jamClock } from '@/jam/services/jamClock'
+import { CLOCK_RECALIBRATION_INTERVAL_MS, estimateClockOffset, jamClock } from '@/jam/services/jamClock'
 import { jamStore } from '@/jam/stores/jamStore'
 
 describe('jamClock', () => {
@@ -25,6 +25,23 @@ describe('jamClock', () => {
 
     expect(Math.abs(jamStore.state.clockOffsetMs - 60_000)).toBeLessThan(50)
     expect(jamStore.state.roundTripMs).not.toBeNull()
+  })
+
+  it('reads the server clock again only once the last reading is old', async () => {
+    vi.useFakeTimers()
+    const fetchMock = h.mock(jamApi, 'fetchServerTime').mockResolvedValue({ server_time_ms: 0 })
+    await jamClock.calibrate()
+    fetchMock.mockClear()
+
+    await jamClock.calibrateIfStale()
+
+    expect(fetchMock).not.toHaveBeenCalled()
+
+    vi.advanceTimersByTime(CLOCK_RECALIBRATION_INTERVAL_MS)
+    await jamClock.calibrateIfStale()
+
+    expect(fetchMock).toHaveBeenCalled()
+    vi.useRealTimers()
   })
 
   it('keeps the previous offset when the server cannot be reached', async () => {

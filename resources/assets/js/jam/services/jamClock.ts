@@ -3,6 +3,9 @@ import { jamStore } from '@/jam/stores/jamStore'
 import { logger } from '@/utils/logger'
 
 const SAMPLE_COUNT = 3
+export const CLOCK_RECALIBRATION_INTERVAL_MS = 60_000
+
+let calibratedAtMs = 0
 
 export interface ClockSample {
   sentAtMs: number
@@ -53,5 +56,13 @@ export const jamClock = {
 
     jamStore.state.clockOffsetMs = offsetMs
     jamStore.state.roundTripMs = roundTripMs
+    calibratedAtMs = Date.now()
+  },
+
+  /** Device clocks barely move, and every estimate differs a little with the network's mood. */
+  async calibrateIfStale() {
+    if (Date.now() - calibratedAtMs >= CLOCK_RECALIBRATION_INTERVAL_MS) {
+      await this.calibrate()
+    }
   },
 }

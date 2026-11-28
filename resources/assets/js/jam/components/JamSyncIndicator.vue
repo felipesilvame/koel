@@ -7,7 +7,7 @@
     @click.prevent="onClick"
   >
     <JamStatusDot :status />
-    <span class="hidden md:inline text-sm">{{ label }}</span>
+    <span :class="needsAction || 'hidden md:inline'" class="text-sm">{{ label }}</span>
     <span class="sr-only">{{ description }}</span>
   </FooterBtn>
 </template>
@@ -35,8 +35,8 @@ const label = computed(() => {
       return t('features.jam.sync.blocked')
     case 'offline':
       return t('features.jam.sync.offline')
-    case 'syncing':
-      return t('features.jam.sync.syncing')
+    case 'drifted':
+      return t('features.jam.sync.drifted')
     default:
       return jamStore.state.roundTripMs === null
         ? 'Jam'
@@ -44,9 +44,16 @@ const label = computed(() => {
   }
 })
 
+/** Small screens only have room for the dot, unless there is something to tap for. */
+const needsAction = computed(() => ['detached', 'blocked', 'drifted'].includes(status.value))
+
 const description = computed(() => {
   if (status.value === 'detached') {
     return t('features.jam.sync.detached_description')
+  }
+
+  if (status.value === 'drifted') {
+    return t('features.jam.sync.drifted_description')
   }
 
   const roundTrip =
@@ -73,6 +80,11 @@ const onClick = async () => {
 
   if (status.value === 'blocked') {
     await jamPlayer.resumeAfterUserGesture()
+    return
+  }
+
+  if (status.value === 'drifted') {
+    await jamSession.syncNow()
     return
   }
 

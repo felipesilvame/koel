@@ -1,8 +1,8 @@
 import { computed } from 'vue'
 import { jamStore } from '@/jam/stores/jamStore'
-import { NUDGE_THRESHOLD_MS } from '@/jam/utils/drift'
+import { isOutOfSync } from '@/jam/utils/drift'
 
-export type JamSyncStatus = 'detached' | 'blocked' | 'offline' | 'syncing' | 'synced'
+export type JamSyncStatus = 'detached' | 'blocked' | 'drifted' | 'offline' | 'synced'
 
 export const useJamSyncStatus = () => {
   const status = computed<JamSyncStatus>(() => {
@@ -14,13 +14,13 @@ export const useJamSyncStatus = () => {
       return 'blocked'
     }
 
-    if (jamStore.state.connection !== 'connected') {
-      return 'offline'
-    }
-
     const driftMs = jamStore.state.driftMs
 
-    return driftMs !== null && Math.abs(driftMs) > NUDGE_THRESHOLD_MS ? 'syncing' : 'synced'
+    if (driftMs !== null && isOutOfSync(driftMs)) {
+      return 'drifted'
+    }
+
+    return jamStore.state.connection === 'connected' ? 'synced' : 'offline'
   })
 
   return { status }

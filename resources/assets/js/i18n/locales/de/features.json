@@ -80,9 +80,10 @@
       "detached": "Nicht live · Synchronisieren",
       "blocked": "Tippen zum Hören",
       "offline": "Jam · keine Live-Verbindung",
-      "syncing": "Jam · synchronisiert",
+      "drifted": "Asynchron · Synchronisieren",
       "round_trip": "Jam · {ms} ms",
       "detached_description": "Du hörst allein. Klicke, um dich wieder mit der Jam zu synchronisieren.",
+      "drifted_description": "Du bist von der Jam abgewichen. Klicke, um aufzuholen.",
       "description": "Jam-Synchronisierung: {status}. Laufzeit {roundTrip}, Abweichung {drift}.",
       "milliseconds": "{ms} ms",
       "unknown": "unbekannt",
@@ -91,7 +92,7 @@
         "detached": "getrennt",
         "blocked": "blockiert",
         "offline": "offline",
-        "syncing": "synchronisiert gerade",
+        "drifted": "asynchron",
         "synced": "synchron"
       }
     },

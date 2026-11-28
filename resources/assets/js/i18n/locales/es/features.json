@@ -80,9 +80,10 @@
       "detached": "Desfasado · Sincronizar",
       "blocked": "Toca para escuchar",
       "offline": "Jam · sin conexión en vivo",
-      "syncing": "Jam · sincronizando",
+      "drifted": "Sin sincronía · Sincronizar",
       "round_trip": "Jam · {ms} ms",
       "detached_description": "Estás escuchando por tu cuenta. Haz clic para volver a sincronizarte con la Jam.",
+      "drifted_description": "Te has desfasado de la Jam. Haz clic para ponerte al día.",
       "description": "Sincronización de la Jam: {status}. Ida y vuelta: {roundTrip}; desfase: {drift}.",
       "milliseconds": "{ms} ms",
       "unknown": "desconocido",
@@ -91,7 +92,7 @@
         "detached": "desfasada",
         "blocked": "bloqueada",
         "offline": "sin conexión",
-        "syncing": "sincronizando",
+        "drifted": "sin sincronía",
         "synced": "sincronizada"
       }
     },

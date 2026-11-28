@@ -80,9 +80,10 @@
       "detached": "Not live · Sync",
       "blocked": "Tap to listen",
       "offline": "Jam · no live link",
-      "syncing": "Jam · syncing",
+      "drifted": "Out of sync · Sync",
       "round_trip": "Jam · {ms} ms",
       "detached_description": "You are listening on your own. Click to sync with the Jam again.",
+      "drifted_description": "You have drifted away from the Jam. Click to catch up.",
       "description": "Jam sync: {status}. Round trip {roundTrip}, drift {drift}.",
       "milliseconds": "{ms} ms",
       "unknown": "unknown",
@@ -91,7 +92,7 @@
         "detached": "detached",
         "blocked": "blocked",
         "offline": "offline",
-        "syncing": "syncing",
+        "drifted": "out of sync",
         "synced": "synced"
       }
     },

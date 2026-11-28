@@ -37,13 +37,24 @@ describe('jamSyncIndicator.vue', () => {
     screen.getByText('Jam · 42 ms')
   })
 
-  it('shows when the player is catching up', () => {
+  it('lets the Jam run a few seconds apart', () => {
     joinAJam()
-    jamStore.state.driftMs = -400
+    jamStore.state.driftMs = -5_000
 
     h.render(Component)
 
-    screen.getByText('Jam · syncing')
+    screen.getByText('Jam · 42 ms')
+  })
+
+  it('offers to sync a player that has drifted too far', async () => {
+    joinAJam()
+    jamStore.state.driftMs = -7_000
+    const syncMock = h.mock(jamSession, 'syncNow')
+
+    h.render(Component)
+    await h.user.click(screen.getByText('Out of sync · Sync'))
+
+    expect(syncMock).toHaveBeenCalled()
   })
 
   it('says when there is no live connection', () => {
