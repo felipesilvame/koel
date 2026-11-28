@@ -15,6 +15,7 @@ describe('anonymousGuestPlayButton.vue', () => {
 
   const renderComponent = (streamable?: Streamable) =>
     h.render(Component, {
+      props: { variant: 'plain' },
       global: {
         provide: {
           [CurrentStreamableKey as symbol]: ref(streamable),

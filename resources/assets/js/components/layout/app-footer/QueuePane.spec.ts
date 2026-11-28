@@ -1,0 +1,21 @@
+import { screen, waitFor } from '@testing-library/vue'
+import { reactive } from 'vue'
+import { describe, expect, it } from 'vite-plus/test'
+import { createHarness } from '@/__tests__/TestHarness'
+import { queueStore } from '@/stores/queueStore'
+import Component from './QueuePane.vue'
+
+describe('queuePane.vue', () => {
+  const h = createHarness({
+    beforeEach: () => queueStore.clearSilently(),
+  })
+
+  it('lists the queued playables', async () => {
+    queueStore.state.playables = reactive(h.factory('song').make(2))
+
+    h.render(Component)
+
+    await waitFor(() => screen.getByTestId('song-list'))
+    expect(screen.queryByText('No songs queued.')).toBeNull()
+  })
+})

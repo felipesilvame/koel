@@ -1,21 +1,15 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { ref } from 'vue'
+import { screen } from '@testing-library/vue'
 import { createHarness } from '@/__tests__/TestHarness'
 import { CurrentStreamableKey } from '@/config/symbols'
-import { radioStationStore } from '@/stores/radioStationStore'
 import Component from './FooterRadioStationInfo.vue'
 
 describe('footerRadioStationInfo.vue', () => {
-  const h = createHarness({
-    beforeEach: () => {
-      radioStationStore.nowPlaying.value = null
-    },
-  })
+  const h = createHarness()
 
-  it('marks a playing station', () => {
-    const station = h.factory('radio-station').make({ playback_state: 'Playing' })
-
-    const { container } = h.render(Component, {
+  const renderComponent = (station?: RadioStation) =>
+    h.render(Component, {
       global: {
         provide: {
           [<symbol>CurrentStreamableKey]: ref(station),
@@ -23,45 +17,17 @@ describe('footerRadioStationInfo.vue', () => {
       },
     })
 
-    expect(container.querySelector('.station-info')?.classList.contains('playing')).toBe(true)
+  it('shows the name of the current station', () => {
+    renderComponent(h.factory('radio-station').make({ name: 'Classic Rock' }))
+
+    screen.getByText('Classic Rock')
   })
 
-  it('shows now-playing info when available', async () => {
-    const station = h.factory('radio-station').make({
-      name: 'Classic Rock',
-      description: 'The best classic rock hits',
-      playback_state: 'Playing',
-    })
+  it('opens the player from the logo', async () => {
+    const { emitted } = renderComponent(h.factory('radio-station').make())
 
-    radioStationStore.nowPlaying.value = 'Led Zeppelin - Stairway to Heaven'
+    await h.user.click(screen.getByRole('button', { name: 'Open player' }))
 
-    const { html } = h.render(Component, {
-      global: {
-        provide: {
-          [<symbol>CurrentStreamableKey]: ref(station),
-        },
-      },
-    })
-
-    expect(html()).toContain('Led Zeppelin - Stairway to Heaven')
-    expect(html()).not.toContain('The best classic rock hits')
-  })
-
-  it('shows description when no now-playing info', () => {
-    const station = h.factory('radio-station').make({
-      name: 'Classic Rock',
-      description: 'The best classic rock hits',
-      playback_state: 'Playing',
-    })
-
-    const { html } = h.render(Component, {
-      global: {
-        provide: {
-          [<symbol>CurrentStreamableKey]: ref(station),
-        },
-      },
-    })
-
-    expect(html()).toContain('The best classic rock hits')
+    expect(emitted().expand).toHaveLength(1)
   })
 })

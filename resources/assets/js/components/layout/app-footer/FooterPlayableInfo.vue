@@ -1,25 +1,18 @@
 <template>
-  <div
-    :class="{ playing: playable?.playback_state === 'Playing' }"
-    :draggable="draggable"
-    class="song-info px-6 py-0 flex items-center content-start w-[84px] md:w-[420px] gap-5"
-    @dragstart="onDragStart"
-  >
+  <div :draggable class="song-info flex flex-1 items-center gap-4 min-w-0" @dragstart="onDragStart">
     <button
-      v-koel-tooltip="playable ? t('player.scroll_to_current') : undefined"
+      :aria-label="t('player.expand')"
       :disabled="!playable"
-      :aria-label="t('player.scroll_to_current')"
-      class="album-thumb block h-[55%] md:h-3/4 aspect-square rounded-full bg-cover disabled:cursor-default"
+      class="shrink-0 size-16 rounded-md overflow-hidden bg-k-fg-5 disabled:cursor-default"
       type="button"
-      @click="scrollToCurrentInQueue"
-    />
-    <div v-if="playable" class="meta overflow-hidden hidden md:block">
-      <h3 class="title overflow-hidden whitespace-nowrap">
-        <MarqueeText :text="playable.title" />
-      </h3>
-      <a :href="artistOrPodcastUri" class="artist overflow-hidden whitespace-nowrap block text-[0.9rem]">
-        <MarqueeText :text="artistOrPodcastName" />
-      </a>
+      @click="emit('expand')"
+    >
+      <img :src="cover" alt="" class="size-full object-cover" draggable="false" />
+    </button>
+
+    <div v-if="playable" class="flex-1 min-w-0">
+      <p class="text-lg text-k-fg truncate">{{ playable.title }}</p>
+      <NowPlayingByline :listen-only class="text-base text-k-fg-60" />
     </div>
   </div>
 </template>
@@ -30,85 +23,27 @@ import type { Ref } from 'vue'
 import { computed, ref } from 'vue'
 import { t } from '@/i18n'
 import { getPlayableProp, requireInjection, use } from '@/utils/helpers'
-import { isSong } from '@/utils/typeGuards'
 import { CurrentStreamableKey } from '@/config/symbols'
 import { useDraggable } from '@/composables/useDragAndDrop'
-import { useRouter } from '@/composables/useRouter'
 import { useBranding } from '@/composables/useBranding'
-import { cache } from '@/services/cache'
 
-import MarqueeText from '@/components/ui/MarqueeText.vue'
+import NowPlayingByline from '@/components/layout/app-footer/NowPlayingByline.vue'
+
+const props = defineProps<{ listenOnly?: boolean }>()
+const emit = defineEmits<{ (e: 'expand'): void }>()
 
 const { startDragging } = useDraggable('playables')
-const { go, url } = useRouter()
 const { cover: defaultCover } = useBranding()
 
 const playable = requireInjection<Ref<Playable | undefined>>(CurrentStreamableKey, ref())
 
 const cover = computed(() =>
-  playable.value ? getPlayableProp(playable.value, 'album_small_cover', 'episode_image') : defaultCover,
+  playable.value
+    ? (getPlayableProp(playable.value, 'album_small_cover', 'episode_image') ?? defaultCover)
+    : defaultCover,
 )
 
-const artistOrPodcastUri = computed(() => {
-  if (!playable.value) {
-    return ''
-  }
+const draggable = computed(() => Boolean(playable.value) && !props.listenOnly && !isMobile.any)
 
-  return isSong(playable.value)
-    ? url('artists.show', { id: playable.value?.artist_id })
-    : url('podcasts.show', { id: playable.value?.podcast_id })
-})
-
-const artistOrPodcastName = computed(() =>
-  playable.value ? getPlayableProp(playable.value, 'artist_name', 'podcast_title') : '',
-)
-
-const coverBackgroundImage = computed(() => `url(${cover.value ?? defaultCover})`)
-const draggable = computed(() => Boolean(playable.value) && !isMobile.any)
-
-const onDragStart = (event: DragEvent) => use(playable.value, p => startDragging(event, [p]))
-
-const scrollToCurrentInQueue = () => {
-  if (!playable.value) {
-    return
-  }
-
-  cache.set('scroll-to-current-in-queue', true)
-  go(url('queue'))
-}
+const onDragStart = (event: DragEvent) => use(playable.value, current => startDragging(event, [current]))
 </script>
-
-<style lang="postcss" scoped>
-@reference '@css/app.pcss';
-.song-info {
-  :fullscreen & {
-    @apply pl-0;
-  }
-
-  .album-thumb {
-    background-image: v-bind(coverBackgroundImage);
-
-    :fullscreen & {
-      @apply h-20;
-    }
-  }
-
-  .meta {
-    :fullscreen & {
-      @apply -mt-72 origin-bottom-left absolute overflow-hidden;
-
-      .title {
-        @apply text-5xl mb-[0.4rem] font-bold;
-      }
-
-      .artist {
-        @apply text-3xl w-fit;
-      }
-    }
-  }
-
-  &.playing .album-thumb {
-    @apply motion-reduce:animate-none animate-vinyl-spin;
-  }
-}
-</style>

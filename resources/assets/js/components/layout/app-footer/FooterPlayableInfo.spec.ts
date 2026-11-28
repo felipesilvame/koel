@@ -3,82 +3,37 @@ import { ref } from 'vue'
 import { screen } from '@testing-library/vue'
 import { createHarness } from '@/__tests__/TestHarness'
 import { CurrentStreamableKey } from '@/config/symbols'
-import { cache } from '@/services/cache'
-import Router from '@/router'
 import Component from './FooterPlayableInfo.vue'
 
 describe('footerPlayableInfo.vue', () => {
   const h = createHarness()
 
-  it('shows no details without a current playable', () => {
-    h.render(Component)
-
-    expect(screen.queryByRole('link')).toBeNull()
-  })
-
-  it('links a song to its artist', () => {
-    const song = h.factory('song').make()
-
+  const renderComponent = (playable?: Playable) =>
     h.render(Component, {
       global: {
         provide: {
-          [<symbol>CurrentStreamableKey]: ref(song),
+          [<symbol>CurrentStreamableKey]: ref(playable),
         },
       },
     })
 
-    expect(screen.getByRole('link').getAttribute('href')).toBe(Router.url('artists.show', { id: song.artist_id }))
+  it('shows the title of the current playable', () => {
+    renderComponent(h.factory('song').make({ title: 'Talk To You' }))
+
+    screen.getByText('Talk To You')
   })
 
-  it('links an episode to its podcast', () => {
-    const episode = h.factory('episode').make()
+  it('opens the player from the cover', async () => {
+    const { emitted } = renderComponent(h.factory('song').make())
 
-    h.render(Component, {
-      global: {
-        provide: {
-          [<symbol>CurrentStreamableKey]: ref(episode),
-        },
-      },
-    })
+    await h.user.click(screen.getByRole('button', { name: 'Open player' }))
 
-    expect(screen.getByRole('link').getAttribute('href')).toBe(Router.url('podcasts.show', { id: episode.podcast_id }))
+    expect(emitted().expand).toHaveLength(1)
   })
 
-  it('navigates to queue and sets scroll intent on thumbnail click', async () => {
-    const song = h.factory('song').make({
-      title: 'Test Song',
-      album_cover: 'https://via.placeholder.com/150',
-      playback_state: 'Playing',
-      artist_id: 'test-artist',
-      artist_name: 'Test Artist',
-    })
+  it('has no player to open without a current playable', () => {
+    renderComponent()
 
-    const goMock = h.mock(Router, 'go')
-    const setMock = h.mock(cache, 'set')
-
-    h.render(Component, {
-      global: {
-        provide: {
-          [<symbol>CurrentStreamableKey]: ref(song),
-        },
-      },
-    })
-
-    await h.user.click(screen.getByRole('button', { name: 'Scroll to currently playing' }))
-
-    expect(setMock).toHaveBeenCalledWith('scroll-to-current-in-queue', true)
-    expect(goMock).toHaveBeenCalledWith('/#/queue')
-  })
-
-  it('does not navigate or set scroll intent when no playable', async () => {
-    const goMock = h.mock(Router, 'go')
-    const setMock = h.mock(cache, 'set')
-
-    h.render(Component)
-
-    await h.user.click(screen.getByRole('button', { name: 'Scroll to currently playing' }))
-
-    expect(goMock).not.toHaveBeenCalled()
-    expect(setMock).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Open player' }).hasAttribute('disabled')).toBe(true)
   })
 })

@@ -11,11 +11,15 @@
   "previous": "Riproduci il precedente in coda",
   "next": "Riproduci il successivo in coda",
   "queue": {
+    "title": "Coda",
     "button": "Coda (Q)",
     "added_items": "{count} elemento aggiunto alla coda. | {count} elementi aggiunti alla coda.",
     "nothing_to_add": "Nessun elemento applicabile da mettere in coda."
   },
   "up_next": "A seguire",
+  "expand": "Apri il lettore",
+  "collapse": "Riduci il lettore",
+  "now_playing": "In riproduzione",
   "apple_music": "Ascolta l’anteprima e acquista questo brano su Apple Music",
   "pause": "Pausa",
   "play_or_resume": "Riproduci o riprendi",

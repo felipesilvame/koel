@@ -11,11 +11,15 @@
   "previous": "Vorherigen Titel der Warteschlange abspielen",
   "next": "Nächsten Titel der Warteschlange abspielen",
   "queue": {
+    "title": "Warteschlange",
     "button": "Warteschlange (Q)",
     "added_items": "{count} Element zur Warteschlange hinzugefügt. | {count} Elemente zur Warteschlange hinzugefügt.",
     "nothing_to_add": "Keine passenden Elemente für die Warteschlange."
   },
   "up_next": "Als Nächstes",
+  "expand": "Player öffnen",
+  "collapse": "Player minimieren",
+  "now_playing": "Wird gerade abgespielt",
   "apple_music": "Diesen Song in Apple Music anhören und kaufen",
   "pause": "Pause",
   "play_or_resume": "Abspielen oder fortsetzen",

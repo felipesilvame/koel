@@ -15,6 +15,7 @@ describe('footerPlayButton.vue', () => {
 
   const renderComponent = (currentPlayable: Playable | null = null) => {
     return h.render(Component, {
+      props: { variant: 'plain' },
       global: {
         provide: {
           [<symbol>CurrentStreamableKey]: ref(currentPlayable),

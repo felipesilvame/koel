@@ -49,6 +49,31 @@ describe('index.vue', () => {
     })
   })
 
+  it('opens the full player from the mini player', async () => {
+    renderWithStreamable(h.factory('song').make())
+
+    await h.user.click(screen.getByRole('button', { name: 'Open player' }))
+
+    screen.getByRole('dialog', { name: 'Now Playing' })
+  })
+
+  it('keeps the full player closed while nothing is playing', async () => {
+    renderWithStreamable()
+
+    await h.user.click(screen.getByTestId('mini-player'))
+
+    expect(screen.queryByRole('dialog', { name: 'Now Playing' })).toBeNull()
+  })
+
+  it('minimizes the full player when the route changes', async () => {
+    renderWithStreamable(h.factory('song').make())
+    await h.user.click(screen.getByRole('button', { name: 'Open player' }))
+
+    h.visit('/queue')
+
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Now Playing' })).toBeNull())
+  })
+
   it('leaves the playing song loudness alone while a crossfade brings in the next song', async () => {
     const applyMock = h.mock(volumeNormalizer, 'applyToStreamable')
     const currentStreamable = renderWithStreamable(h.factory('song').make())

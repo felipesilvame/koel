@@ -1,26 +1,39 @@
 <template>
   <footer
-    class="flex flex-col relative z-20 bg-k-fg-3 border border-k-fg-5 m-4 rounded-xl overflow-hidden h-k-footer-height pt-(--progress-bar-height)"
+    class="flex flex-col shrink-0 relative z-20 bg-k-fg-3 border border-k-fg-5 m-4 md:ml-0 mb-0 rounded-xl overflow-hidden h-k-footer-height pt-(--progress-bar-height)"
     data-testid="anonymous-guest-footer"
   >
+    <audio id="audio-player" class="hidden" crossorigin="anonymous" />
     <AudioPlayer v-show="currentStreamable" class="pointer-events-none" />
 
-    <div class="relative flex flex-1">
-      <AnonymousGuestNowPlaying />
-
-      <div class="flex flex-1 items-center justify-center">
-        <AnonymousGuestPlayButton />
-      </div>
-
-      <FooterExtraControls />
-    </div>
+    <MiniPlayer listen-only @expand="expand">
+      <template #controls>
+        <AnonymousGuestPlayButton variant="plain" />
+      </template>
+    </MiniPlayer>
   </footer>
+
+  <Transition name="full-player">
+    <FullPlayer
+      v-if="expanded"
+      ref="fullPlayer"
+      :fullscreen="isFullscreen"
+      :next-playable
+      listen-only
+      @collapse="collapse"
+    >
+      <template #controls>
+        <AnonymousGuestPlayButton variant="filled" />
+      </template>
+      <template #queue>
+        <AnonymousGuestQueueList class="px-4" />
+      </template>
+    </FullPlayer>
+  </Transition>
 </template>
 
 <script lang="ts" setup>
-import { useFullscreen } from '@vueuse/core'
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { eventBus } from '@/utils/eventBus'
+import { nextTick, ref, useTemplateRef, watch } from 'vue'
 import { requireInjection } from '@/utils/helpers'
 import { isAudioContextSupported } from '@/utils/supports'
 import { CurrentStreamableKey } from '@/config/symbols'
@@ -28,15 +41,19 @@ import { audioService } from '@/services/audioService'
 import { playback } from '@/services/playbackManager'
 import { volumeNormalizer } from '@/services/volumeNormalizer'
 import { preferenceStore } from '@/stores/preferenceStore'
+import { useFullPlayer } from '@/composables/useFullPlayer'
 
 import AudioPlayer from '@/components/layout/app-footer/AudioPlayer.vue'
-import FooterExtraControls from '@/components/layout/app-footer/FooterExtraControls.vue'
-import AnonymousGuestNowPlaying from '@/jam/components/anonymous-guest/AnonymousGuestNowPlaying.vue'
+import FullPlayer from '@/components/layout/app-footer/FullPlayer.vue'
+import MiniPlayer from '@/components/layout/app-footer/MiniPlayer.vue'
 import AnonymousGuestPlayButton from '@/jam/components/anonymous-guest/AnonymousGuestPlayButton.vue'
+import AnonymousGuestQueueList from '@/jam/components/anonymous-guest/AnonymousGuestQueueList.vue'
 
 const currentStreamable = requireInjection(CurrentStreamableKey, ref())
 
-const { toggle: toggleFullscreen } = useFullscreen()
+const fullPlayer = useTemplateRef('fullPlayer')
+
+const { expanded, isFullscreen, nextPlayable, expand, collapse } = useFullPlayer(fullPlayer)
 
 /**
  * The equalizer and the visualizer listen through one audio graph per page. A guest who joins again gets a
@@ -64,8 +81,4 @@ watch(preferenceStore.initialized, initialized => initialized && initPlaybackRel
 watch([currentStreamable, () => preferenceStore.normalize_volume], ([streamable]) =>
   volumeNormalizer.applyToStreamable(streamable),
 )
-
-eventBus.on('FULLSCREEN_TOGGLE', toggleFullscreen)
-
-onBeforeUnmount(() => eventBus.off('FULLSCREEN_TOGGLE', toggleFullscreen))
 </script>

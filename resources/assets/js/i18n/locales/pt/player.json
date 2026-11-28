@@ -11,11 +11,15 @@
   "previous": "Reproduzir a anterior da fila",
   "next": "Reproduzir a próxima da fila",
   "queue": {
+    "title": "Fila",
     "button": "Fila (Q)",
     "added_items": "{count} item adicionado à fila. | {count} itens adicionados à fila.",
     "nothing_to_add": "Nenhum item aplicável para a fila."
   },
   "up_next": "A seguir",
+  "expand": "Abrir o player",
+  "collapse": "Minimizar o player",
+  "now_playing": "Tocando agora",
   "apple_music": "Ouvir prévia e comprar esta música no Apple Music",
   "pause": "Pausar",
   "play_or_resume": "Reproduzir ou retomar",

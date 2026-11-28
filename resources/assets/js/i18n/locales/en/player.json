@@ -11,11 +11,15 @@
   "previous": "Play previous in queue",
   "next": "Play next in queue",
   "queue": {
+    "title": "Queue",
     "button": "Queue (Q)",
     "added_items": "Added {count} item to queue. | Added {count} items to queue.",
     "nothing_to_add": "No applicable items to queue."
   },
   "up_next": "Up Next",
+  "expand": "Open player",
+  "collapse": "Minimize player",
+  "now_playing": "Now Playing",
   "apple_music": "Preview and buy this song on Apple Music",
   "pause": "Pause",
   "play_or_resume": "Play or resume",

@@ -1,20 +1,23 @@
 <template>
   <main
-    class="absolute md:relative top-0 h-full md:h-screen pt-k-header-height md:pt-0 w-full md:w-auto flex flex-col justify-end"
+    class="fixed inset-0 overflow-hidden md:relative md:inset-auto md:h-screen md:overflow-visible pt-k-header-height md:pt-0 flex flex-col justify-end"
     data-testid="anonymous-guest-shell"
   >
-    <template v-if="started">
-      <div class="relative flex flex-1 overflow-hidden">
-        <AnonymousGuestSidebar />
-        <AnonymousGuestMainContent class="m-4 md:ml-0 mb-0 bg-k-fg-3 border border-k-fg-5 rounded-xl" />
-        <SideSheet />
-        <ModalWrapper />
+    <div class="relative flex flex-1 overflow-hidden">
+      <AnonymousGuestSidebar v-if="started" />
+
+      <div class="flex flex-1 flex-col justify-end min-w-0 min-h-0">
+        <AnonymousGuestMainContent v-if="started" class="m-4 md:ml-0 mb-0 bg-k-fg-3 border border-k-fg-5 rounded-xl" />
+        <AnonymousGuestFooter />
       </div>
 
-      <LyricsOverlay />
-    </template>
+      <template v-if="started">
+        <SideSheet />
+        <ModalWrapper />
+      </template>
+    </div>
 
-    <AnonymousGuestFooter />
+    <LyricsOverlay v-if="started" />
   </main>
 </template>
 

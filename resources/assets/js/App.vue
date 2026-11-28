@@ -9,7 +9,7 @@
 
   <main
     v-if="layout === 'default' && initialized"
-    class="absolute md:relative top-0 h-full md:h-screen pt-k-header-height md:pt-0 w-full md:w-auto flex flex-col justify-end"
+    class="fixed inset-0 overflow-hidden md:relative md:inset-auto md:h-screen md:overflow-visible pt-k-header-height md:pt-0 flex flex-col justify-end"
     @dragend="onDragEnd"
     @dragleave="onDragLeave"
     @dragover="onDragOver"
@@ -17,9 +17,12 @@
   >
     <HotkeyListener />
     <HookSlot name="app.top" />
-    <MainWrapper />
+    <MainWrapper>
+      <template #footer>
+        <AppFooter />
+      </template>
+    </MainWrapper>
     <LyricsOverlay />
-    <AppFooter />
     <SupportKoel />
     <AiAssistantScreen v-if="commonStore.state.uses_ai" v-show="isCurrentScreen('AI')" />
     <DropZone v-show="showDropZone" @close="showDropZone = false" />

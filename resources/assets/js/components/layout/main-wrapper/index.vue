@@ -8,7 +8,12 @@
       {{ t('nav.skip_to_content') }}
     </a>
     <SideBar />
-    <MainContent class="m-4 md:ml-0 mb-0 bg-k-fg-3 border border-k-fg-5 rounded-xl" />
+
+    <div class="flex flex-1 flex-col min-w-0 min-h-0">
+      <MainContent class="m-4 md:ml-0 mb-0 bg-k-fg-3 border border-k-fg-5 rounded-xl" />
+      <slot name="footer" />
+    </div>
+
     <SideSheet />
     <ModalWrapper />
   </div>

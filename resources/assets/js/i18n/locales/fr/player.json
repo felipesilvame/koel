@@ -11,11 +11,15 @@
   "previous": "Lire le précédent de la file d’attente",
   "next": "Lire le suivant de la file d’attente",
   "queue": {
+    "title": "File d’attente",
     "button": "File d’attente (Q)",
     "added_items": "{count} élément ajouté à la file d’attente. | {count} éléments ajoutés à la file d’attente.",
     "nothing_to_add": "Aucun élément applicable à ajouter à la file d’attente."
   },
   "up_next": "À suivre",
+  "expand": "Ouvrir le lecteur",
+  "collapse": "Réduire le lecteur",
+  "now_playing": "En cours de lecture",
   "apple_music": "Écouter un extrait et acheter ce morceau sur Apple Music",
   "pause": "Pause",
   "play_or_resume": "Lire ou reprendre",

@@ -11,11 +11,15 @@
   "previous": "播放队列中的上一首",
   "next": "播放队列中的下一首",
   "queue": {
+    "title": "队列",
     "button": "队列 (Q)",
     "added_items": "已将 {count} 项添加到队列。 | 已将 {count} 项添加到队列。",
     "nothing_to_add": "没有可加入队列的项目。"
   },
   "up_next": "接下来播放",
+  "expand": "打开播放器",
+  "collapse": "最小化播放器",
+  "now_playing": "正在播放",
   "apple_music": "在 Apple Music 上试听并购买这首歌",
   "pause": "暂停",
   "play_or_resume": "播放或继续",

@@ -1,16 +1,8 @@
 <template>
-  <FooterButton
-    class="w-12! rounded-full border-2 border-solid border-k-fg-70 aspect-square transition-transform! hover:scale-125 text-2xl! has-[.icon-play]:indent-[0.23rem]"
-    @click.prevent="toggle"
-  >
-    <Icon v-if="playing" :icon="faPause" />
-    <Icon v-else :icon="faPlay" class="icon-play" />
-    <span class="sr-only">{{ label }}</span>
-  </FooterButton>
+  <PlayPauseButton :label :playing :variant @click.prevent="toggle" />
 </template>
 
 <script lang="ts" setup>
-import { faPause, faPlay } from '@fortawesome/free-solid-svg-icons'
 import { computed, ref } from 'vue'
 import { t } from '@/i18n'
 import { requireInjection } from '@/utils/helpers'
@@ -19,7 +11,9 @@ import { CurrentStreamableKey } from '@/config/symbols'
 import { playback } from '@/services/playbackManager'
 import { jamSession } from '@/jam/services/jamSession'
 
-import FooterButton from '@/components/layout/app-footer/FooterButton.vue'
+import PlayPauseButton from '@/components/layout/app-footer/PlayPauseButton.vue'
+
+defineProps<{ variant: 'plain' | 'filled' }>()
 
 const streamable = requireInjection(CurrentStreamableKey, ref())
 

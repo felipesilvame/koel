@@ -21,6 +21,7 @@ import { useDroppable } from '@/composables/useDragAndDrop'
 import { useRouter } from '@/composables/useRouter'
 import { useMessageToaster } from '@/composables/useMessageToaster'
 import { queueStore } from '@/stores/queueStore'
+import { cache } from '@/services/cache'
 
 import FooterButton from '@/components/layout/app-footer/FooterButton.vue'
 
@@ -63,7 +64,15 @@ const onDrop = async (event: DragEvent) => {
   return false
 }
 
-const showQueue = () => go(isCurrentScreen('Queue') ? -1 : url('queue'))
+const showQueue = () => {
+  if (isCurrentScreen('Queue')) {
+    go(-1)
+    return
+  }
+
+  cache.set('scroll-to-current-in-queue', true)
+  go(url('queue'))
+}
 </script>
 
 <style lang="postcss" scoped>

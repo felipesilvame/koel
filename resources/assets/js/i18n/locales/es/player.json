@@ -11,11 +11,15 @@
   "previous": "Reproducir la anterior de la cola",
   "next": "Reproducir la siguiente de la cola",
   "queue": {
+    "title": "Cola",
     "button": "Cola (Q)",
     "added_items": "Se agregó {count} elemento a la cola. | Se agregaron {count} elementos a la cola.",
     "nothing_to_add": "No hay elementos que se puedan poner en cola."
   },
   "up_next": "A continuación",
+  "expand": "Abrir el reproductor",
+  "collapse": "Minimizar el reproductor",
+  "now_playing": "Reproduciendo ahora",
   "apple_music": "Escuchar un adelanto y comprar esta canción en Apple Music",
   "pause": "Pausar",
   "play_or_resume": "Reproducir o reanudar",

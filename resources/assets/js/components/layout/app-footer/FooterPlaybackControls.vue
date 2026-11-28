@@ -1,10 +1,11 @@
 <template>
-  <div class="playback-controls flex flex-1 flex-col justify-center">
-    <div class="flex items-center justify-between md:justify-center gap-5 md:gap-12 px-4 md:px-0">
+  <div class="playback-controls flex flex-col justify-center">
+    <div class="flex items-center justify-between gap-4">
       <FavoriteButton
         v-if="streamable"
         :favorite="streamable.favorite"
-        class="text-base scale-105 origin-top"
+        class="text-2xl"
+        size="md"
         @toggle="toggleFavorite"
       />
 
@@ -13,25 +14,25 @@
 
       <FooterBtn
         :class="isRadio && 'pointer-events-none opacity-30 cursor-not-allowed'"
-        class="text-2xl"
+        class="text-4xl"
         @click.prevent="playPrev"
       >
         <Icon :icon="faStepBackward" />
         <span class="sr-only">{{ t('player.previous') }}</span>
       </FooterBtn>
 
-      <PlayButton />
+      <PlayButton variant="filled" />
 
       <FooterBtn
         :class="isRadio && 'pointer-events-none opacity-30 cursor-not-allowed'"
-        class="text-2xl"
+        class="text-4xl"
         @click.prevent="playNext"
       >
         <Icon :icon="faStepForward" />
         <span class="sr-only">{{ t('player.next') }}</span>
       </FooterBtn>
 
-      <RepeatModeSwitch :class="isRadio && 'pointer-events-none opacity-30 cursor-not-allowed'" class="text-base" />
+      <RepeatModeSwitch :class="isRadio && 'pointer-events-none opacity-30 cursor-not-allowed'" class="scale-150" />
     </div>
   </div>
 </template>
@@ -66,10 +67,3 @@ const toggleFavorite = () => {
   }
 }
 </script>
-
-<style lang="postcss" scoped>
-@reference '@css/app.pcss';
-:fullscreen .playback-controls {
-  @apply scale-125;
-}
-</style>

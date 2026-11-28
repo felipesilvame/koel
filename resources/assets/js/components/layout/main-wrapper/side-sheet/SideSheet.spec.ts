@@ -194,6 +194,19 @@ describe('sideSheet.vue', () => {
     removeFilter(handle)
   })
 
+  it('leaves the tabs to the full player on a small screen', () => {
+    h.mock(window, 'matchMedia', (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }))
+
+    renderComponent(ref(h.factory('song').make()))
+
+    expect(screen.queryByRole('tab')).toBeNull()
+  })
+
   it('logs out', async () => {
     const emitMock = h.mock(eventBus, 'emit')
     renderComponent()
