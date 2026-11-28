@@ -118,7 +118,7 @@ onMounted(() => {
   currentPlayback = playback('current')
 })
 
-const seekToLine = (line: LrcLine) => currentPlayback?.seekTo(line.time)
+const seekToLine = (line: LrcLine) => playback().seekTo(line.time)
 
 onBeforeUnmount(() => {
   stopTimeUpdates()
