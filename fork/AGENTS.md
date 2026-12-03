@@ -100,6 +100,7 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 | `package.json`, `pnpm-lock.yaml`, `vite.config.ts` | `vue-i18n` and its build flags | I18n | Done |
 | `pnpm-workspace.yaml` | The `vite` alias points at `vite-plus-core@1.5.1`, the same version as `vite-plus`. Upstream bumped `vite-plus` alone, and `vp build` refuses to run on mismatched versions | Build | Done |
 | `composer.json`, `composer.lock` | `symfony/mailgun-mailer` and `symfony/http-client`, since production sends mail through Mailgun | Mail | Done |
+| `.vite-hooks/commit-msg` | Runs `commitlint` from `node_modules/.bin`, which the hook runner puts on the `PATH`, as `pre-commit` does with `vp`. Upstream's `npx` doesn't exist on this server: Ubuntu's Node package comes without npm | Tooling | Done |
 | `.env.example`, `docs/environment-variables.md` | New environment variables (kept in sync, per the root rule). Jam added none | AF | Done |
 
 ## 3. Jam architecture
