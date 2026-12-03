@@ -12,10 +12,11 @@ import { CurrentStreamableKey } from '@/config/symbols'
 import Component from './index.vue'
 
 describe('index.vue', () => {
-  const h = createHarness()
+  const h = createHarness({
+    beforeEach: () => h.createAudioPlayer(),
+  })
 
   it('initializes playback and related services', async () => {
-    h.createAudioPlayer()
     const useQueuePlaybackMock = h.mock(playbackManager, 'useQueuePlayback').mockReturnValue(playbackService)
 
     h.render(Component)

@@ -15,6 +15,8 @@
     @dragover="onDragOver"
     @drop="onDrop"
   >
+    <!-- Not in the footer: that arrives with the lazily loaded MainWrapper, and playback needs it right away. -->
+    <audio id="audio-player" class="hidden" crossorigin="anonymous" x-webkit-airplay="allow" />
     <HotkeyListener />
     <HookSlot name="app.top" />
     <MainWrapper>
@@ -71,8 +73,6 @@ import OfflineNotification from '@/components/ui/system-notices/OfflineNotificat
 import UpdateNotification from '@/components/ui/system-notices/UpdateNotification.vue'
 import NewReleaseNotification from '@/components/ui/system-notices/NewReleaseNotification.vue'
 
-// Do not dynamic-import app footer, as it contains the <audio> element
-// that is necessary to properly initialize the playService and equalizer.
 import AppFooter from '@/components/layout/app-footer/index.vue'
 
 // GlobalEventListener must NOT be lazy-loaded, so that it can handle LOG_OUT event properly.
