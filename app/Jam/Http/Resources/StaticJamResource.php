@@ -91,11 +91,12 @@ class StaticJamResource extends JsonResource
     private function countListeners(): int
     {
         $session = $this->staticJam->session;
-        $seenSince = now()->subMinutes(JamSession::LISTENER_TIMEOUT_MINUTES);
+        $participantsSeenSince = now()->subMinutes(JamSession::LISTENER_TIMEOUT_MINUTES);
+        $guestsSeenSince = now()->subMinutes(JamSession::ANONYMOUS_GUEST_TIMEOUT_MINUTES);
 
         return (
-            $session->participants->where('pivot.updated_at', '>=', $seenSince)->count()
-            + $session->anonymousGuests->where('updated_at', '>=', $seenSince)->count()
+            $session->participants->where('pivot.updated_at', '>=', $participantsSeenSince)->count()
+            + $session->anonymousGuests->where('updated_at', '>=', $guestsSeenSince)->count()
         );
     }
 }

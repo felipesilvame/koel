@@ -51,6 +51,12 @@ class JamSession extends Model
     /** Players sync at least every half a minute, except that a sleeping device stays silent for longer. */
     public const int LISTENER_TIMEOUT_MINUTES = 30;
 
+    /**
+     * A phone that closes the page in the background never says it left, and an anonymous guest can't come back
+     * as the same guest anyway: one whose page has stopped syncing for this long is gone.
+     */
+    public const int ANONYMOUS_GUEST_TIMEOUT_MINUTES = 5;
+
     protected function casts(): array
     {
         return [

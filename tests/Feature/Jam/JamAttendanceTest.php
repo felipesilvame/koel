@@ -56,14 +56,14 @@ class JamAttendanceTest extends TestCase
     {
         $guest = $this->createGuest();
 
-        $this->travel(25)->minutes();
+        $this->travel(4)->minutes();
 
         $this
             ->withToken($guest->createToken('koel', [AnonymousGuest::TOKEN_ABILITY])->plainTextToken)
             ->getJson("api/jam/{$this->session->uuid}/sync")
             ->assertOk();
 
-        $this->travel(25)->minutes();
+        $this->travel(4)->minutes();
         $this->tidyUp();
 
         self::assertModelExists($guest);
@@ -87,6 +87,20 @@ class JamAttendanceTest extends TestCase
         self::assertFalse($this->session->hasParticipant($silentUser));
         self::assertModelMissing($silentGuest);
         self::assertFalse($silentGuest->tokens()->exists());
+    }
+
+    #[Test]
+    public function silentAnonymousGuestsAreDroppedLongBeforeAccounts(): void
+    {
+        $user = create_user();
+        $this->enter($user);
+        $guest = $this->createGuest();
+
+        $this->travel(6)->minutes();
+        $this->tidyUp();
+
+        self::assertModelMissing($guest);
+        self::assertTrue($this->session->hasParticipant($user));
     }
 
     #[Test]
@@ -199,7 +213,24 @@ class JamAttendanceTest extends TestCase
     }
 
     #[Test]
-    public function ordinaryJamsAreLeftAlone(): void
+    public function silentAnonymousGuestsLeaveOrdinaryJamsOnTheHostsNextSync(): void
+    {
+        $ordinarySession = JamSession::factory()->createOne();
+        $guest = AnonymousGuest::factory()->for($ordinarySession, 'session')->createOne();
+
+        $this->travel(6)->minutes();
+
+        $this
+            ->getAs("api/jam/{$ordinarySession->uuid}/sync", $ordinarySession->host)
+            ->assertOk()
+            ->assertJsonCount(1, 'session.participants');
+
+        self::assertModelMissing($guest);
+        Event::assertDispatched(JamSessionUpdated::class);
+    }
+
+    #[Test]
+    public function ordinaryJamsKeepTheirSilentAccounts(): void
     {
         $ordinarySession = JamSession::factory()->createOne();
 

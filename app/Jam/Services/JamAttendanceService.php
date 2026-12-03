@@ -13,8 +13,10 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
- * Notices listeners who are gone without having said so, as when a phone drops the page. An ordinary Jam is
- * cleared of them when it ends, but a static Jam's room never does, so it's tidied whenever someone comes by.
+ * Notices listeners who are gone without having said so, as when a phone drops the page. Anonymous guests are
+ * dropped from any Jam soon after they fall silent. Accounts are only dropped from a static Jam, much later: an
+ * ordinary Jam is cleared of them when it ends, but a static Jam's room never does. Both are tidied whenever
+ * someone comes by.
  */
 class JamAttendanceService
 {
@@ -51,7 +53,7 @@ class JamAttendanceService
 
     public function noteSeen(JamSession $session, User|AnonymousGuest $listener): void
     {
-        if ($session->isStatic() && self::markSeen($session, $listener)) {
+        if (self::markSeen($session, $listener)) {
             $this->dropSilentListeners($session);
         }
     }
@@ -63,7 +65,7 @@ class JamAttendanceService
      */
     public function dropSilentListeners(JamSession $session): Collection
     {
-        $silentListeners = $session->isStatic() ? $this->getSilentListeners($session) : collect();
+        $silentListeners = $this->getSilentListeners($session);
 
         if ($silentListeners->isNotEmpty() && $silentListeners->count() === $session->countListeners()) {
             $this->roomKeeper->standBy($session, $silentListeners->max(self::lastSeenAt(...)));
@@ -92,12 +94,16 @@ class JamAttendanceService
     /** @return Collection<int, User|AnonymousGuest> */
     private function getSilentListeners(JamSession $session): Collection
     {
-        $silentSince = now()->subMinutes(JamSession::LISTENER_TIMEOUT_MINUTES);
+        $silentParticipants = $session->isStatic()
+            ? $this->sessionRepository
+                ->getParticipantsLastSeenBefore($session, now()->subMinutes(JamSession::LISTENER_TIMEOUT_MINUTES))
+                ->toBase()
+            : collect();
 
-        return $this->sessionRepository
-            ->getParticipantsLastSeenBefore($session, $silentSince)
-            ->toBase()
-            ->concat($this->guestRepository->getLastSeenBefore($session, $silentSince));
+        return $silentParticipants->concat($this->guestRepository->getLastSeenBefore(
+            $session,
+            now()->subMinutes(JamSession::ANONYMOUS_GUEST_TIMEOUT_MINUTES),
+        ));
     }
 
     private static function lastSeenAt(User|AnonymousGuest $listener): CarbonInterface
