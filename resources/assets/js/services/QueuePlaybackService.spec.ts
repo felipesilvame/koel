@@ -30,6 +30,7 @@ describe('playbackService', () => {
   const h = createHarness({
     beforeEach: () => {
       playableStore.vault.clear()
+      navigator.mediaSession.metadata = null
       h.createAudioPlayer()
       playbackService.activate(document.querySelector<HTMLMediaElement>('#audio-player')!)
     },
@@ -1142,16 +1143,33 @@ describe('playbackService', () => {
   it.each<[string, string | null]>([
     ['the playable cover', 'https://test/cover.jpg'],
     ['the branding cover', null],
-  ])('sets the media session artwork to %s', (_, albumCover) => {
+  ])('shows a song started midway in the media session with %s', async (_, albumCover) => {
     const song = h.factory('song').make({ album_cover: albumCover! })
-    preferences.temporary.show_now_playing_notification = false
+    h.mock(playableStore, 'resolveSourceUrl').mockResolvedValue(`http://test/play/${song.id}?signature=s`)
+    h.mock(window.HTMLMediaElement.prototype, 'play')
 
-    playbackService.showNotification(song)
+    await playbackService.play(song, 42)
 
-    const { artwork } = navigator.mediaSession.metadata!
+    const { title, artist, album, artwork } = navigator.mediaSession.metadata!
 
+    expect({ title, artist, album }).toEqual({ title: song.title, artist: song.artist_name, album: song.album_name })
     expect(artwork).toHaveLength(8)
-    artwork!.forEach(image => expect(image.src).toBe(albumCover ?? useBranding().cover))
+    artwork.forEach(image => expect(image.src).toBe(albumCover ?? useBranding().cover))
+
+    playbackService.media.removeAttribute('src')
+  })
+
+  it('shows a restored song in the media session once it resumes', async () => {
+    const song = setCurrentSong(h.factory('song').make({ playback_state: 'Paused' }))
+    playbackService.media.removeAttribute('src')
+    h.mock(playableStore, 'resolveSourceUrl').mockResolvedValue(`http://test/play/${song.id}?signature=s`)
+    h.mock(window.HTMLMediaElement.prototype, 'play')
+
+    await playbackService.resume()
+
+    expect(navigator.mediaSession.metadata?.title).toBe(song.title)
+
+    playbackService.media.removeAttribute('src')
   })
 
   it('stops listening to media event after deactivation', () => {

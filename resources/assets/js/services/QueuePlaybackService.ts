@@ -48,6 +48,27 @@ const withoutHiddenSongs = (playables: Playable[]) => {
   return unhiddenPlayables.length ? unhiddenPlayables : playables
 }
 
+/**
+ * What lock screens, notification shades and headphone controls show as playing.
+ */
+const showInMediaSession = (playable: Playable) => {
+  if (!navigator.mediaSession) {
+    return
+  }
+
+  const cover = getPlayableProp(playable, 'album_cover', 'episode_image') || useBranding().cover
+
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: playable.title,
+    artist: getPlayableProp(playable, 'artist_name', 'podcast_author'),
+    album: getPlayableProp(playable, 'album_name', 'podcast_title'),
+    artwork: [48, 64, 96, 128, 192, 256, 384, 512].map(d => ({
+      src: cover,
+      sizes: `${d}x${d}`,
+    })),
+  })
+}
+
 export class QueuePlaybackService extends BasePlaybackService {
   private repeatModes: RepeatMode[] = ['NO_REPEAT', 'REPEAT_ALL', 'REPEAT_ONE']
   private upNext: Playable | null = null
@@ -212,22 +233,6 @@ export class QueuePlaybackService extends BasePlaybackService {
         logger.error(error)
       }
     }
-
-    if (!navigator.mediaSession) {
-      return
-    }
-
-    const cover = getPlayableProp(playable, 'album_cover', 'episode_image') || useBranding().cover
-
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: playable.title,
-      artist: getPlayableProp(playable, 'artist_name', 'podcast_author'),
-      album: getPlayableProp(playable, 'album_name', 'podcast_title'),
-      artwork: [48, 64, 96, 128, 192, 256, 384, 512].map(d => ({
-        src: cover,
-        sizes: `${d}x${d}`,
-      })),
-    })
   }
 
   public async restart() {
@@ -422,6 +427,7 @@ export class QueuePlaybackService extends BasePlaybackService {
   private async setNowPlayingMeta(playable: Playable) {
     usePageTitle().setNowPlayingTitle(playable.title)
     this.media.setAttribute('title', isSong(playable) ? `${playable.artist_name} - ${playable.title}` : playable.title)
+    showInMediaSession(playable)
 
     if (isAudioContextSupported) {
       await audioService.context.resume()
