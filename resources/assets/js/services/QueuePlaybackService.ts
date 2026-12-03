@@ -498,6 +498,10 @@ export class QueuePlaybackService extends BasePlaybackService {
       return
     }
 
+    if (applyFilters(Filter.PLAYBACK_ERROR_INTERCEPTED, false, playable)) {
+      return
+    }
+
     await this.playNext()
   }
 

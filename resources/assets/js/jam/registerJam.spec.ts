@@ -10,10 +10,12 @@ import { playbackService as localPlayer } from '@/services/QueuePlaybackService'
 import { playableStore } from '@/stores/playableStore'
 import { preferenceStore } from '@/stores/preferenceStore'
 import { queueStore } from '@/stores/queueStore'
+import { logger } from '@/utils/logger'
 import { makeAnonymousGuest, makeJamSession, makeStaticJam, makeStaticJamQuota } from '@/jam/__tests__/fixtures'
 import { registerJam } from '@/jam/registerJam'
 import { anonymousGuestSession } from '@/jam/services/anonymousGuestSession'
 import { jamPlayback } from '@/jam/services/jamPlayback'
+import { jamPlayer } from '@/jam/services/jamPlayer'
 import { jamSession } from '@/jam/services/jamSession'
 import { roomTheme } from '@/jam/services/roomTheme'
 import { anonymousGuestStore } from '@/jam/stores/anonymousGuestStore'
@@ -82,6 +84,35 @@ describe('registerJam', () => {
 
     expect(reportMock).not.toHaveBeenCalled()
     expect(playNextMock).toHaveBeenCalled()
+  })
+
+  it('stays on a song that fails to play instead of skipping it', () => {
+    playback()
+    joinAJam()
+    const song = playSong()
+    const sitOutMock = h.mock(jamPlayer, 'sitOutUnplayableSong')
+    const playNextMock = h.mock(localPlayer, 'playNext')
+    h.mock(logger, 'error')
+
+    localPlayer.media.dispatchEvent(new Event('error'))
+
+    expect(sitOutMock).toHaveBeenCalledWith(song)
+    expect(playNextMock).not.toHaveBeenCalled()
+  })
+
+  it("lets a detached guest's player skip a song that fails to play", async () => {
+    playback()
+    joinAJam()
+    jamStore.state.detached = true
+    playSong()
+    const sitOutMock = h.mock(jamPlayer, 'sitOutUnplayableSong')
+    const playNextMock = h.mock(localPlayer, 'playNext')
+    h.mock(logger, 'error')
+
+    localPlayer.media.dispatchEvent(new Event('error'))
+
+    await vi.waitFor(() => expect(playNextMock).toHaveBeenCalled())
+    expect(sitOutMock).not.toHaveBeenCalled()
   })
 
   it("hands a detached guest's requests straight to the local player", () => {

@@ -100,7 +100,8 @@
       "listening_alone": "你正在独自收听。使用播放器中的 Jam 按钮重新同步。",
       "listening_alone_as_guest": "你正在独自收听。按下播放即可重新与 Jam 同步。",
       "no_longer_in_jam": "你已不在 Jam 中。",
-      "ended": "Jam 已结束。"
+      "ended": "Jam 已结束。",
+      "song_unplayable": "这首歌无法在此设备上播放。从下一首歌开始，你将重新听到 Jam。"
     },
     "guest": {
       "listening_as": "以 {name} 的身份一起收听",

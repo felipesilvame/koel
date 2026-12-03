@@ -100,7 +100,8 @@
       "listening_alone": "Estás escuchando por tu cuenta. Usa el botón Jam del reproductor para volver a sincronizarte.",
       "listening_alone_as_guest": "Estás escuchando por tu cuenta. Presiona reproducir para volver a sincronizarte con la Jam.",
       "no_longer_in_jam": "Ya no estás en la Jam.",
-      "ended": "La Jam terminó."
+      "ended": "La Jam terminó.",
+      "song_unplayable": "Esta canción no se puede reproducir en este dispositivo. Volverás a escuchar la Jam desde la siguiente canción."
     },
     "guest": {
       "listening_as": "Escuchando como {name}",

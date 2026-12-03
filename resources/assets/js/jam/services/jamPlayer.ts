@@ -3,7 +3,9 @@ import { RadioPlaybackService } from '@/services/RadioPlaybackService'
 import { playbackManager } from '@/services/playbackManager'
 import { queueStore } from '@/stores/queueStore'
 import { playableStore } from '@/stores/playableStore'
+import { t } from '@/i18n'
 import { jamApi } from '@/jam/services/jamApi'
+import { jamNotifier } from '@/jam/services/jamNotifier'
 import { routeMediaKeysThroughJam } from '@/jam/services/jamPlayback'
 import { jamSongBuffer } from '@/jam/services/jamSongBuffer'
 import { jamStore } from '@/jam/stores/jamStore'
@@ -21,6 +23,12 @@ const HAVE_FUTURE_DATA = 3
 const DEFAULT_CORRECTION_HOLD_MS = 1_500
 const BUFFER_NEXT_SONG_AFTER_SECONDS = 10
 
+/**
+ * Browsers can leave a request to play pending for good, as WebKit does while its audio waits for a tap. Every
+ * later change of the Jam waits for the render in progress, so it stops waiting on the player after this long.
+ */
+const PLAYBACK_START_TIMEOUT_MS = 5_000
+
 let rendering: Promise<void> | null = null
 let applyingRemoteChange = false
 let reconcileTimer: number | undefined
@@ -28,6 +36,7 @@ let correctionsHeldUntilMs = 0
 let followedState: JamPlaybackState | null = null
 let autoSyncsLeft = 0
 let autoSyncsAllowedUntilMs = 0
+let unplayableSongId: Playable['id'] | null = null
 
 const media = () => localPlayer.media
 
@@ -43,8 +52,19 @@ const resolveQueuedSong = async (songId: Playable['id']) => {
   return findQueuedSong(songId) ?? null
 }
 
+const waitForPlaybackToStart = (starting: Promise<void>) => {
+  let timer: number | undefined
+  const timeout = new Promise<void>(resolve => {
+    timer = window.setTimeout(resolve, PLAYBACK_START_TIMEOUT_MS)
+  })
+
+  return Promise.race([starting, timeout]).finally(() => window.clearTimeout(timer))
+}
+
+const failedToPlay = (songId: Playable['id'] | null) => songId !== null && songId === unplayableSongId
+
 const noteWhetherAutoplayWasBlocked = (shouldPlay: boolean) => {
-  jamStore.state.needsUserGesture = shouldPlay && media().paused
+  jamStore.state.needsUserGesture = shouldPlay && media().paused && !failedToPlay(queueStore.current?.id ?? null)
 }
 
 const allowAutoSyncs = () => {
@@ -71,6 +91,7 @@ const followJump = (state: JamPlaybackState) => {
  * its own. The flag only needs to cover the synchronous start of `play()`, where that happens.
  */
 const startLocally = async (song: Playable, positionSeconds: number, shouldPlay: boolean) => {
+  unplayableSongId = null
   applyingRemoteChange = true
   const starting = localPlayer.play(song, positionSeconds)
   applyingRemoteChange = false
@@ -79,13 +100,13 @@ const startLocally = async (song: Playable, positionSeconds: number, shouldPlay:
     song.playback_state = 'Paused'
   }
 
-  await starting
+  await waitForPlaybackToStart(starting)
   noteWhetherAutoplayWasBlocked(shouldPlay)
 }
 
 const resumeLocally = async (positionSeconds: number) => {
   localPlayer.seekTo(positionSeconds)
-  await localPlayer.resume()
+  await waitForPlaybackToStart(localPlayer.resume())
   noteWhetherAutoplayWasBlocked(true)
 }
 
@@ -113,7 +134,7 @@ const render = async (state: JamPlaybackState) => {
 
   const positionSeconds = expectedPositionMs(state, jamStore.serverNow()) / 1_000
 
-  if (queueStore.current?.id !== song.id) {
+  if (queueStore.current?.id !== song.id || failedToPlay(song.id)) {
     jamStore.state.driftMs = null
     await startLocally(song, positionSeconds, state.is_playing)
     allowAutoSyncs()
@@ -153,7 +174,7 @@ const isOutOfStep = (state: JamPlaybackState) => {
     return true
   }
 
-  if (!state.current_song_id || jamStore.state.needsUserGesture) {
+  if (!state.current_song_id || jamStore.state.needsUserGesture || failedToPlay(state.current_song_id)) {
     return false
   }
 
@@ -244,6 +265,7 @@ export const jamPlayer = {
    */
   release() {
     followedState = null
+    unplayableSongId = null
     jamStore.state.driftMs = null
     jamStore.state.needsUserGesture = false
   },
@@ -272,6 +294,17 @@ export const jamPlayer = {
       autoSyncsLeft--
       jumpToPositionOf(state)
     }
+  },
+
+  /**
+   * A song that won't play on this device stays silent until the Jam moves, rather than being skipped: skipping
+   * here would either move the Jam for everyone or be undone by the reconcile loop, again and again.
+   */
+  sitOutUnplayableSong(song: Playable) {
+    unplayableSongId = song.id
+    jamStore.state.needsUserGesture = false
+    jamStore.state.driftMs = null
+    jamNotifier.notify(t('features.jam.notices.song_unplayable'))
   },
 
   /** Catch up because the listener asked to. */
@@ -314,6 +347,7 @@ export const jamPlayer = {
   async stop() {
     this.stopReconciling()
     followedState = null
+    unplayableSongId = null
     await stopLocally()
 
     const element = media()

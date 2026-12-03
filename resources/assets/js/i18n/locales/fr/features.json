@@ -100,7 +100,8 @@
       "listening_alone": "Vous écoutez seul. Utilisez le bouton Jam du lecteur pour vous resynchroniser.",
       "listening_alone_as_guest": "Vous écoutez seul. Appuyez sur lecture pour vous resynchroniser avec la Jam.",
       "no_longer_in_jam": "Vous n’êtes plus dans la Jam.",
-      "ended": "La Jam est terminée."
+      "ended": "La Jam est terminée.",
+      "song_unplayable": "Ce morceau ne peut pas être lu sur cet appareil. Vous entendrez à nouveau la Jam dès le morceau suivant."
     },
     "guest": {
       "listening_as": "Vous écoutez en tant que {name}",

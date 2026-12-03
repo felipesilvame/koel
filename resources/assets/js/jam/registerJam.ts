@@ -9,6 +9,7 @@ import { preferenceStore } from '@/stores/preferenceStore'
 import { defineAsyncComponent } from '@/utils/helpers'
 import { anonymousGuestSession } from '@/jam/services/anonymousGuestSession'
 import { jamPlayback, useJamPlaybackCommands } from '@/jam/services/jamPlayback'
+import { jamPlayer } from '@/jam/services/jamPlayer'
 import { anonymousGuestPlaybackCommands, jamPlaybackCommands, jamSession } from '@/jam/services/jamSession'
 import { jamSongBuffer } from '@/jam/services/jamSongBuffer'
 import { roomTheme } from '@/jam/services/roomTheme'
@@ -119,6 +120,16 @@ const registerPlaybackInterception = () => {
     }
 
     jamSession.reportEnded(playable)
+
+    return true
+  })
+
+  addFilter<boolean>(Filter.PLAYBACK_ERROR_INTERCEPTED, (intercepted, playable?: Playable) => {
+    if (!jamStore.active || jamStore.state.detached || !playable) {
+      return intercepted
+    }
+
+    jamPlayer.sitOutUnplayableSong(playable)
 
     return true
   })

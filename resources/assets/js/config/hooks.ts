@@ -29,6 +29,7 @@ export const Filter = {
   PLAYBACK_SPEED_LOCKED: 'playback-speed-locked',
   BUFFERED_SOURCE_URL: 'buffered-source-url',
   TRACK_END_INTERCEPTED: 'track-end-intercepted',
+  PLAYBACK_ERROR_INTERCEPTED: 'playback-error-intercepted',
   APP_LAYOUT: 'app-layout',
   API_ENDPOINT: 'api-endpoint',
   PREFERENCE_UPDATE_INTERCEPTED: 'preference-update-intercepted',

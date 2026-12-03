@@ -5,6 +5,7 @@ import { playableStore } from '@/stores/playableStore'
 import { queueStore } from '@/stores/queueStore'
 import { makeJamPlaybackState, makeJamSession } from '@/jam/__tests__/fixtures'
 import { jamApi } from '@/jam/services/jamApi'
+import { jamNotifier } from '@/jam/services/jamNotifier'
 import { jamPlayer } from '@/jam/services/jamPlayer'
 import { jamStore } from '@/jam/stores/jamStore'
 import type { JamPlaybackState } from '@/jam/types'
@@ -160,6 +161,72 @@ describe('jamPlayer', () => {
 
     expect(seekMock).toHaveBeenCalledWith(13)
     vi.useRealTimers()
+  })
+
+  it('follows later changes when the player never finishes starting', async () => {
+    vi.useFakeTimers()
+    h.mock(jamStore, 'serverNow').mockReturnValue(10_000)
+    songs[0].playback_state = 'Paused'
+    pretendMediaIs({ paused: true })
+    h.mock(localPlayer, 'resume').mockReturnValue(new Promise(() => {}))
+    const pauseMock = h.mock(localPlayer, 'pause')
+
+    const resuming = jamPlayer.applyPlayback(playingState())
+    await vi.advanceTimersByTimeAsync(5_000)
+    await resuming
+
+    pretendMediaIs({ paused: false })
+    await jamPlayer.applyPlayback(
+      makeJamPlaybackState({ current_song_id: songs[0].id, is_playing: false, position_ms: 4_000, version: 2 }),
+    )
+
+    expect(pauseMock).toHaveBeenCalled()
+    vi.useRealTimers()
+  })
+
+  describe('with a song that fails to play on this device', () => {
+    const failToPlay = () =>
+      h.mock(localPlayer, 'play').mockImplementation(async (song: Playable) => {
+        song.playback_state = 'Playing'
+        pretendMediaIs({ paused: true })
+        jamPlayer.sitOutUnplayableSong(song)
+      })
+
+    it('waits for the Jam to move instead of retrying it', async () => {
+      vi.useFakeTimers()
+      h.mock(jamNotifier, 'notify')
+      const playMock = failToPlay()
+      const resumeMock = h.mock(localPlayer, 'resume')
+
+      await jamPlayer.applyPlayback(playingState())
+      jamPlayer.startReconciling()
+      await vi.advanceTimersByTimeAsync(5_000)
+
+      expect(playMock).toHaveBeenCalledOnce()
+      expect(resumeMock).not.toHaveBeenCalled()
+      expect(jamStore.state.needsUserGesture).toBe(false)
+
+      jamPlayer.stopReconciling()
+      vi.useRealTimers()
+    })
+
+    it('loads it again when the Jam moves within it', async () => {
+      h.mock(jamNotifier, 'notify')
+      const playMock = failToPlay()
+
+      await jamPlayer.applyPlayback(playingState())
+      await jamPlayer.applyPlayback(playingState({ position_ms: 30_000, version: 2 }))
+
+      expect(playMock).toHaveBeenCalledTimes(2)
+    })
+
+    it('tells the listener', () => {
+      const notifyMock = h.mock(jamNotifier, 'notify')
+
+      jamPlayer.sitOutUnplayableSong(songs[0])
+
+      expect(notifyMock).toHaveBeenCalledOnce()
+    })
   })
 
   it('catches up when the listener asks to', async () => {
