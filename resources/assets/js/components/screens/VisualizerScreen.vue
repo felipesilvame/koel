@@ -3,6 +3,7 @@
     id="vizContainer"
     ref="container"
     :class="{ fullscreen: isFullscreen, 'cursor-none': isFullscreen && controlsHidden }"
+    class="@container"
     @dblclick.prevent="toggleFullscreen"
     @mousemove="showControls"
   >
@@ -10,32 +11,36 @@
       class="controls absolute z-1 w-full h-full top-0 left-0 opacity-0 transition-opacity duration-300 ease-in-out"
       :class="{ 'hover:opacity-100': !isFullscreen, 'show-controls': !controlsHidden && isFullscreen }"
     >
-      <div v-if="selectedVisualizer" class="absolute bottom-8 left-8 px-6 py-4 bg-black/30 rounded-md">
-        <h3 class="text-lg mb-2">{{ selectedVisualizer.name }}</h3>
-        <p v-if="selectedVisualizer.credits">
-          {{ t('player.visualizer.by', { author: selectedVisualizer.credits.author }) }}
-          <a :href="selectedVisualizer.credits.url" class="ml-2" target="_blank">
-            <Icon :icon="faUpRightFromSquare" />
-          </a>
-        </p>
-      </div>
+      <div
+        class="absolute inset-x-8 bottom-8 flex flex-col items-start gap-2 @2xl:flex-row @2xl:items-end @2xl:justify-between"
+      >
+        <div v-if="selectedVisualizer" class="px-6 py-4 bg-black/30 rounded-md">
+          <h3 class="text-lg mb-2">{{ selectedVisualizer.name }}</h3>
+          <p v-if="selectedVisualizer.credits">
+            {{ t('player.visualizer.by', { author: selectedVisualizer.credits.author }) }}
+            <a :href="selectedVisualizer.credits.url" class="ml-2" target="_blank">
+              <Icon :icon="faUpRightFromSquare" />
+            </a>
+          </p>
+        </div>
 
-      <div class="absolute bottom-8 right-8 flex gap-2">
-        <SelectBox v-model="selectedId" class="bg-black/20! text-white! block border border-white/30 rounded-md">
-          <option disabled value="-1">{{ t('player.visualizer.pick') }}</option>
-          <option v-for="v in visualizers" :key="v.id" :value="v.id">{{ v.name }}</option>
-        </SelectBox>
-        <template v-if="selectedVisualizer?.importsMilkdropPresets">
-          <SelectBox
-            v-model="presetChoice"
-            :aria-label="t('player.visualizer.preset')"
-            class="bg-black/20! text-white! block border border-white/30 rounded-md max-w-64"
-          >
-            <option :value="RANDOM_PRESET">{{ t('player.visualizer.random') }}</option>
-            <option v-for="name in presetState.names" :key="name" :value="name">{{ name }}</option>
-            <option :value="MANAGE_PRESETS">{{ t('player.visualizer.manage_presets') }}</option>
+        <div class="flex flex-wrap gap-2 @2xl:ml-auto">
+          <SelectBox v-model="selectedId" class="bg-black/20! text-white! block border border-white/30 rounded-md">
+            <option disabled value="-1">{{ t('player.visualizer.pick') }}</option>
+            <option v-for="v in visualizers" :key="v.id" :value="v.id">{{ v.name }}</option>
           </SelectBox>
-        </template>
+          <template v-if="selectedVisualizer?.importsMilkdropPresets">
+            <SelectBox
+              v-model="presetChoice"
+              :aria-label="t('player.visualizer.preset')"
+              class="bg-black/20! text-white! block border border-white/30 rounded-md max-w-64"
+            >
+              <option :value="RANDOM_PRESET">{{ t('player.visualizer.random') }}</option>
+              <option v-for="name in presetState.names" :key="name" :value="name">{{ name }}</option>
+              <option :value="MANAGE_PRESETS">{{ t('player.visualizer.manage_presets') }}</option>
+            </SelectBox>
+          </template>
+        </div>
       </div>
     </div>
 

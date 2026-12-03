@@ -54,6 +54,16 @@
   </SideSheetPanelLazyWrapper>
 
   <SideSheetPanelLazyWrapper
+    id="extraPanelVisualizer"
+    :active="activeTab === 'Visualizer'"
+    :should-mount="activeTab === 'Visualizer'"
+    aria-labelledby="extraTabVisualizer"
+    data-testid="side-sheet-visualizer"
+  >
+    <VisualizerScreen class="relative h-full" />
+  </SideSheetPanelLazyWrapper>
+
+  <SideSheetPanelLazyWrapper
     v-for="tab in extraTabs"
     :id="`extraPanel${tab.name}`"
     :key="tab.name"
@@ -85,6 +95,7 @@ const LyricsPane = defineAsyncComponent(() => import('@/components/ui/lyrics/Lyr
 const ArtistInfo = defineAsyncComponent(() => import('@/components/artist/ArtistInfo.vue'))
 const AlbumInfo = defineAsyncComponent(() => import('@/components/album/AlbumInfo.vue'))
 const YouTubeVideoList = defineAsyncComponent(() => import('@/components/ui/youtube/YouTubeVideoList.vue'))
+const VisualizerScreen = defineAsyncComponent(() => import('@/components/screens/VisualizerScreen.vue'))
 
 const props = defineProps<{
   activeTab: SideSheetTab | null

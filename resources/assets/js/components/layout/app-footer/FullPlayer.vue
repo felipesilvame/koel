@@ -135,7 +135,7 @@ const CONTROLS_IDLE_MS = 5000
 
 const streamable = requireInjection(CurrentStreamableKey, ref())
 const { cover: defaultCover } = useBranding()
-const { activeTab, activeTabLabel, songPlaying, extraTabs, isExtraTab, showsPanes } = useSideSheetTabs()
+const { activeTab, activeTabLabel, songPlaying, extraTabs, showsWithoutSong, showsPanes } = useSideSheetTabs()
 
 const controlsHidden = ref(false)
 let hideControlsTimeout: number | undefined
@@ -182,7 +182,7 @@ const title = computed(() => {
 watch(
   [streamable, activeTab],
   ([current, tab]) => {
-    if (current || tab === 'Queue' || isExtraTab(tab)) {
+    if (current || tab === 'Queue' || showsWithoutSong(tab)) {
       return
     }
 

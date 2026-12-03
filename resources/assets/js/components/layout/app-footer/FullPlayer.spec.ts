@@ -26,6 +26,9 @@ describe('fullPlayer.vue', () => {
     h.render(Component, {
       props: { fullscreen: false, nextPlayable: null, ...props },
       global: {
+        stubs: {
+          VisualizerScreen: h.stub('visualizer'),
+        },
         provide: {
           [<symbol>CurrentStreamableKey]: ref(streamable),
         },
@@ -152,9 +155,18 @@ describe('fullPlayer.vue', () => {
     await h.user.click(screen.getByRole('tab', { name: 'Queue' }))
 
     screen.getByText('No songs queued.')
-    expect(screen.getAllByRole('tab')).toHaveLength(1)
+    expect(screen.getAllByRole('tab')).toHaveLength(2)
     expect(screen.queryByRole('slider', { name: 'Seek' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'More actions' })).toBeNull()
+  })
+
+  it('stays on the visualizer while nothing is playing', async () => {
+    renderComponent(null)
+
+    await h.user.click(screen.getByRole('tab', { name: 'Visualizer' }))
+
+    await screen.findByTestId('visualizer')
+    screen.getByText('Visualizer', { selector: 'p' })
   })
 
   it('opens a hooked tab while nothing is playing', async () => {

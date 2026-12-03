@@ -9,8 +9,11 @@ import { CurrentStreamableKey } from '@/config/symbols'
 
 import type { SideSheetExtraTab } from '@/components/layout/main-wrapper/side-sheet/SideSheet.vue'
 
+/** The tabs about the playing song, which are also the only ones the server saves as the preferred tab. */
+const SONG_TABS: SideSheetTab[] = ['Lyrics', 'Artist', 'Album', 'YouTube']
+
 /**
- * The tabs about the playing song and those added by hooks. The side sheet shows them on large screens, and the
+ * The tabs about the playing song, the visualizer and those added by hooks. The side sheet shows them on large screens, and the
  * full player on all of them.
  */
 export const useSideSheetTabs = () => {
@@ -26,10 +29,12 @@ export const useSideSheetTabs = () => {
     ),
   )
 
-  const isExtraTab = (tab: SideSheetTab | null) => extraTabs.value.some(({ name }) => name === tab)
+  const isSongTab = (tab: SideSheetTab | null) => Boolean(tab && SONG_TABS.includes(tab))
 
-  /** The built-in panes are about the playing song, so without one only the extra panes can show. */
-  const showsPanes = computed(() => songPlaying.value || isExtraTab(activeTab.value))
+  const showsWithoutSong = (tab: SideSheetTab | null) =>
+    tab === 'Visualizer' || extraTabs.value.some(({ name }) => name === tab)
+
+  const showsPanes = computed(() => songPlaying.value || showsWithoutSong(activeTab.value))
 
   const activeTabLabel = computed(() => {
     switch (activeTab.value) {
@@ -41,6 +46,8 @@ export const useSideSheetTabs = () => {
         return t('library.fields.album')
       case 'YouTube':
         return t('nav.screens.youtube')
+      case 'Visualizer':
+        return t('nav.screens.visualizer')
       case 'Queue':
         return t('player.queue.title')
       default:
@@ -48,5 +55,5 @@ export const useSideSheetTabs = () => {
     }
   })
 
-  return { activeTab, activeTabLabel, isLargeScreen, songPlaying, extraTabs, isExtraTab, showsPanes }
+  return { activeTab, activeTabLabel, isLargeScreen, songPlaying, extraTabs, isSongTab, showsWithoutSong, showsPanes }
 }

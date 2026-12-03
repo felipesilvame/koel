@@ -47,6 +47,7 @@ describe('sideSheet.vue', () => {
           AlbumInfo: h.stub('album-info'),
           ArtistInfo: h.stub('artist-info'),
           YouTubeVideoList: h.stub('youtube-video-list'),
+          VisualizerScreen: h.stub('visualizer'),
         },
         provide: {
           [<symbol>CurrentStreamableKey]: songRef,
@@ -192,6 +193,16 @@ describe('sideSheet.vue', () => {
 
     expect(preferenceStore.active_extra_panel_tab).toBe('Lyrics')
     removeFilter(handle)
+  })
+
+  it('opens the visualizer with nothing playing, without saving it as the preferred tab', async () => {
+    preferenceStore.active_extra_panel_tab = 'Lyrics'
+    renderComponent()
+
+    await h.user.click(screen.getByRole('tab', { name: 'Visualizer' }))
+
+    await screen.findByTestId('visualizer')
+    expect(preferenceStore.active_extra_panel_tab).toBe('Lyrics')
   })
 
   it('leaves the tabs to the full player on a small screen', () => {

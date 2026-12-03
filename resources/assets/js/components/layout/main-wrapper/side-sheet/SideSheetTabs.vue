@@ -14,6 +14,17 @@
     <span class="sr-only">{{ tab.label }}</span>
   </SideSheetButton>
   <SideSheetButton
+    id="extraTabVisualizer"
+    v-koel-tooltip:[tooltipPlacement]
+    :class="{ active: activeTab === 'Visualizer' }"
+    data-testid="side-sheet-visualizer-tab-header"
+    role="tab"
+    @click.prevent="toggleTab('Visualizer')"
+  >
+    <Icon :icon="faBolt" fixed-width />
+    <span class="sr-only">{{ t('nav.screens.visualizer') }}</span>
+  </SideSheetButton>
+  <SideSheetButton
     v-if="showsQueue"
     id="extraTabQueue"
     v-koel-tooltip:[tooltipPlacement]
@@ -28,7 +39,7 @@
 </template>
 
 <script lang="ts" setup>
-import { faListOl } from '@fortawesome/free-solid-svg-icons'
+import { faBolt, faListOl } from '@fortawesome/free-solid-svg-icons'
 import { t } from '@/i18n'
 
 import SideSheetButton from '@/components/layout/main-wrapper/side-sheet/SideSheetButton.vue'

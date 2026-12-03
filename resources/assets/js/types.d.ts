@@ -892,7 +892,7 @@ interface Genre {
 /** Side sheet tabs added outside the built-in ones; add one by merging a key into this interface from another declaration file. */
 interface SideSheetExtraTabNames {}
 
-type SideSheetTab = 'Lyrics' | 'Artist' | 'Album' | 'YouTube' | 'Queue' | keyof SideSheetExtraTabNames
+type SideSheetTab = 'Lyrics' | 'Artist' | 'Album' | 'YouTube' | 'Visualizer' | 'Queue' | keyof SideSheetExtraTabNames
 
 interface Visualizer {
   init: (container: HTMLElement) => Promise<Closure>

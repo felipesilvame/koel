@@ -53,7 +53,7 @@ export interface SideSheetExtraTab {
 
 const usesAi = toRef(commonStore.state, 'uses_ai')
 
-const { activeTab, isLargeScreen, songPlaying, extraTabs, isExtraTab, showsPanes } = useSideSheetTabs()
+const { activeTab, isLargeScreen, songPlaying, extraTabs, isSongTab, showsPanes } = useSideSheetTabs()
 
 watch(activeTab, tab => {
   if (!tab) {
@@ -61,8 +61,7 @@ watch(activeTab, tab => {
     return
   }
 
-  // The server only knows the built-in tabs, and refuses to save any other one.
-  if (!isExtraTab(tab)) {
+  if (isSongTab(tab)) {
     preferenceStore.active_extra_panel_tab = tab
   }
 })
