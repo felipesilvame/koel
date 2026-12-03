@@ -25,7 +25,29 @@ class JamAttendanceService
         private readonly AnonymousGuestRepository $guestRepository,
         private readonly JamSessionService $sessionService,
         private readonly StaticJamRoomKeeper $roomKeeper,
+        private readonly JamDeviceRegistry $deviceRegistry,
     ) {}
+
+    /**
+     * An account in the Jam on several devices stays in it while one of them is left.
+     *
+     * @param ?string $deviceId The device leaving, unknown to older pages
+     */
+    public function leaveFromDevice(
+        JamSession $session,
+        User|AnonymousGuest $listener,
+        ?string $deviceId,
+        ?User $newHost = null,
+    ): void {
+        $staysOnAnotherDevice =
+            $listener instanceof User
+            && $deviceId !== null
+            && $this->deviceRegistry->releaseDevice($session, $listener, $deviceId);
+
+        if (!$staysOnAnotherDevice) {
+            $this->sessionService->leaveSession($session, $listener, $newHost);
+        }
+    }
 
     public function noteSeen(JamSession $session, User|AnonymousGuest $listener): void
     {

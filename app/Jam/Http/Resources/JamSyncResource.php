@@ -20,8 +20,13 @@ class JamSyncResource extends JsonResource
         'server_time_ms',
     ];
 
+    /**
+     * @param ?bool $listensOnly Whether the device asking only listens, as when the same account leads from
+     *  another; only a sync asks
+     */
     public function __construct(
         private readonly JamSnapshot $snapshot,
+        private readonly ?bool $listensOnly = null,
     ) {
         parent::__construct($snapshot);
     }
@@ -38,6 +43,7 @@ class JamSyncResource extends JsonResource
                 $this->snapshot->songViewer,
             ),
             'server_time_ms' => now()->getTimestampMs(),
+            'listens_only' => $this->when($this->listensOnly !== null, $this->listensOnly),
         ];
     }
 }

@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * @property-read ?string $new_host_id The public id of the participant who becomes the host
+ * @property-read ?string $device The device leaving, for an account in the Jam on several
  */
 class LeaveJamSessionRequest extends Request
 {
@@ -23,6 +24,7 @@ class LeaveJamSessionRequest extends Request
                 Rule::string(),
                 Rule::exists(User::class, 'public_id'),
             ],
+            'device' => [Rule::sometimes(), Rule::string(), Rule::uuid()],
         ];
     }
 }

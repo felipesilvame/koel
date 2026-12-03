@@ -15,6 +15,8 @@ interface JamStoreState {
   needsUserGesture: boolean
   /** A guest who paused or skipped for themselves: this device plays on its own until they sync again. */
   detached: boolean
+  /** The same account leads the Jam from another device, so this one only listens. */
+  listensOnly: boolean
 }
 
 const initialState = (): JamStoreState => ({
@@ -28,6 +30,7 @@ const initialState = (): JamStoreState => ({
   driftMs: null,
   needsUserGesture: false,
   detached: false,
+  listensOnly: false,
 })
 
 export const jamStore = {
@@ -52,11 +55,16 @@ export const jamStore = {
   },
 
   get canControl() {
-    return !this.isAnonymousGuest && (this.isHost || Boolean(this.state.session?.allow_guest_control))
+    return this.mayAct && (this.isHost || Boolean(this.state.session?.allow_guest_control))
   },
 
   get canAddToQueue() {
-    return !this.isAnonymousGuest && (this.canControl || Boolean(this.state.session?.allow_guest_queue))
+    return this.mayAct && (this.canControl || Boolean(this.state.session?.allow_guest_queue))
+  },
+
+  /** Anonymous guests only listen, and so does a device whose account leads the Jam from another one. */
+  get mayAct() {
+    return !this.isAnonymousGuest && !this.state.listensOnly
   },
 
   serverNow() {

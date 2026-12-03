@@ -28,6 +28,7 @@ class JamSessionService
         private readonly AnonymousGuestService $anonymousGuestService,
         private readonly StaticJamRoomKeeper $roomKeeper,
         private readonly JamCodeGenerator $codeGenerator,
+        private readonly JamDeviceRegistry $deviceRegistry,
     ) {}
 
     public function createSession(User $host, JamSessionSettings $settings): JamSession
@@ -199,6 +200,7 @@ class JamSessionService
     private function removeFromSession(JamSession $session, User $user): void
     {
         $session->participants()->detach($user);
+        $this->deviceRegistry->forgetUser($session, $user);
         $this->roomKeeper->standByIfEmpty($session);
         $this->announceChanges($session);
     }

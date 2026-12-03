@@ -1,4 +1,4 @@
-//#region resources/assets/js/service-worker.ts
+// resources/assets/js/service-worker.ts
 var AUDIO_CACHE_NAME = "koel-audio-v1";
 var STATIC_CACHE_NAME = "koel-static-v2";
 var IMAGE_CACHE_NAME = "koel-images-v1";
@@ -222,4 +222,3 @@ self.addEventListener("activate", (event) => {
 		IMAGE_CACHE_NAME
 	].includes(name)).map((name) => caches.delete(name)))).then(() => self.clients.claim()));
 });
-//#endregion

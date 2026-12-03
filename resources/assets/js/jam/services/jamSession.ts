@@ -20,7 +20,14 @@ import type { JamPlaybackCommands } from '@/jam/services/jamPlayback'
 import { jamPlayer } from '@/jam/services/jamPlayer'
 import { anonymousGuestStore } from '@/jam/stores/anonymousGuestStore'
 import { jamStore } from '@/jam/stores/jamStore'
-import type { JamParticipant, JamPlaybackCommand, JamSession, JamSessionSettings, JamSyncPayload } from '@/jam/types'
+import type {
+  JamDeviceSyncPayload,
+  JamParticipant,
+  JamPlaybackCommand,
+  JamSession,
+  JamSessionSettings,
+  JamSyncPayload,
+} from '@/jam/types'
 
 /** How often to catch up over HTTP, in case a broadcast was missed or no realtime connection is configured. */
 const POLL_INTERVAL_WITHOUT_REALTIME_MS = 5_000
@@ -44,13 +51,24 @@ const applySync = (payload: JamSyncPayload) => {
   return jamPlayer.applyPlayback(payload.playback)
 }
 
+const noteWhetherThisDeviceListensOnly = (payload: JamDeviceSyncPayload) => {
+  if (payload.listens_only && !jamStore.state.listensOnly) {
+    jamNotifier.notify(t('features.jam.notices.listening_on_another_device'))
+  }
+
+  jamStore.state.listensOnly = payload.listens_only
+}
+
 const resync = async () => {
   if (!jamStore.active) {
     return
   }
 
   try {
-    await applySync(await jamApi.sync(sessionId()))
+    const payload = await jamApi.sync(sessionId())
+
+    noteWhetherThisDeviceListensOnly(payload)
+    await applySync(payload)
   } catch (error: unknown) {
     if (isSessionGone(error)) {
       jamNotifier.notify(t('features.jam.notices.no_longer_in_jam'))
@@ -93,7 +111,7 @@ const leaveWithThePage = () => {
 
 /** Closing the page ends the Jam for everyone when the host does it, so the browser asks first. */
 const askHostBeforeClosing = (event: BeforeUnloadEvent) => {
-  if (!jamStore.isHost || jamStore.isStatic) {
+  if (!jamStore.isHost || jamStore.isStatic || jamStore.state.listensOnly) {
     return
   }
 
@@ -483,7 +501,7 @@ export const jamSession = {
    * A detached guest's queue is their own until they sync again, so its changes stay on this device.
    */
   pushQueue(playables: Playable[]) {
-    if (!jamStore.active || jamStore.isAnonymousGuest || jamStore.state.detached || jamPlayer.applyingRemoteChange) {
+    if (!jamStore.active || !jamStore.mayAct || jamStore.state.detached || jamPlayer.applyingRemoteChange) {
       return
     }
 

@@ -101,7 +101,8 @@
       "listening_alone_as_guest": "你正在独自收听。按下播放即可重新与 Jam 同步。",
       "no_longer_in_jam": "你已不在 Jam 中。",
       "ended": "Jam 已结束。",
-      "song_unplayable": "这首歌无法在此设备上播放。从下一首歌开始，你将重新听到 Jam。"
+      "song_unplayable": "这首歌无法在此设备上播放。从下一首歌开始，你将重新听到 Jam。",
+      "listening_on_another_device": "你的账户已在另一台设备上加入此 Jam，并由那台设备控制。这台设备仅收听。"
     },
     "guest": {
       "listening_as": "以 {name} 的身份一起收听",

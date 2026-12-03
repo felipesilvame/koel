@@ -1,9 +1,11 @@
 import { authService } from '@/services/authService'
 import { http } from '@/services/http'
+import { jamDeviceId } from '@/jam/utils/jamDevice'
 import type {
   AnonymousGuest,
   AnonymousGuestAccess,
   AnonymousGuestProfile,
+  JamDeviceSyncPayload,
   JamPlaybackCommand,
   JamPlaybackState,
   JamQueuePayload,
@@ -27,7 +29,8 @@ export const jamApi = {
     return session || null
   },
 
-  sync: (sessionId: JamSession['id']) => http.silently.get<JamSyncPayload>(`jam/${sessionId}/sync`),
+  sync: (sessionId: JamSession['id']) =>
+    http.silently.get<JamDeviceSyncPayload>(`jam/${sessionId}/sync?device=${jamDeviceId}`),
 
   fetchQueue: (sessionId: JamSession['id']) => http.silently.get<JamQueuePayload>(`jam/${sessionId}/queue`),
 
@@ -41,7 +44,7 @@ export const jamApi = {
     http.patch<JamSession>(`jam/${sessionId}`, settings),
 
   leave: (sessionId: JamSession['id'], newHostId?: User['id']) =>
-    http.post(`jam/${sessionId}/leave`, { new_host_id: newHostId }),
+    http.post(`jam/${sessionId}/leave`, { new_host_id: newHostId, device: jamDeviceId }),
 
   /**
    * A closing page cancels its pending requests unless they are sent with `keepalive`, which Koel's http
@@ -57,7 +60,7 @@ export const jamApi = {
         'X-Api-Version': 'v7',
         Authorization: `Bearer ${authService.getApiToken()}`,
       },
-      body: '{}',
+      body: JSON.stringify({ device: jamDeviceId }),
     }),
 
   close: (sessionId: JamSession['id']) => http.delete(`jam/${sessionId}`),

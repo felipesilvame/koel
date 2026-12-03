@@ -116,6 +116,11 @@ export interface JamSyncPayload {
   server_time_ms: number
 }
 
+export interface JamDeviceSyncPayload extends JamSyncPayload {
+  /** Whether this device only listens, because the same account leads the Jam from another one */
+  listens_only: boolean
+}
+
 export type JamPlaybackAction = 'play' | 'pause' | 'resume' | 'seek' | 'next' | 'previous' | 'ended'
 
 export interface JamPlaybackCommand {

@@ -101,7 +101,8 @@
       "listening_alone_as_guest": "Stai ascoltando per conto tuo. Premi play per sincronizzarti di nuovo con la Jam.",
       "no_longer_in_jam": "Non sei più nella Jam.",
       "ended": "La Jam è terminata.",
-      "song_unplayable": "Questo brano non può essere riprodotto su questo dispositivo. Sentirai di nuovo la Jam dal brano successivo."
+      "song_unplayable": "Questo brano non può essere riprodotto su questo dispositivo. Sentirai di nuovo la Jam dal brano successivo.",
+      "listening_on_another_device": "Il tuo account è già in questa Jam su un altro dispositivo, che la controlla. Questo si limita ad ascoltare."
     },
     "guest": {
       "listening_as": "Stai ascoltando come {name}",

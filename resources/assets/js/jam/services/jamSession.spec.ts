@@ -50,7 +50,7 @@ describe('jamSession', () => {
       ...overrides,
     })
 
-  const stubEntering = (session: JamSession) => {
+  const stubEntering = (session: JamSession, { listensOnly = false } = {}) => {
     h.mock(jamClock, 'calibrate')
     h.mock(jamPlayer, 'startReconciling')
     h.mock(jamPlayer, 'applyPlayback')
@@ -59,6 +59,7 @@ describe('jamSession', () => {
       playback: makeJamPlaybackState(),
       queue: { version: 1, songs: [] },
       server_time_ms: 0,
+      listens_only: listensOnly,
     })
 
     return h.mock(jamChannel, 'connect')
@@ -107,6 +108,7 @@ describe('jamSession', () => {
       playback: makeJamPlaybackState(),
       queue: { version: 1, songs: [] },
       server_time_ms: 0,
+      listens_only: false,
     })
     const applyMock = h.mock(jamPlayer, 'applyPlayback')
 
@@ -126,6 +128,7 @@ describe('jamSession', () => {
       playback: makeJamPlaybackState(),
       queue: { version: 1, songs: [] },
       server_time_ms: 0,
+      listens_only: false,
     })
     h.mock(jamPlayer, 'applyPlayback')
     const jumpMock = h.mock(jamPlayer, 'jumpToLive')
@@ -259,6 +262,7 @@ describe('jamSession', () => {
       playback: makeJamPlaybackState(),
       queue: { version: 1, songs: [] },
       server_time_ms: 0,
+      listens_only: false,
     })
     const notifyMock = h.mock(jamNotifier, 'notify')
     h.mock(jamPlayer, 'applyPlayback')
@@ -302,6 +306,38 @@ describe('jamSession', () => {
     expect(controlMock).toHaveBeenCalledWith(session.id, { action: 'play', song_id: songs[1].id, position_ms: 0 })
 
     await jamSession.exit({ restoreQueue: false })
+  })
+
+  it('only listens, once, when the account leads the Jam from another device', async () => {
+    const session = sessionHostedByMe()
+    stubEntering(session, { listensOnly: true })
+    h.mock(jamApi, 'join').mockResolvedValue(session)
+    h.mock(jamPlayer, 'jumpToLive')
+    const notifyMock = h.mock(jamNotifier, 'notify')
+    const controlMock = h.mock(jamApi, 'control')
+
+    await jamSession.join('ABC234')
+    await jamSession.syncNow()
+
+    expect(notifyMock).toHaveBeenCalledExactlyOnceWith(
+      'Your account is already in this Jam on another device, which leads it. This one only listens.',
+    )
+
+    await jamPlaybackCommands.playNext()
+
+    expect(controlMock).not.toHaveBeenCalled()
+
+    await jamSession.exit({ restoreQueue: false })
+  })
+
+  it('keeps queue changes on a device that only listens', () => {
+    jamStore.state.session = sessionHostedByMe()
+    jamStore.state.listensOnly = true
+    const replaceMock = h.mock(jamApi, 'replaceQueue')
+
+    jamSession.pushQueue(h.factory('song').make(2))
+
+    expect(replaceMock).not.toHaveBeenCalled()
   })
 
   it('leaves when the host removes the user', async () => {
@@ -348,12 +384,13 @@ describe('jamSession', () => {
   })
 
   it.each([
-    [true, 'the host', sessionHostedByMe],
-    [false, 'a guest', sessionAsGuest],
-    [false, 'the host of a static Jam', () => sessionHostedByMe({ static_jam: makeJamRoom() })],
-  ])('asks before closing the page: %s for %s', async (asks, _who, makeSession) => {
+    [true, 'the host', sessionHostedByMe, false],
+    [false, 'a guest', sessionAsGuest, false],
+    [false, 'the host of a static Jam', () => sessionHostedByMe({ static_jam: makeJamRoom() }), false],
+    [false, 'the host on a device that only listens', sessionHostedByMe, true],
+  ])('asks before closing the page: %s for %s', async (asks, _who, makeSession, listensOnly) => {
     const session = makeSession()
-    stubEntering(session)
+    stubEntering(session, { listensOnly })
     h.mock(jamApi, 'join').mockResolvedValue(session)
 
     await jamSession.join('ABC234')
@@ -431,6 +468,7 @@ describe('jamSession', () => {
       playback: makeJamPlaybackState(),
       queue: { version: 1, songs: [] },
       server_time_ms: 0,
+      listens_only: false,
     })
 
     beforeEach(() => {

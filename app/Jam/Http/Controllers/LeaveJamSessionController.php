@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Jam\Http\Requests\LeaveJamSessionRequest;
 use App\Jam\Models\AnonymousGuest;
 use App\Jam\Models\JamSession;
-use App\Jam\Services\JamSessionService;
+use App\Jam\Services\JamAttendanceService;
 use App\Models\User;
 use App\Repositories\UserRepository;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -17,7 +17,7 @@ class LeaveJamSessionController extends Controller
 {
     /** @param User|AnonymousGuest $listener */
     public function __construct(
-        private readonly JamSessionService $sessionService,
+        private readonly JamAttendanceService $attendanceService,
         private readonly UserRepository $userRepository,
         private readonly Authenticatable $listener,
     ) {}
@@ -28,7 +28,7 @@ class LeaveJamSessionController extends Controller
 
         $newHost = $request->new_host_id ? $this->userRepository->getOneByPublicId($request->new_host_id) : null;
 
-        $this->sessionService->leaveSession($session, $this->listener, $newHost);
+        $this->attendanceService->leaveFromDevice($session, $this->listener, $request->device, $newHost);
 
         return response()->noContent();
     }
