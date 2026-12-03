@@ -19,6 +19,7 @@ import {
 import type { JamPlaybackState, JamQueuePayload } from '@/jam/types'
 
 const RECONCILE_INTERVAL_MS = 1_000
+const HAVE_METADATA = 1
 const HAVE_FUTURE_DATA = 3
 const DEFAULT_CORRECTION_HOLD_MS = 1_500
 const BUFFER_NEXT_SONG_AFTER_SECONDS = 10
@@ -81,6 +82,16 @@ const jumpToPositionOf = (state: JamPlaybackState) => {
   jamStore.state.driftMs = null
 }
 
+/**
+ * WebKit on iOS doesn't load a song until it plays, and loses a seek made before then: the player reports the
+ * position it was sent to while the sound starts from the beginning. So that jump is made again once it plays.
+ */
+const repeatJumpLostWhileLoading = (state: JamPlaybackState, positionSeconds: number) => {
+  if (!media().paused && isMisaligned(positionSeconds * 1_000)) {
+    jumpToPositionOf(state)
+  }
+}
+
 const followJump = (state: JamPlaybackState) => {
   isMisaligned(driftFrom(state)) && jumpToPositionOf(state)
   allowAutoSyncs()
@@ -137,11 +148,14 @@ const render = async (state: JamPlaybackState) => {
   if (queueStore.current?.id !== song.id || failedToPlay(song.id)) {
     jamStore.state.driftMs = null
     await startLocally(song, positionSeconds, state.is_playing)
+    repeatJumpLostWhileLoading(state, positionSeconds)
     allowAutoSyncs()
   } else if (!state.is_playing) {
     await pauseLocally(positionSeconds)
   } else if (media().paused) {
+    const seeksBeforeLoading = media().readyState < HAVE_METADATA
     await resumeLocally(positionSeconds)
+    seeksBeforeLoading && repeatJumpLostWhileLoading(state, positionSeconds)
     allowAutoSyncs()
   } else if (!followedState || hasPlaybackJumped(followedState, state)) {
     followJump(state)

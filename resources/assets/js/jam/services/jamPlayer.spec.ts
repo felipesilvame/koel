@@ -58,6 +58,66 @@ describe('jamPlayer', () => {
     expect(playMock).toHaveBeenCalledWith(expect.objectContaining({ id: songs[1].id }), 12)
   })
 
+  const startPlayingWhenAsked = () =>
+    h.mock(localPlayer, 'play').mockImplementation(async (song: Playable) => {
+      song.playback_state = 'Playing'
+      pretendMediaIs({ paused: false, readyState: 4 })
+    })
+
+  it('jumps to the Jam again once a song joined midway plays', async () => {
+    h.mock(jamStore, 'serverNow').mockReturnValue(20_000)
+    startPlayingWhenAsked()
+    const seekMock = h.mock(localPlayer, 'seekTo')
+
+    await jamPlayer.applyPlayback(
+      makeJamPlaybackState({
+        current_song_id: songs[1].id,
+        is_playing: true,
+        position_ms: 10_000,
+        updated_at_server_ms: 18_000,
+      }),
+    )
+
+    expect(seekMock).toHaveBeenCalledWith(12)
+  })
+
+  it('does not jump again when a song starts near its beginning', async () => {
+    h.mock(jamStore, 'serverNow').mockReturnValue(10_300)
+    startPlayingWhenAsked()
+    const seekMock = h.mock(localPlayer, 'seekTo')
+
+    await jamPlayer.applyPlayback(
+      makeJamPlaybackState({ current_song_id: songs[1].id, is_playing: true, updated_at_server_ms: 10_000 }),
+    )
+
+    expect(seekMock).not.toHaveBeenCalled()
+  })
+
+  const resumeWithMediaLoaded = async (readyState: number) => {
+    h.mock(jamStore, 'serverNow').mockReturnValue(10_000)
+    songs[0].playback_state = 'Paused'
+    pretendMediaIs({ paused: true, readyState })
+    h.mock(localPlayer, 'resume').mockImplementation(async () => pretendMediaIs({ paused: false, readyState: 4 }))
+    const seekMock = h.mock(localPlayer, 'seekTo')
+
+    await jamPlayer.applyPlayback(playingState({ position_ms: 30_000, updated_at_server_ms: 10_000 }))
+
+    return seekMock
+  }
+
+  it('jumps to the Jam again once it resumes a song it had not loaded', async () => {
+    const seekMock = await resumeWithMediaLoaded(0)
+
+    expect(seekMock).toHaveBeenCalledTimes(2)
+    expect(seekMock).toHaveBeenLastCalledWith(30)
+  })
+
+  it('jumps only once when it resumes a song it had loaded', async () => {
+    const seekMock = await resumeWithMediaLoaded(1)
+
+    expect(seekMock).toHaveBeenCalledOnce()
+  })
+
   it('loads the song of a paused Jam without playing it', async () => {
     h.mock(playableStore, 'resolveSourceUrl').mockResolvedValue('http://test/play/song')
     const mediaPlayMock = h.mock(window.HTMLMediaElement.prototype, 'play')
