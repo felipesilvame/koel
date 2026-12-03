@@ -162,7 +162,8 @@
     "updated": "{count} brano aggiornato. | {count} brani aggiornati.",
     "selected": "{count} brano selezionato | {count} brani selezionati",
     "mixed_artists": "Artisti vari",
-    "mixed_albums": "Album vari"
+    "mixed_albums": "Album vari",
+    "search_lyrics_on": "Cerca il testo su"
   },
   "fields": {
     "title": "Titolo",
@@ -274,7 +275,12 @@
   "collaboration_invite_invalid": "L’invito a collaborare è scaduto o non è valido.",
   "about": "Informazioni",
   "songs": {
-    "library_empty": "La tua libreria è vuota."
+    "library_empty": "La tua libreria è vuota.",
+    "hidden": "Nascosto",
+    "hiding": "Nascondo…",
+    "hidden_count": "{count} brano nascosto. | {count} brani nascosti.",
+    "unhiding": "Mostro…",
+    "unhidden_count": "{count} brano di nuovo visibile. | {count} brani di nuovo visibili."
   },
   "favorites": {
     "none": "Ancora nessun preferito.",

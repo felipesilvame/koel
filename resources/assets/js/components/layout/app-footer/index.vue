@@ -3,7 +3,7 @@
     class="flex flex-col shrink-0 relative m-4 z-20 bg-k-fg-3 border border-k-fg-5 rounded-xl overflow-hidden h-k-footer-height pt-(--progress-bar-height)"
     @contextmenu.prevent="requestContextMenu"
   >
-    <audio id="audio-player" class="hidden" crossorigin="anonymous" />
+    <audio id="audio-player" class="hidden" crossorigin="anonymous" x-webkit-airplay="allow" />
 
     <AudioPlayer v-show="currentStreamable" v-slot="{ progress }" :class="isRadio && 'pointer-events-none'">
       <SongWaveform v-if="currentSong" :song="currentSong" :progress />

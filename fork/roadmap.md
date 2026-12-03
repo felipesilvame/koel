@@ -6,9 +6,8 @@ Status on the production server as of 2026-11-21. `[x]` means done, `[ ]` means 
 
 ### 1.1 Repository
 
-- [x] `origin` points at the fork (`felipesilvame/koel`) and `upstream` at `koel/koel`.
-- [ ] Run `git fetch upstream`. It has never been fetched.
-- [ ] Create the main development branch, `feat/custom-koel`.
+- [x] `upstream` points at `koel/koel`, and the fork's history is built on upstream's.
+- [x] The development branch is `main`. Upstream releases are merged into it (`AGENTS.md`, section 9).
 
 ### 1.2 Server infrastructure (Ubuntu Server 26.04.1)
 

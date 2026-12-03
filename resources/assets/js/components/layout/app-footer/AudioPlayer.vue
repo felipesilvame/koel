@@ -56,8 +56,7 @@
 <script lang="ts" setup>
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { t } from '@/i18n'
-import { playback } from '@/services/playbackManager'
-import { crossfadeService } from '@/services/crossfadeService'
+import { getActiveMedia, playback } from '@/services/playbackManager'
 import { secondsToHis } from '@/utils/formatters'
 
 import ProgressTimeTip from '@/components/layout/app-footer/ProgressTimeTip.vue'
@@ -84,14 +83,6 @@ const positionText = computed(() =>
     duration: secondsToHis(durationSeconds.value),
   }),
 )
-
-const getActiveMedia = (): HTMLMediaElement | null => {
-  if (crossfadeService.active && crossfadeService.state) {
-    return crossfadeService.state.incomingAudio
-  }
-
-  return playback('current')?.media ?? null
-}
 
 const updateProgress = () => {
   const media = getActiveMedia()

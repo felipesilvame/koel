@@ -137,18 +137,20 @@ interface KoelGlobals {
   two_factor_login_token?: string
 }
 
+interface HTMLMediaElement {
+  webkitShowPlaybackTargetPicker?: () => void
+  readonly webkitCurrentPlaybackTargetIsWireless?: boolean
+}
+
 interface Window {
   KOEL: KoelGlobals
 
   RUNNING_UNIT_TESTS?: boolean
 
   readonly MediaMetadata: Constructable<Record<string, any>>
-  createLemonSqueezy?: () => Closure
 
-  LemonSqueezy?: {
-    Url: {
-      Open: (url: string) => void
-    }
+  documentPictureInPicture?: {
+    requestWindow: (options?: { width?: number; height?: number }) => Promise<Window>
   }
 }
 
@@ -245,6 +247,7 @@ interface IStreamable {
 interface BasePlayable extends IStreamable {
   type: Song['type'] | Episode['type']
   title: string
+  title_sort: string
   readonly length: number
   play_count_registered?: boolean
   scrobble_registered?: boolean
@@ -279,6 +282,7 @@ interface Song extends BasePlayable {
   mbid?: string | null
   loudness?: number | null
   true_peak?: number | null
+  hidden?: boolean
   file_size?: number | null
   basename?: string
   deleted?: boolean
@@ -519,6 +523,8 @@ interface UserPreferences extends Record<string, any> {
   detect_duplicate_uploads: boolean
   include_public_media: boolean
   crossfade_duration: number
+  music_playback_speed: number
+  podcast_playback_speed: number
   normalize_volume: boolean
   show_waveform: boolean
   lastfm_session_key?: string

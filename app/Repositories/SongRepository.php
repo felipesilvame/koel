@@ -91,6 +91,16 @@ class SongRepository extends Repository implements ScoutableRepository
     }
 
     /**
+     * @param array<string> $ids
+     *
+     * @return Collection<int, Song>
+     */
+    public function getManyRegardlessOfAccess(array $ids): Collection
+    {
+        return Song::query()->findMany($ids);
+    }
+
+    /**
      * @param array<string> $paths
      *
      * @return Collection<int, Song>
@@ -263,6 +273,7 @@ class SongRepository extends Repository implements ScoutableRepository
     ): Collection {
         return Song::query(type: PlayableType::SONG, user: $scopedUser ?? $this->auth->user())
             ->withUserContext()
+            ->whereNotHidden()
             ->sort($sortColumns, $sortDirection)
             ->limit($limit)
             ->get();
@@ -295,6 +306,17 @@ class SongRepository extends Repository implements ScoutableRepository
     }
 
     /** @return Collection<int, Song> */
+    public function getHidden(User $user): Collection
+    {
+        return Song::query(type: PlayableType::SONG, user: $user)
+            ->withUserContext()
+            ->join('hidden_songs', 'hidden_songs.song_id', 'songs.id')
+            ->where('hidden_songs.user_id', $user->id)
+            ->orderByDesc('hidden_songs.created_at')
+            ->get();
+    }
+
+    /** @return Collection<int, Song> */
     public function getByAlbum(Album|string $album, ?User $scopedUser = null): Collection
     {
         $album = $this->albumRepository->resolveOne($album);
@@ -304,7 +326,7 @@ class SongRepository extends Repository implements ScoutableRepository
             ->whereBelongsTo($album)
             ->orderBy('songs.disc')
             ->orderBy('songs.track')
-            ->orderBy('songs.title')
+            ->orderBy('songs.title_sort')
             ->get();
     }
 
@@ -340,7 +362,7 @@ class SongRepository extends Repository implements ScoutableRepository
             ->orderBy('songs.album_name')
             ->orderBy('songs.disc')
             ->orderBy('songs.track')
-            ->orderBy('songs.title')
+            ->orderBy('songs.title_sort')
             ->get();
     }
 
@@ -387,10 +409,12 @@ class SongRepository extends Repository implements ScoutableRepository
     {
         throw_unless($playlist->is_smart, NonSmartPlaylistException::create($playlist));
 
-        $query = Song::query(type: PlayableType::SONG, user: $scopedUser ?? $this->auth->user())->withUserContext();
+        $query = Song::query(type: PlayableType::SONG, user: $scopedUser ?? $this->auth->user())
+            ->withUserContext()
+            ->whereNotHidden();
 
         return self::limitToSmartPlaylistRules($query, $playlist)
-            ->orderBy('songs.title')
+            ->orderBy('songs.title_sort')
             ->orderBy('songs.id')
             ->limit(self::LIST_SIZE_LIMIT)
             ->get();
@@ -406,11 +430,13 @@ class SongRepository extends Repository implements ScoutableRepository
         throw_unless($playlist->is_smart, NonSmartPlaylistException::create($playlist));
 
         $matchingSongs = self::limitToSmartPlaylistRules(
-            Song::query(type: PlayableType::SONG, user: $user)->withUserContext(includeFavoriteStatus: false),
+            Song::query(type: PlayableType::SONG, user: $user)
+                ->withUserContext(includeFavoriteStatus: false)
+                ->whereNotHidden(),
             $playlist,
         )
             ->select('songs.length')
-            ->orderBy('songs.title')
+            ->orderBy('songs.title_sort')
             ->orderBy('songs.id')
             ->limit(self::LIST_SIZE_LIMIT);
 
@@ -449,6 +475,7 @@ class SongRepository extends Repository implements ScoutableRepository
         $ids = Song::query(type: PlayableType::SONG, user: $scopedUser)
             ->select('songs.id')
             ->accessible()
+            ->whereNotHidden()
             ->when($genre, static fn (SongBuilder $query) => $query->whereIn(
                 'songs.id',
                 $genre->songs()->newPivotQuery()->select('song_id'),
@@ -468,7 +495,10 @@ class SongRepository extends Repository implements ScoutableRepository
         $scopedUser ??= $this->auth->user();
 
         $ids = self::pluckFromRandomHash(
-            Song::query(type: PlayableType::SONG, user: $scopedUser)->select('songs.id')->accessible(),
+            Song::query(type: PlayableType::SONG, user: $scopedUser)
+                ->select('songs.id')
+                ->accessible()
+                ->whereNotHidden(),
             hashColumn: 'songs.path_hash',
             idColumn: 'songs.id',
             limit: $limit,
@@ -603,7 +633,7 @@ class SongRepository extends Repository implements ScoutableRepository
             ->withUserContext()
             ->when($genre, static fn (Builder $builder) => $builder->whereRelation('genres', 'genres.id', $genre->id))
             ->when(!$genre, static fn (SongBuilder $builder) => $builder->genreless())
-            ->orderBy('songs.title')
+            ->orderBy('songs.title_sort')
             ->orderBy('songs.id')
             ->when($offset > 0, static fn (Builder $builder) => $builder->offset($offset))
             ->limit($limit)
@@ -616,6 +646,7 @@ class SongRepository extends Repository implements ScoutableRepository
         $ids = Song::query(type: PlayableType::SONG, user: $scopedUser)
             ->select('songs.id')
             ->accessible()
+            ->whereNotHidden()
             ->whereIn('songs.id', $genre->songs()->newPivotQuery()->select('song_id'))
             ->inRandomOrder()
             ->limit($limit)
@@ -633,6 +664,7 @@ class SongRepository extends Repository implements ScoutableRepository
             $ids = Song::query(type: PlayableType::SONG, user: $scopedUser)
                 ->select('songs.id')
                 ->accessible()
+                ->whereNotHidden()
                 ->genreless()
                 ->inRandomOrder()
                 ->limit($limit)
@@ -646,7 +678,10 @@ class SongRepository extends Repository implements ScoutableRepository
     private function pickGenrelessIdsFromRandomWindow(int $limit, User $scopedUser): SupportCollection
     {
         $candidateIds = self::pluckFromRandomHash(
-            Song::query(type: PlayableType::SONG, user: $scopedUser)->select('songs.id')->accessible(),
+            Song::query(type: PlayableType::SONG, user: $scopedUser)
+                ->select('songs.id')
+                ->accessible()
+                ->whereNotHidden(),
             hashColumn: 'songs.path_hash',
             idColumn: 'songs.id',
             limit: $limit * 20,
@@ -829,6 +864,7 @@ class SongRepository extends Repository implements ScoutableRepository
         $similarSongsQuery = Song::query(type: PlayableType::SONG, user: $user)
             ->select('songs.id')
             ->accessible()
+            ->whereNotHidden()
             ->whereNotIn('songs.id', $songIds)
             ->where(static function (SongBuilder $query) use ($artistIds, $genreIds): void {
                 $query->whereIn(

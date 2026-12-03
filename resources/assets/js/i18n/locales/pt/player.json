@@ -3,6 +3,9 @@
   "position_of_duration": "{position} de {duration}",
   "toggle_visualizer": "Mostrar/ocultar o visualizador",
   "show_equalizer": "Mostrar o equalizador",
+  "playback_speed": "Velocidade de reprodução",
+  "airplay": "AirPlay",
+  "airplay_playing": "Reproduzindo via AirPlay",
   "fullscreen": {
     "enter": "Entrar no modo tela cheia",
     "exit": "Sair do modo tela cheia"
@@ -97,5 +100,9 @@
     "not_found": "Nenhuma instância ativa do {app} encontrada.",
     "rescan": "Procurar novamente",
     "cover_art": "Capa"
+  },
+  "mini_player": {
+    "open": "Abrir o miniplayer",
+    "close": "Fechar o miniplayer"
   }
 }

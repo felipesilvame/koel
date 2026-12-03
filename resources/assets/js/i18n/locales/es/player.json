@@ -3,6 +3,9 @@
   "position_of_duration": "{position} de {duration}",
   "toggle_visualizer": "Mostrar u ocultar el visualizador",
   "show_equalizer": "Mostrar el ecualizador",
+  "playback_speed": "Velocidad de reproducción",
+  "airplay": "AirPlay",
+  "airplay_playing": "Reproduciendo en AirPlay",
   "fullscreen": {
     "enter": "Pantalla completa",
     "exit": "Salir de pantalla completa"
@@ -97,5 +100,9 @@
     "not_found": "No se encontró ninguna instancia activa de {app}.",
     "rescan": "Buscar de nuevo",
     "cover_art": "Portada"
+  },
+  "mini_player": {
+    "open": "Abrir el minirreproductor",
+    "close": "Cerrar el minirreproductor"
   }
 }

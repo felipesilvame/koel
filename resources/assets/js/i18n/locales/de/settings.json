@@ -22,8 +22,7 @@
     "once": "einmalig",
     "purchase": "Koel Plus kaufen",
     "have_license": "Ich habe einen Lizenzschlüssel",
-    "more_info": "Besuche {link} für weitere Informationen.",
-    "checkout_failed": "Die Kasse konnte nicht geladen werden. Bitte versuche es erneut."
+    "more_info": "Besuche {link} für weitere Informationen."
   },
   "lastfm": {
     "enabled": "Die Last.fm-Integration ist aktiviert. {app} versucht, Album- und Interpreteninformationen von Last.fm abzurufen.",
@@ -188,6 +187,7 @@
     "themes": "Designs",
     "integrations": "Integrationen",
     "offline": "Offline",
+    "hidden_songs": "Ausgeblendete Songs",
     "subsonic": "Subsonic",
     "security": "Sicherheit",
     "qr": "QR-Anmeldung",
@@ -247,5 +247,9 @@
     "key_placeholder": "YouTube-API-Schlüssel",
     "saved": "YouTube-API-Schlüssel gespeichert.",
     "removed": "YouTube-API-Schlüssel entfernt."
+  },
+  "hidden_songs": {
+    "description": "Ausgeblendete Songs werden bei der Zufallswiedergabe, in Vorschlägen und in Smart Playlists übergangen. Klicke mit der rechten Maustaste auf Songs, um sie wieder einzublenden.",
+    "none": "Du hast keine Songs ausgeblendet."
   }
 }

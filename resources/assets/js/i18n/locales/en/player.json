@@ -3,6 +3,9 @@
   "position_of_duration": "{position} of {duration}",
   "toggle_visualizer": "Toggle visualizer",
   "show_equalizer": "Show equalizer",
+  "playback_speed": "Playback speed",
+  "airplay": "AirPlay",
+  "airplay_playing": "Playing on AirPlay",
   "fullscreen": {
     "enter": "Enter fullscreen mode",
     "exit": "Exit fullscreen mode"
@@ -97,5 +100,9 @@
     "not_found": "No active {app} instance found.",
     "rescan": "Rescan",
     "cover_art": "Cover art"
+  },
+  "mini_player": {
+    "open": "Open mini player",
+    "close": "Close mini player"
   }
 }

@@ -3,6 +3,9 @@
   "position_of_duration": "{position} sur {duration}",
   "toggle_visualizer": "Afficher/masquer le visualiseur",
   "show_equalizer": "Afficher l’égaliseur",
+  "playback_speed": "Vitesse de lecture",
+  "airplay": "AirPlay",
+  "airplay_playing": "Lecture sur AirPlay",
   "fullscreen": {
     "enter": "Passer en plein écran",
     "exit": "Quitter le plein écran"
@@ -97,5 +100,9 @@
     "not_found": "Aucune instance {app} active trouvée.",
     "rescan": "Relancer la recherche",
     "cover_art": "Pochette"
+  },
+  "mini_player": {
+    "open": "Ouvrir le mini-lecteur",
+    "close": "Fermer le mini-lecteur"
   }
 }

@@ -4,12 +4,12 @@ These rules cover fork code. They sit on top of the root `AGENTS.md`: every root
 
 ## 1. Overview
 
-- **Base:** a fork of Koel v9.15.0. `origin` is `felipesilvame/koel` and `upstream` is `koel/koel`. The development branch is `feat/custom-koel`.
+- **Base:** Koel v10.0.0 (upstream `master` at `b5a0069bc`). The fork's branch is `main`, built on upstream's own history, and `upstream` is `koel/koel`. New releases come in as merges (section 9).
 - **Goals:**
   - a custom web UI;
   - **Jam**, synchronized listening for several users at once;
   - **Audio Features**, acoustic metrics that a background worker measures from the audio files;
-  - **Translations**, the interface in English and Spanish.
+  - **Translations**, the interface in English, Spanish and five more languages.
 - **Specs:** [requirements.md](requirements.md), [roadmap.md](roadmap.md) and [rfc-audio-features.md](rfc-audio-features.md).
 - **Server:** Ubuntu Server 26.04 LTS. `/var/www/koel` is the **live production install**. Confirm before running migrations or destructive Artisan commands, and before restarting services.
 - **Backend stack:**
@@ -66,6 +66,8 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 | `resources/assets/js/App.vue`, `resources/assets/js/types.d.ts` | `Filter.APP_LAYOUT` (with the current route) can replace the login screen with another layout, and the app only initializes from the login layout. An `app.layout` hook slot, given `{ layout }`, renders added layouts. The anonymous guest layout uses both | Jam | Done |
 | `resources/assets/js/services/http.ts` (+ spec) | `Filter.API_ENDPOINT` (with the method) can change where a request goes. For anonymous guests, the Jam answers some of Koel's endpoints under `jam/{session}/` | Jam | Done |
 | `resources/assets/js/stores/preferenceStore.ts` (+ spec) | `Filter.PREFERENCE_UPDATE_INTERCEPTED` can take over saving a preference. Anonymous guests save theirs on the device | Jam | Done |
+| `resources/assets/js/stores/preferenceStore.ts` | The proxied setter has a block body. Upstream's arrow fails vite-plus 1.5's `no-setter-return` rule | Lint | Done |
+| `resources/assets/js/services/playbackSpeedService.ts`, `resources/assets/js/config/hooks.ts` | `Filter.PLAYBACK_SPEED_LOCKED`: while it is true, everything plays at normal speed and `MiniPlayer` hides the speed button. A Jam locks it, or a listener's saved speed would put them out of step | Jam | Done |
 | `resources/assets/js/services/broadcastSubscriber.ts` (+ spec) | `newEchoInstance()` takes the endpoint that authorizes channels. Anonymous guests use `api/jam/broadcasting/auth` | Jam | Done |
 | `app/Providers/AppServiceProvider.php` | The `Gate::after` admin check takes any `Authenticatable` and only ever grants a `User`. Typed to `User`, it crashed every authorization check made for an anonymous guest | Jam | Done |
 | `resources/assets/js/services/playbackManager.ts` (+ spec) | Filters the resolved service through `PLAYBACK_SERVICE`. Also only deactivates the service being switched away from: deactivating an idle radio service paused and unloaded the shared `<audio>` | Jam | Done |
@@ -79,7 +81,7 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 | `side-sheet/SideSheet.vue` | None needed: the Audio Features tab registers through `Filter.SIDE_SHEET_TABS` with `needsPlayingSong: true` | AF | Done |
 | `components/screens/ArtistScreen.vue` (+ spec), `profile-preferences/PreferencesForm.vue`, `stores/preferenceStore.ts`, `types.d.ts`, `__tests__/factory/userFactory.ts`, `app/Values/User/UserPreferences.php` (`@property`), `tests/Integration/Casts/UserPreferencesCastTest.php` | `artist_albums_newest_first` preference (new `ArtistAlbumsNewestFirstPreference`, on by default): the artist page lists albums by year, newest first, with undated albums last. Turned off, they keep the server's order (by name) | UI | Done |
 | `components/layout/app-footer/index.vue` (+ spec), `AudioPlayer.vue`, `FooterPlayableInfo.vue` (+ spec), `FooterRadioStationInfo.vue` (+ spec), `FooterPlaybackControls.vue`, `FooterQueueButton.vue` (+ spec), `components/ui/FooterPlayButton.vue` (+ spec) | A footer in YouTube Music's style. The footer is a mini player (cover, title, artist • album • year, play and next), and clicking it opens a full player (with nothing playing, it holds only the `Queue` tab and the tabs that need no playing song, such as Jam), which is also what goes fullscreen (new `MiniPlayer.vue`, `FullPlayer.vue` and `NowPlayingByline.vue`). `<audio id="audio-player">` moved out of `AudioPlayer` into the footers, so the seek bar can appear in both views; its slot also passes `position` and `duration`. `FooterPlayButton` takes a `variant` (`plain` or `filled`), drawn by the new `PlayPauseButton.vue`. The new `composables/useFullPlayer.ts` opens and closes the full player for this footer and the guest one. The queue button scrolls to the current song, as the old footer thumbnail did | UI | Done |
-| `App.vue`, `resources/assets/css/partials/shared.pcss`, `components/layout/main-wrapper/index.vue`, `side-sheet/SideSheet.vue` | The footer sits under the content column, passed into `MainWrapper` as its `footer` slot. On mobile the app shell is fixed to the visible viewport and clips overflow, so the footer stays in place; `html` and `body` use `dvh`, and the full player shows the side sheet tabs at every screen size (on small screens, the side sheet no longer does), shared through `composables/useSideSheetTabs.ts`, `SideSheetTabs.vue` and `SideSheetPanes.vue`. The full player adds a `Queue` tab (new in the `SideSheetTab` type, `QueuePane.vue` with a button that clears the queue, `queue` slot), and its heading names the open tab. The full player doesn't render `FooterExtraControls`, which nothing else uses now. `MiniPlayer` shows `VolumeSlider` itself: it is what loads the saved volume into the player, so without it everything plays silently. It applies that volume again once preferences load (`components/ui/VolumeSlider.vue` + spec), since the guest footer appears first | UI | Done |
+| `App.vue`, `resources/assets/css/partials/shared.pcss`, `components/layout/main-wrapper/index.vue`, `side-sheet/SideSheet.vue` | The footer sits under the content column, passed into `MainWrapper` as its `footer` slot. On mobile the app shell is fixed to the visible viewport and clips overflow, so the footer stays in place; `html` and `body` use `dvh`, and the full player shows the side sheet tabs at every screen size (on small screens, the side sheet no longer does), shared through `composables/useSideSheetTabs.ts`, `SideSheetTabs.vue` and `SideSheetPanes.vue`. The full player adds a `Queue` tab (new in the `SideSheetTab` type, `QueuePane.vue` with a button that clears the queue, `queue` slot), and its heading names the open tab. The full player doesn't render `FooterExtraControls`, which nothing else uses now, so its new buttons go in `MiniPlayer` by hand: upstream's AirPlay, playback speed and picture-in-picture mini player are there, and listen-only guests get neither speed nor picture-in-picture. `MiniPlayer` doesn't open the full player on clicks inside a popover, such as the speed menu. `MiniPlayer` shows `VolumeSlider` itself: it is what loads the saved volume into the player, so without it everything plays silently. It applies that volume again once preferences load (`components/ui/VolumeSlider.vue` + spec), since the guest footer appears first | UI | Done |
 | `directives/tooltip.ts` (+ spec), `side-sheet/SideSheetTabHeader.vue` | The tooltip placement can also be a directive argument (`v-koel-tooltip:[placement]`). The side sheet tabs take a `tooltipPlacement`: `left` in the side sheet, `bottom` in the full player | UI | Done |
 | `components/user/EditUserForm.vue` (+ spec), `resources/assets/js/types.d.ts` | `edit-user-form.fields` hook slot, given `{ user, registerSave }`. What a component passes to `registerSave` runs when the form is saved. The static Jam permission uses it | Jam | Done |
 | `resources/assets/js/components/auth/AuthFormCard.vue` | `customLogo` prop replaces the card's header logo. The anonymous guest join form passes a static Jam's logo | Jam | Done |
@@ -96,6 +98,8 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 | `app/Values/User/UserPreferences.php` | `@property` for `locale` | I18n | Done |
 | `resources/lang/es/*.php` | Complete Spanish messages, replacing the partial upstream files | I18n | Done |
 | `package.json`, `pnpm-lock.yaml`, `vite.config.ts` | `vue-i18n` and its build flags | I18n | Done |
+| `pnpm-workspace.yaml` | The `vite` alias points at `vite-plus-core@1.5.1`, the same version as `vite-plus`. Upstream bumped `vite-plus` alone, and `vp build` refuses to run on mismatched versions | Build | Done |
+| `composer.json`, `composer.lock` | `symfony/mailgun-mailer` and `symfony/http-client`, since production sends mail through Mailgun | Mail | Done |
 | `.env.example`, `docs/environment-variables.md` | New environment variables (kept in sync, per the root rule). Jam added none | AF | Done |
 
 ## 3. Jam architecture
@@ -226,3 +230,15 @@ These add to the root `AGENTS.md`; it wins on any conflict.
 - **Escaping.** In the dictionaries, write `{'@'}` for `@` and `{'|'}` for a literal `|`.
 - **Not translated:** names stored as data (*Unknown Artist*, *Various Artists*, genres, themes, visualizers), Koel's own email templates, and error messages that upstream's PHP code hardcodes.
 - **Merging upstream.** On a conflict in a component, take upstream's version and reapply `t()`. Then run `vp test resources/assets/js/i18n`: `rawText.spec.ts` lists the new English text in templates and any new `pluralize()` call. It doesn't look at strings in scripts, such as toasts, so check those in the diff.
+
+## 9. Merging upstream
+
+`main` is built on upstream's history, so a new Koel release comes in as a merge, never as copied files.
+
+1. `git fetch upstream --tags`, then merge the release tag (or `upstream/master`) into a branch of `main`.
+2. Conflicts only come from the upstream files in the touchpoints table. In a translated component, take upstream's version and reapply `t()` (section 8).
+3. Never hand-merge a lock file. Take upstream's `composer.lock` and `pnpm-lock.yaml`, then let the tools add the fork's packages: `composer update symfony/mailgun-mailer symfony/http-client` and `pnpm install`.
+4. On this server, give any checkout other than the live one its own `.env` (SQLite, array cache, sync queue) before running composer or Artisan in it. Without one, composer copies `.env.example`, whose database is `koel` on 127.0.0.1: the live database's name.
+5. Look for new upstream features the fork's UI hides. The custom player doesn't render `FooterExtraControls`, so a new footer button has to go in `MiniPlayer.vue` as well.
+6. Run `vp test resources/assets/js/i18n`, translate what it lists into every language, and look through new script strings, such as toasts, by hand.
+7. Run the gates (`composer cs`, `composer lint`, `composer analyze`, `vp check resources/assets`, `pnpm typecheck`), both test suites and `pnpm build`.

@@ -31,6 +31,7 @@
     "import": "Import",
     "crop": "Crop",
     "hide": "Hide",
+    "unhide": "Unhide",
     "edit_ellipsis": "Edit…",
     "download": "Download",
     "pause": "Pause",

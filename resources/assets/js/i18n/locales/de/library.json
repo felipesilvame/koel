@@ -162,7 +162,8 @@
     "updated": "{count} Song aktualisiert. | {count} Songs aktualisiert.",
     "selected": "{count} Song ausgewählt | {count} Songs ausgewählt",
     "mixed_artists": "Verschiedene Interpreten",
-    "mixed_albums": "Verschiedene Alben"
+    "mixed_albums": "Verschiedene Alben",
+    "search_lyrics_on": "Songtext suchen auf"
   },
   "fields": {
     "title": "Titel",
@@ -274,7 +275,12 @@
   "collaboration_invite_invalid": "Die Einladung zur Zusammenarbeit ist abgelaufen oder ungültig.",
   "about": "Über",
   "songs": {
-    "library_empty": "Deine Bibliothek ist leer."
+    "library_empty": "Deine Bibliothek ist leer.",
+    "hidden": "Ausgeblendet",
+    "hiding": "Wird ausgeblendet…",
+    "hidden_count": "{count} Song ausgeblendet. | {count} Songs ausgeblendet.",
+    "unhiding": "Wird eingeblendet…",
+    "unhidden_count": "{count} Song wieder eingeblendet. | {count} Songs wieder eingeblendet."
   },
   "favorites": {
     "none": "Noch keine Favoriten.",

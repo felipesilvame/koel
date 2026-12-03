@@ -24,6 +24,12 @@
       </slot>
 
       <VolumeSlider />
+
+      <FooterAirPlayButton v-if="isAirPlaySupported()" />
+
+      <FooterPlaybackSpeedButton v-if="playable && speedAdjustable" :playable class="hidden md:block!" />
+
+      <FooterMiniPlayerButton v-if="!listenOnly && isMiniPlayerSupported()" class="hidden md:block!" />
     </div>
   </div>
 </template>
@@ -34,25 +40,32 @@ import { computed, ref } from 'vue'
 import { t } from '@/i18n'
 import { requireInjection } from '@/utils/helpers'
 import { isRadioStation } from '@/utils/typeGuards'
+import { isAirPlaySupported, isMiniPlayerSupported } from '@/utils/supports'
 import { CurrentStreamableKey } from '@/config/symbols'
 import { playback } from '@/services/playbackManager'
+import { playbackSpeedService } from '@/services/playbackSpeedService'
 
 import HookSlot from '@/components/utils/HookSlot.vue'
 import PlayButton from '@/components/ui/FooterPlayButton.vue'
 import VolumeSlider from '@/components/ui/VolumeSlider.vue'
 import FooterBtn from '@/components/layout/app-footer/FooterButton.vue'
+import FooterAirPlayButton from '@/components/layout/app-footer/FooterAirPlayButton.vue'
+import FooterPlaybackSpeedButton from '@/components/layout/app-footer/FooterPlaybackSpeedButton.vue'
+import FooterMiniPlayerButton from '@/components/layout/app-footer/FooterMiniPlayerButton.vue'
 import SongInfo from '@/components/layout/app-footer/FooterPlayableInfo.vue'
 import RadioStationInfo from '@/components/layout/app-footer/FooterRadioStationInfo.vue'
 
-defineProps<{ listenOnly?: boolean }>()
+const props = defineProps<{ listenOnly?: boolean }>()
 const emit = defineEmits<{ (e: 'expand'): void }>()
 
 const streamable = requireInjection(CurrentStreamableKey, ref())
 
 const isRadio = computed(() => Boolean(streamable.value && isRadioStation(streamable.value)))
+const playable = computed(() => (streamable.value && !isRadioStation(streamable.value) ? streamable.value : null))
+const speedAdjustable = computed(() => !props.listenOnly && !playbackSpeedService.isLocked())
 
 const isOnControl = (target: EventTarget | null) =>
-  target instanceof Element && Boolean(target.closest('a, button, #volume'))
+  target instanceof Element && Boolean(target.closest('a, button, [popover], #volume'))
 
 const onBarClick = (event: MouseEvent) => {
   if (isOnControl(event.target)) {

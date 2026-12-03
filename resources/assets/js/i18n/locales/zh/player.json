@@ -3,6 +3,9 @@
   "position_of_duration": "{position} / {duration}",
   "toggle_visualizer": "显示/隐藏可视化效果",
   "show_equalizer": "显示均衡器",
+  "playback_speed": "播放速度",
+  "airplay": "AirPlay",
+  "airplay_playing": "正在通过 AirPlay 播放",
   "fullscreen": {
     "enter": "进入全屏模式",
     "exit": "退出全屏模式"
@@ -97,5 +100,9 @@
     "not_found": "未找到活动的 {app} 实例。",
     "rescan": "重新查找",
     "cover_art": "封面"
+  },
+  "mini_player": {
+    "open": "打开迷你播放器",
+    "close": "关闭迷你播放器"
   }
 }

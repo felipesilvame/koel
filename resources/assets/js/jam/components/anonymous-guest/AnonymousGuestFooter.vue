@@ -3,7 +3,7 @@
     class="flex flex-col shrink-0 relative z-20 bg-k-fg-3 border border-k-fg-5 m-4 md:ml-0 mb-0 rounded-xl overflow-hidden h-k-footer-height pt-(--progress-bar-height)"
     data-testid="anonymous-guest-footer"
   >
-    <audio id="audio-player" class="hidden" crossorigin="anonymous" />
+    <audio id="audio-player" class="hidden" crossorigin="anonymous" x-webkit-airplay="allow" />
     <AudioPlayer v-show="currentStreamable" class="pointer-events-none" />
 
     <MiniPlayer listen-only @expand="expand">

@@ -38,6 +38,7 @@
 <script lang="ts" setup>
 import {
   BadgeCheckIcon,
+  EyeOffIcon,
   CloudOffIcon,
   PaletteIcon,
   PlugIcon,
@@ -99,6 +100,7 @@ const ThemePreferences = defineAsyncComponent(
 )
 const Integrations = defineAsyncComponent(() => import('@/components/profile-preferences/Integrations.vue'))
 const OfflineStorage = defineAsyncComponent(() => import('@/components/profile-preferences/OfflineStorage.vue'))
+const HiddenSongs = defineAsyncComponent(() => import('@/components/profile-preferences/HiddenSongs.vue'))
 const SubsonicCredentials = defineAsyncComponent(
   () => import('@/components/profile-preferences/SubsonicCredentials.vue'),
 )
@@ -122,6 +124,9 @@ const getAccountSections = (): ProfileTab[] => [
   { id: 'themes', label: t('settings.sections.themes'), icon: PaletteIcon, component: ThemePreferences },
   { id: 'integrations', label: t('settings.sections.integrations'), icon: PlugIcon, component: Integrations },
   { id: 'offline', label: t('settings.sections.offline'), icon: CloudOffIcon, component: OfflineStorage },
+  ...(isPlus.value
+    ? [{ id: 'hidden-songs', label: t('settings.sections.hidden_songs'), icon: EyeOffIcon, component: HiddenSongs }]
+    : []),
   { id: 'subsonic', label: t('settings.sections.subsonic'), icon: SubmarineIcon, component: SubsonicCredentials },
   { id: 'security', label: t('settings.sections.security'), icon: ShieldCheckIcon, component: SecuritySection },
   { id: 'qr', label: t('settings.sections.qr'), icon: QrCodeIcon, component: QRLogin },

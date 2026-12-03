@@ -22,8 +22,7 @@
     "once": "uma única vez",
     "purchase": "Comprar o Koel Plus",
     "have_license": "Tenho uma chave de licença",
-    "more_info": "Visite {link} para mais informações.",
-    "checkout_failed": "Falha ao carregar o checkout. Tente novamente."
+    "more_info": "Visite {link} para mais informações."
   },
   "lastfm": {
     "enabled": "A integração com o Last.fm está ativada. O {app} tentará obter informações de álbuns e artistas do Last.fm.",
@@ -188,6 +187,7 @@
     "themes": "Temas",
     "integrations": "Integrações",
     "offline": "Offline",
+    "hidden_songs": "Músicas ocultas",
     "subsonic": "Subsonic",
     "security": "Segurança",
     "qr": "Login por QR code",
@@ -247,5 +247,9 @@
     "key_placeholder": "Chave de API do YouTube",
     "saved": "Chave de API do YouTube salva.",
     "removed": "Chave de API do YouTube removida."
+  },
+  "hidden_songs": {
+    "description": "Músicas ocultas ficam de fora do modo aleatório, das sugestões e das playlists inteligentes. Clique com o botão direito nas músicas para mostrá-las de novo.",
+    "none": "Você ainda não ocultou nenhuma música."
   }
 }

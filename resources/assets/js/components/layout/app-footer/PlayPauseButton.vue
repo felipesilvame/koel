@@ -1,7 +1,7 @@
 <template>
-  <FooterButton :class="variant" class="aspect-square rounded-full has-[.icon-play]:indent-[0.23rem]">
+  <FooterButton :class="variant" class="aspect-square rounded-full">
     <Icon v-if="playing" :icon="faPause" />
-    <Icon v-else :icon="faPlay" class="icon-play" />
+    <Icon v-else :icon="faPlay" class="play-icon-centered" />
     <span class="sr-only">{{ label }}</span>
   </FooterButton>
 </template>

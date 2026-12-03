@@ -32,8 +32,7 @@
       aria-busy="true"
       :aria-label="t('common.loading')"
     />
-
-    <PlayableList v-if="playables.length" ref="playableList" class="-m-6" @press:enter="onPressEnter" />
+    <PlayableList v-else-if="playables.length" ref="playableList" class="-m-6" @press:enter="onPressEnter" />
 
     <ScreenEmptyState v-else>
       <template #icon>

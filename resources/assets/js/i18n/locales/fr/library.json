@@ -162,7 +162,8 @@
     "updated": "{count} morceau mis à jour. | {count} morceaux mis à jour.",
     "selected": "{count} morceau sélectionné | {count} morceaux sélectionnés",
     "mixed_artists": "Artistes variés",
-    "mixed_albums": "Albums variés"
+    "mixed_albums": "Albums variés",
+    "search_lyrics_on": "Rechercher les paroles sur"
   },
   "fields": {
     "title": "Titre",
@@ -274,7 +275,12 @@
   "collaboration_invite_invalid": "L’invitation à collaborer a expiré ou n’est pas valide.",
   "about": "À propos",
   "songs": {
-    "library_empty": "Votre bibliothèque est vide."
+    "library_empty": "Votre bibliothèque est vide.",
+    "hidden": "Masqué",
+    "hiding": "Masquage…",
+    "hidden_count": "{count} morceau masqué. | {count} morceaux masqués.",
+    "unhiding": "Réaffichage…",
+    "unhidden_count": "{count} morceau de nouveau visible. | {count} morceaux de nouveau visibles."
   },
   "favorites": {
     "none": "Aucun favori pour l’instant.",

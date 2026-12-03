@@ -22,7 +22,8 @@ class SongBuilder extends FavoriteableBuilder
     use CanScopeByUser;
 
     public const array SORT_COLUMNS_NORMALIZE_MAP = [
-        'title' => 'songs.title',
+        'title' => 'songs.title_sort',
+        'songs.title' => 'songs.title_sort',
         'track' => 'songs.track',
         'length' => 'songs.length',
         'created_at' => 'songs.created_at',
@@ -37,7 +38,7 @@ class SongBuilder extends FavoriteableBuilder
     ];
 
     private const array VALID_SORT_COLUMNS = [
-        'songs.title',
+        'songs.title_sort',
         'songs.track',
         'songs.length',
         'songs.year',
@@ -141,6 +142,30 @@ class SongBuilder extends FavoriteableBuilder
         });
     }
 
+    public function whereNotHidden(): self
+    {
+        if (License::isCommunity()) {
+            return $this;
+        }
+
+        throw_unless($this->user, new LogicException('User must be set to leave out hidden songs.'));
+
+        return $this->whereNotExists(fn (QueryBuilder $query): QueryBuilder => $query
+            ->from('hidden_songs')
+            ->whereColumn('hidden_songs.song_id', 'songs.id')
+            ->where('hidden_songs.user_id', $this->user->id));
+    }
+
+    private function withHiddenStatus(): self
+    {
+        return $this->addSelect([
+            'hidden' => DB::table('hidden_songs')
+                ->selectRaw('COUNT(*)')
+                ->whereColumn('hidden_songs.song_id', 'songs.id')
+                ->where('hidden_songs.user_id', $this->user->id),
+        ]);
+    }
+
     public function withUserContext(
         bool $includeFavoriteStatus = true,
         bool $favoritesOnly = false,
@@ -151,6 +176,7 @@ class SongBuilder extends FavoriteableBuilder
             ->when($includeFavoriteStatus, static fn (self $query) => $query->withFavoriteStatus($favoritesOnly))
             ->when($includePlayCount, static fn (self $query) => $query->withPlayCount())
             ->when(License::isPlus(), static fn (self $query) => $query->with('analysis:song_id,loudness,true_peak'))
+            ->when(License::isPlus(), static fn (self $query) => $query->withHiddenStatus())
             ->withRatingSubquery();
     }
 
@@ -165,7 +191,7 @@ class SongBuilder extends FavoriteableBuilder
             return $this
                 ->addSelect(DB::raw('(COALESCE(user_ratings.rating, 0)) as user_rating_score'))
                 ->orderBy('user_rating_score', $direction)
-                ->orderBy('songs.title');
+                ->orderBy('songs.title_sort');
         }
 
         if ($column === 'genres.name') {
@@ -174,11 +200,14 @@ class SongBuilder extends FavoriteableBuilder
                     "(COALESCE((SELECT MIN(genres.name) FROM genres INNER JOIN genre_song ON genre_song.genre_id = genres.id WHERE genre_song.song_id = songs.id), '')) as genre_sort_name",
                 ))
                 ->orderBy('genre_sort_name', $direction)
-                ->orderBy('songs.title');
+                ->orderBy('songs.title_sort');
         }
 
         if ($column === 'songs.track') {
-            return $this->orderBy('songs.disc', $direction)->orderBy('songs.track', $direction)->orderBy('songs.title');
+            return $this
+                ->orderBy('songs.disc', $direction)
+                ->orderBy('songs.track', $direction)
+                ->orderBy('songs.title_sort');
         }
 
         return $this
@@ -188,12 +217,12 @@ class SongBuilder extends FavoriteableBuilder
                 ->orderBy('songs.album_name')
                 ->orderBy('songs.disc')
                 ->orderBy('songs.track')
-                ->orderBy('songs.title'))
+                ->orderBy('songs.title_sort'))
             ->when($column === 'songs.album_name', static fn (self $query) => $query
                 ->orderBy('songs.album_id')
                 ->orderBy('songs.disc')
                 ->orderBy('songs.track')
-                ->orderBy('songs.title'));
+                ->orderBy('songs.title_sort'));
     }
 
     public function sort(array $columns, string $direction): self

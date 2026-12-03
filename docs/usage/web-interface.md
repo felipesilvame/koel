@@ -79,6 +79,9 @@ From the same area, you can also:
 * <InterfaceIcon :src="boltIcon" alt="Bolt" /> show the [visualizer](./visualizers)
 * <InterfaceIcon :src="audioLinesIcon" alt="Equalizer" /> show the equalizer
 * <InterfaceIcon :src="volumeIcon" alt="Volume" /> control the volume
+* <InterfaceIcon :src="airplayIcon" alt="AirPlay" /> play on an AirPlay device (Safari only). The equalizer and crossfade don't apply there. On a Mac, pick the device as your sound output in Control Center to keep them.
+* change the playback speed with the speed button (e.g. 1.0×). Music and podcasts each keep their own speed.
+* <InterfaceIcon :src="pictureInPictureIcon" alt="Mini player" /> open the mini player (Chrome and Edge only)
 * <InterfaceIcon :src="expandIcon" alt="Expand" /> toggle full-screen mode
 
 Right-clicking the footer area brings up the context menu for the currently playing song.
@@ -100,6 +103,14 @@ on it and choosing "Download."
 
 You can also download several songs, all songs from an album, all songs by an artist, or a whole playlist as a zip file
 via the "Download" buttons found on according screens or context menus.
+
+## Hiding Songs <PlusBadge />
+
+To keep a song from playing on its own, right-click it and choose "Hide." You can hide several songs at once.
+A hidden song stays in your library, dimmed in album, artist, and playlist lists, and still plays when you start it yourself.
+It is left out of shuffles, "Play All," similar song suggestions, and smart playlists.
+
+To bring a song back, right-click it and choose "Unhide," or unhide it in Settings → Hidden Songs.
 
 ## Deleting Songs
 
@@ -161,11 +172,13 @@ With a browser that supports [MediaSession](https://developer.mozilla.org/en-US/
 all modern browsers — you can control Koel using hardware media keys without even having Koel _or the browser_ focused.
 
 <script lang="ts" setup>
+import airplayIcon from '../assets/icons/airplay.svg'
 import audioLinesIcon from '../assets/icons/audio-lines.svg'
 import boltIcon from '../assets/icons/bolt.svg'
 import expandIcon from '../assets/icons/expand.svg'
 import filterIcon from '../assets/icons/filter.svg'
 import heartIcon from '../assets/icons/heart.svg'
+import pictureInPictureIcon from '../assets/icons/picture-in-picture.svg'
 import plusIcon from '../assets/icons/plus-circle.svg'
 import queueIcon from '../assets/icons/queue.svg'
 import repeatIcon from '../assets/icons/repeat.svg'

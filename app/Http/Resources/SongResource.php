@@ -18,6 +18,7 @@ class SongResource extends JsonResource
         'type',
         'id',
         'title',
+        'title_sort',
         'lyrics',
         'album_id',
         'album_name',
@@ -98,6 +99,16 @@ class SongResource extends JsonResource
         return $this;
     }
 
+    /** @return array<string, mixed> */
+    private function resolvePlusAttributes(bool $embedding): array
+    {
+        return [
+            'loudness' => $this->song->analysis?->loudness,
+            'true_peak' => $this->song->analysis?->true_peak,
+            'hidden' => $this->unless($embedding, (bool) $this->song->hidden),
+        ];
+    }
+
     /** @inheritDoc */
     public function toArray(Request $request): array
     {
@@ -111,6 +122,7 @@ class SongResource extends JsonResource
             'type' => Str::plural($this->song->type->value),
             'id' => $this->song->id,
             'title' => $this->song->title,
+            'title_sort' => $this->song->title_sort,
             'lyrics' => $this->unless($embedding, $this->song->lyrics),
             'album_id' => $this->unless($embedding, $this->song->album_id),
             'album_name' => $this->song->album_name,
@@ -133,8 +145,7 @@ class SongResource extends JsonResource
             'is_public' => $this->unless($embedding, $this->song->is_public),
             'created_at' => $this->unless($embedding, $this->song->created_at),
             'mbid' => $this->when($musicBrainzEnabled && !$embedding, $this->song->mbid),
-            'loudness' => $this->when($isPlus, fn () => $this->song->analysis?->loudness),
-            'true_peak' => $this->when($isPlus, fn () => $this->song->analysis?->true_peak),
+            $this->mergeWhen($isPlus, fn (): array => $this->resolvePlusAttributes($embedding)),
             SongAudioFeaturesResource::mergeIntoSongWhenLoaded($this->song),
             $this->mergeWhen($embedding, fn (): array => $this->resolveEmbedPlaybackAttributes($request)),
         ];

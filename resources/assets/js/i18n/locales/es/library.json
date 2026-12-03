@@ -162,7 +162,8 @@
     "updated": "Se actualizó {count} canción. | Se actualizaron {count} canciones.",
     "selected": "{count} canción seleccionada | {count} canciones seleccionadas",
     "mixed_artists": "Varios artistas",
-    "mixed_albums": "Varios álbumes"
+    "mixed_albums": "Varios álbumes",
+    "search_lyrics_on": "Buscar la letra en"
   },
   "fields": {
     "title": "Título",
@@ -274,7 +275,12 @@
   "collaboration_invite_invalid": "La invitación para colaborar expiró o no es válida.",
   "about": "Acerca de",
   "songs": {
-    "library_empty": "Tu biblioteca está vacía."
+    "library_empty": "Tu biblioteca está vacía.",
+    "hidden": "Oculta",
+    "hiding": "Ocultando…",
+    "hidden_count": "{count} canción oculta. | {count} canciones ocultas.",
+    "unhiding": "Mostrando…",
+    "unhidden_count": "{count} canción visible de nuevo. | {count} canciones visibles de nuevo."
   },
   "favorites": {
     "none": "Aún no hay favoritos.",

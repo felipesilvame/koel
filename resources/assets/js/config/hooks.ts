@@ -26,6 +26,7 @@ export const Filter = {
   PLAYBACK_SERVICE: 'playback-service',
   QUEUE_PERSISTENCE_ENABLED: 'queue-persistence-enabled',
   CROSSFADE_DURATION: 'crossfade-duration',
+  PLAYBACK_SPEED_LOCKED: 'playback-speed-locked',
   BUFFERED_SOURCE_URL: 'buffered-source-url',
   TRACK_END_INTERCEPTED: 'track-end-intercepted',
   APP_LAYOUT: 'app-layout',

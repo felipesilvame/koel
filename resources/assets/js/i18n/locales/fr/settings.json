@@ -22,8 +22,7 @@
     "once": "une seule fois",
     "purchase": "Acheter Koel Plus",
     "have_license": "J’ai une clé de licence",
-    "more_info": "Consultez {link} pour plus d’informations.",
-    "checkout_failed": "Échec du chargement de la page de paiement. Veuillez réessayer."
+    "more_info": "Consultez {link} pour plus d’informations."
   },
   "lastfm": {
     "enabled": "L’intégration de Last.fm est activée. {app} essaiera de récupérer les informations sur les albums et les artistes depuis Last.fm.",
@@ -188,6 +187,7 @@
     "themes": "Thèmes",
     "integrations": "Intégrations",
     "offline": "Hors ligne",
+    "hidden_songs": "Morceaux masqués",
     "subsonic": "Subsonic",
     "security": "Sécurité",
     "qr": "Connexion par QR",
@@ -247,5 +247,9 @@
     "key_placeholder": "Clé d’API YouTube",
     "saved": "Clé d’API YouTube enregistrée.",
     "removed": "Clé d’API YouTube supprimée."
+  },
+  "hidden_songs": {
+    "description": "Les morceaux masqués sont exclus de la lecture aléatoire, des suggestions et des playlists intelligentes. Faites un clic droit sur des morceaux pour les réafficher.",
+    "none": "Vous n’avez masqué aucun morceau."
   }
 }

@@ -162,7 +162,8 @@
     "updated": "Updated {count} song. | Updated {count} songs.",
     "selected": "{count} song selected | {count} songs selected",
     "mixed_artists": "Mixed Artists",
-    "mixed_albums": "Mixed Albums"
+    "mixed_albums": "Mixed Albums",
+    "search_lyrics_on": "Search lyrics on"
   },
   "fields": {
     "title": "Title",
@@ -274,7 +275,12 @@
   "collaboration_invite_invalid": "The collaboration invite has expired or is invalid.",
   "about": "About",
   "songs": {
-    "library_empty": "Your library is empty."
+    "library_empty": "Your library is empty.",
+    "hidden": "Hidden",
+    "hiding": "Hiding…",
+    "hidden_count": "{count} song hidden. | {count} songs hidden.",
+    "unhiding": "Unhiding…",
+    "unhidden_count": "{count} song unhidden. | {count} songs unhidden."
   },
   "favorites": {
     "none": "No favorites yet.",

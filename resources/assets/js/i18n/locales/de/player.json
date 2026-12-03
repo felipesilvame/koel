@@ -3,6 +3,9 @@
   "position_of_duration": "{position} von {duration}",
   "toggle_visualizer": "Visualizer ein-/ausblenden",
   "show_equalizer": "Equalizer anzeigen",
+  "playback_speed": "Wiedergabegeschwindigkeit",
+  "airplay": "AirPlay",
+  "airplay_playing": "Wiedergabe über AirPlay",
   "fullscreen": {
     "enter": "Vollbildmodus aktivieren",
     "exit": "Vollbildmodus beenden"
@@ -97,5 +100,9 @@
     "not_found": "Keine aktive {app}-Instanz gefunden.",
     "rescan": "Erneut suchen",
     "cover_art": "Cover"
+  },
+  "mini_player": {
+    "open": "Mini-Player öffnen",
+    "close": "Mini-Player schließen"
   }
 }

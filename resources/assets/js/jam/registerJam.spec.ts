@@ -5,6 +5,7 @@ import { Filter } from '@/config/hooks'
 import { applyFilters } from '@/hooks'
 import { http } from '@/services/http'
 import { playback } from '@/services/playbackManager'
+import { playbackSpeedService } from '@/services/playbackSpeedService'
 import { playbackService as localPlayer } from '@/services/QueuePlaybackService'
 import { playableStore } from '@/stores/playableStore'
 import { preferenceStore } from '@/stores/preferenceStore'
@@ -123,6 +124,17 @@ describe('registerJam', () => {
     joinAJam()
 
     expect(applyFilters(Filter.CROSSFADE_DURATION, 5)).toBe(0)
+  })
+
+  it('plays at normal speed, whatever the preferences say', () => {
+    const song = h.factory('song').make()
+    preferenceStore.music_playback_speed = 1.5
+
+    expect(playbackSpeedService.getSpeed(song)).toBe(1.5)
+
+    joinAJam()
+
+    expect(playbackSpeedService.getSpeed(song)).toBe(1)
   })
   describe('static Jams in the settings', () => {
     const accountTabIds = () => applyFilters<{ id: string }[]>(Filter.ACCOUNT_SETTINGS_TABS, []).map(({ id }) => id)

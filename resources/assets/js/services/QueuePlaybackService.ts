@@ -21,6 +21,7 @@ import { crossfadeService } from '@/services/crossfadeService'
 import { volumeNormalizer } from '@/services/volumeNormalizer'
 import { encyclopediaService } from '@/services/encyclopediaService'
 import { volumeManager } from '@/services/volumeManager'
+import { playbackSpeedService } from '@/services/playbackSpeedService'
 import { useBranding } from '@/composables/useBranding'
 import { usePageTitle } from '@/composables/usePageTitle'
 import { Action, Filter } from '@/config/hooks'
@@ -40,6 +41,12 @@ const MIN_SCROBBLE_LENGTH = 30
 const savePlaybackStatus = lastWriteWins((status: { song: Playable['id']; position: number }) =>
   http.silently.withRetries.put('queue/playback-status', status),
 )
+
+const withoutHiddenSongs = (playables: Playable[]) => {
+  const unhiddenPlayables = playables.filter(playable => !isSong(playable) || !playable.hidden)
+
+  return unhiddenPlayables.length ? unhiddenPlayables : playables
+}
 
 export class QueuePlaybackService extends BasePlaybackService {
   private repeatModes: RepeatMode[] = ['NO_REPEAT', 'REPEAT_ALL', 'REPEAT_ONE']
@@ -162,6 +169,7 @@ export class QueuePlaybackService extends BasePlaybackService {
       }
 
       this.media.src = sourceUrl
+      playbackSpeedService.applyForPlayable(this.media, playable)
       audioService.routeElement(this.media)
 
       if (playable.playback_state !== 'Playing') {
@@ -353,6 +361,7 @@ export class QueuePlaybackService extends BasePlaybackService {
         return
       }
 
+      playbackSpeedService.applyForPlayable(this.media, playable)
       this.seekTo(commonStore.state.queue_state.playback_position)
 
       await this.setNowPlayingMeta(queueStore.current!)
@@ -392,6 +401,10 @@ export class QueuePlaybackService extends BasePlaybackService {
    */
   public async queueAndPlay(playables: MaybeArray<Playable>, shuffled = false) {
     playables = arrayify(playables)
+
+    if (playables.length > 1) {
+      playables = withoutHiddenSongs(playables)
+    }
 
     if (shuffled) {
       playables = shuffle(playables)
@@ -449,6 +462,7 @@ export class QueuePlaybackService extends BasePlaybackService {
   }
 
   public forward(seconds: number): void {
+    this.settleCrossfade()
     this.media.currentTime += seconds
   }
 
@@ -571,13 +585,17 @@ export class QueuePlaybackService extends BasePlaybackService {
     if (
       crossfadeDuration > 0 &&
       !crossfadeService.active &&
+      !media.webkitCurrentPlaybackTargetIsWireless &&
       preferences.repeat_mode !== 'REPEAT_ONE' &&
-      media.duration > crossfadeDuration * 2 && // skip for short tracks
-      media.currentTime + crossfadeDuration >= media.duration
+      media.duration / media.playbackRate > crossfadeDuration * 2 && // skip for short tracks
+      nextPlayable.length / playbackSpeedService.getSpeed(nextPlayable) > crossfadeDuration &&
+      media.currentTime + crossfadeDuration * media.playbackRate >= media.duration
     ) {
       if (!playableStore.getResolvedSourceUrl(nextPlayable)) {
         playableStore.resolveSourceUrl(nextPlayable).catch(logger.warn)
-      } else if (crossfadeService.start(nextPlayable, media.duration - media.currentTime, volumeManager.get())) {
+      } else if (crossfadeService.start(nextPlayable, this.remainingRealTime(), volumeManager.get())) {
+        playbackSpeedService.applyForPlayable(crossfadeService.state!.incomingAudio, nextPlayable)
+
         // Show the incoming track as "now playing" immediately
         queueStore.current!.playback_state = 'Stopped'
         nextPlayable.playback_state = 'Playing'
@@ -599,9 +617,13 @@ export class QueuePlaybackService extends BasePlaybackService {
     eventBus.emit('UP_NEXT', playable)
   }
 
+  /** Seconds left in the current track at its playback speed, as a listener hears them. */
+  private remainingRealTime() {
+    return (this.media.duration - this.media.currentTime) / this.media.playbackRate
+  }
+
   private fadeCrossfadingTracks() {
-    const remaining = this.media.duration - this.media.currentTime
-    const progress = Math.max(0, 1 - remaining / preferences.crossfade_duration)
+    const progress = Math.max(0, 1 - this.remainingRealTime() / preferences.crossfade_duration)
 
     this.setVolume(volumeManager.get() * (1 - progress))
     crossfadeService.fadeInIncomingTrack(progress, volumeManager.get())

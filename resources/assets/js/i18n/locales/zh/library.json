@@ -162,7 +162,8 @@
     "updated": "已更新 {count} 首歌曲。 | 已更新 {count} 首歌曲。",
     "selected": "已选择 {count} 首歌曲 | 已选择 {count} 首歌曲",
     "mixed_artists": "多位艺术家",
-    "mixed_albums": "多张专辑"
+    "mixed_albums": "多张专辑",
+    "search_lyrics_on": "在以下网站搜索歌词："
   },
   "fields": {
     "title": "标题",
@@ -274,7 +275,12 @@
   "collaboration_invite_invalid": "协作邀请已过期或无效。",
   "about": "关于",
   "songs": {
-    "library_empty": "你的曲库是空的。"
+    "library_empty": "你的曲库是空的。",
+    "hidden": "已隐藏",
+    "hiding": "正在隐藏…",
+    "hidden_count": "已隐藏 {count} 首歌曲。 | 已隐藏 {count} 首歌曲。",
+    "unhiding": "正在取消隐藏…",
+    "unhidden_count": "已取消隐藏 {count} 首歌曲。 | 已取消隐藏 {count} 首歌曲。"
   },
   "favorites": {
     "none": "还没有收藏。",

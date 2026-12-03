@@ -18,7 +18,7 @@
       </div>
 
       <div v-show="!showingActivateLicenseForm" class="space-x-3" data-testid="buttons">
-        <Btn size="large" variant="destructive" :disabled="openingCheckout" @click.prevent="openPurchaseOverlay">
+        <Btn :href="checkoutUrl" size="large" tag="a" target="_blank" variant="destructive" @click="close">
           {{ t('settings.plus.purchase') }}
         </Btn>
         <Btn size="large" variant="success" @click.prevent="showActivateLicenseForm">{{
@@ -53,35 +53,17 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 import { t } from '@/i18n'
-import { useKoelPlus } from '@/composables/useKoelPlus'
-import { useDialogBox } from '@/composables/useDialogBox'
 
 import Btn from '@/components/ui/form/Btn.vue'
 import ActivateLicenseForm from '@/components/koel-plus/ActivateLicenseForm.vue'
 
 const emit = defineEmits<{ (e: 'close'): void }>()
 
-const { checkoutUrl, loadLemonSqueezy } = useKoelPlus()
-const { showErrorDialog } = useDialogBox()
+const checkoutUrl = 'https://buy.polar.sh/polar_cl_faQAFtztcv1qflaqg1qSHdVPw39iuNKd4zodr3jMQLI'
 
 const close = () => emit('close')
 
 const showingActivateLicenseForm = ref(false)
-const openingCheckout = ref(false)
-
-const openPurchaseOverlay = async () => {
-  openingCheckout.value = true
-
-  try {
-    const lemonSqueezy = await loadLemonSqueezy()
-    lemonSqueezy.Url.Open(checkoutUrl.value)
-    close()
-  } catch {
-    showErrorDialog(t('settings.plus.checkout_failed'))
-  } finally {
-    openingCheckout.value = false
-  }
-}
 
 const showActivateLicenseForm = () => (showingActivateLicenseForm.value = true)
 const hideActivateLicenseForm = () => (showingActivateLicenseForm.value = false)

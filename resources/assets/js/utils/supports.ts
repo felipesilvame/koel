@@ -35,3 +35,7 @@ export const getNativelyPlayableLosslessFormats = () => {
     .filter(([, mimeType]) => probe.canPlayType(mimeType) !== '')
     .map(([format]) => format)
 }
+
+export const isMiniPlayerSupported = () => 'documentPictureInPicture' in window
+
+export const isAirPlaySupported = () => 'WebKitPlaybackTargetAvailabilityEvent' in window

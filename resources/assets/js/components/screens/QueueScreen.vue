@@ -34,7 +34,7 @@
       :aria-label="t('common.loading')"
     />
     <PlayableList
-      v-if="playables.length"
+      v-else-if="playables.length"
       ref="playableList"
       class="-m-6"
       @reorder="onReorder"

@@ -22,8 +22,7 @@
     "once": "一次性",
     "purchase": "购买 Koel Plus",
     "have_license": "我有许可证密钥",
-    "more_info": "访问 {link} 了解更多信息。",
-    "checkout_failed": "无法加载结账页面，请重试。"
+    "more_info": "访问 {link} 了解更多信息。"
   },
   "lastfm": {
     "enabled": "Last.fm 集成已启用。{app} 将尝试从 Last.fm 获取专辑和艺术家信息。",
@@ -188,6 +187,7 @@
     "themes": "主题",
     "integrations": "集成",
     "offline": "离线",
+    "hidden_songs": "隐藏的歌曲",
     "subsonic": "Subsonic",
     "security": "安全",
     "qr": "二维码登录",
@@ -247,5 +247,9 @@
     "key_placeholder": "YouTube API 密钥",
     "saved": "已保存 YouTube API 密钥。",
     "removed": "已移除 YouTube API 密钥。"
+  },
+  "hidden_songs": {
+    "description": "隐藏的歌曲不会出现在随机播放、推荐和智能播放列表中。右键点击歌曲即可取消隐藏。",
+    "none": "你还没有隐藏任何歌曲。"
   }
 }

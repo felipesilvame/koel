@@ -106,6 +106,8 @@ const registerPlaybackInterception = () => {
 
   addFilter<number>(Filter.CROSSFADE_DURATION, duration => (jamStore.active ? 0 : duration))
 
+  addFilter<boolean>(Filter.PLAYBACK_SPEED_LOCKED, locked => locked || jamStore.active)
+
   addFilter<string | null>(
     Filter.BUFFERED_SOURCE_URL,
     (url, playable: Playable) => jamSongBuffer.urlFor(playable.id) ?? url,

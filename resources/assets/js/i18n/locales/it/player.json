@@ -3,6 +3,9 @@
   "position_of_duration": "{position} di {duration}",
   "toggle_visualizer": "Mostra/nascondi il visualizzatore",
   "show_equalizer": "Mostra l’equalizzatore",
+  "playback_speed": "Velocità di riproduzione",
+  "airplay": "AirPlay",
+  "airplay_playing": "In riproduzione su AirPlay",
   "fullscreen": {
     "enter": "Attiva lo schermo intero",
     "exit": "Esci dallo schermo intero"
@@ -97,5 +100,9 @@
     "not_found": "Nessuna istanza di {app} attiva trovata.",
     "rescan": "Cerca di nuovo",
     "cover_art": "Copertina"
+  },
+  "mini_player": {
+    "open": "Apri il mini player",
+    "close": "Chiudi il mini player"
   }
 }
