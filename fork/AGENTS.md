@@ -183,6 +183,7 @@ Merging upstream never conflicts on new files, only on edits to upstream files. 
 - The server's `.env` sets `STREAMING_METHOD=x-accel-redirect`, whose adapter calls `exit()`. A test that streams a song ends the whole PHPUnit run there, with exit code 0 and no report, so it seems to pass. Pin `koel.streaming.method` to `php` in such tests, as `AnonymousGuestStreamTest` does, and run the full suite as `QUEUE_CONNECTION=sync STREAMING_METHOD=php php artisan test --compact`: upstream's `SongPlayTest` doesn't pin it.
 - Always set `QUEUE_CONNECTION=sync` when running tests on this server. `phpunit.xml.dist` only sets the old `QUEUE_DRIVER`, so with the server's `.env` the tests queue their jobs on the live Redis, and the production worker runs them: most fail, but `PruneLibrary` and `LibraryChanged` run for real.
 - Before opening a PR: `composer cs`, `composer lint` and `composer analyze`.
+- Retake the screenshots of `SHOWCASE.md` after a change to the interface: `PLAYWRIGHT_MODULE=<path to playwright's index.mjs> node scripts/showcase/capture.mjs`. It runs the built frontend (`public/build`) in headless Chromium against the mocked data in `scripts/showcase/`, and touches neither the server nor the database. A new API call needs an answer in `mockApi.mjs`: the script lists the ones it couldn't answer.
 
 ### Frontend
 
